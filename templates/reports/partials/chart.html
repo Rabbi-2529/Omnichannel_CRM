@@ -1,0 +1,36 @@
+{% load i18n reports %}
+<figure class="card viz h-100 mb-0" id="chart-{{ chart.key }}" x-data="{ table: false }">
+  <div class="card-header">
+    <h3 class="card-title">{{ chart.title }}</h3>
+    {% if not chart.empty %}
+    <div class="card-actions">
+      <button type="button" class="btn btn-sm btn-ghost-secondary" :class="table && 'active'" @click="table = !table" :aria-pressed="table.toString()" aria-pressed="false">
+        <i class="ti ti-table me-1"></i>{% translate "Show as table" %}
+      </button>
+    </div>
+    {% endif %}
+  </div>
+  {% if chart.empty %}
+  <div class="card-body viz-empty"><i class="ti ti-chart-dots-3" aria-hidden="true"></i><span>{% translate "Nothing in this period" %}</span></div>
+  {% else %}
+  <div class="card-body" x-show="!table">
+    {% if chart.kind == "line" %}
+      {% if chart.series|length > 1 %}
+      <ul class="viz-legend">{% for name, values in chart.series %}<li><span class="viz-key viz-key-line viz-s{{ forloop.counter }}" aria-hidden="true"></span>{{ name }}</li>{% endfor %}</ul>
+      {% endif %}
+      <div class="viz-line" data-viz-line="chart-data-{{ chart.key }}" aria-label="{{ chart.title }}"></div>
+      {% with "chart-data-"|add:chart.key as data_id %}{{ chart.payload|json_script:data_id }}{% endwith %}
+    {% else %}
+      <ol class="viz-bars">
+        {% for label, value, width in chart|bar_rows %}
+        <li class="viz-bar-row" tabindex="0" data-viz-tip="{{ label }}" data-viz-tip-value="{{ value|cell:chart.value_kind }}">
+          <span class="viz-bar-label">{{ label }}</span>
+          <span class="viz-bar-track"><span class="viz-bar viz-s1" style="--w: {{ width|stringformat:'.2f' }}"></span><span class="viz-bar-value tabular">{{ value|cell:chart.value_kind }}</span></span>
+        </li>
+        {% endfor %}
+      </ol>
+    {% endif %}
+  </div>
+  <div class="viz-table" x-show="table" x-cloak>{% include "reports/partials/table.html" with table=chart.table %}</div>
+  {% endif %}
+</figure>

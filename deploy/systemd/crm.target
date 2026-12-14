@@ -1,0 +1,6 @@
+[Unit]
+Description=Everything the CRM runs (systemctl restart crm.target after a deploy)
+Wants=crm-web.service crm-worker.service crm-worker-bulk.service crm-beat.service
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,52 @@
+{% extends "company_admin/_layout.html" %}
+{% load i18n %}
+{% block title %}{% translate "Roles" %}{% endblock %}
+{% block page_title %}{% translate "Roles" %}{% endblock %}
+{% block page_actions %}
+  <a href="{% url 'app:settings_role_create' %}" class="btn btn-primary"><i class="ti ti-plus me-1"></i>{% translate "New role" %}</a>
+{% endblock %}
+{% block settings %}
+<div class="card" id="role-list" data-rt-refresh="company.roles.changed company.users.changed">
+  <table class="table table-vcenter card-table" data-datatable data-order="[]">
+    <thead>
+      <tr>
+        <th>{% translate "Role" %}</th>
+        <th>{% translate "Permissions" %}</th>
+        <th>{% translate "People" %}</th>
+        <th data-orderable="false" data-class-name="w-1 text-end"></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+        <tr>
+          <td>
+            <div class="fw-medium">{{ row.role.display_name }}</div>
+            {% if row.role.is_system %}<div class="small text-secondary">{% translate "System role" %}</div>{% endif %}
+          </td>
+          <td data-order="{{ row.perm_count }}">
+            <div class="d-flex align-items-center gap-2" style="min-width: 9rem">
+              <div class="progress progress-sm flex-fill"><div class="progress-bar" style="width: {% widthratio row.perm_count total_perms 100 %}%"></div></div>
+              <span class="small text-secondary">{{ row.perm_count }}/{{ total_perms }}</span>
+            </div>
+          </td>
+          <td>{{ row.role.user_count }}</td>
+          <td>
+            <div class="btn-list flex-nowrap justify-content-end">
+              {% if row.editable %}
+                <a href="{% url 'app:settings_role_edit' row.role.public_id %}" class="btn btn-sm"><i class="ti ti-edit me-1"></i>{% translate "Edit" %}</a>
+              {% endif %}
+              <a href="{% url 'app:settings_role_create' %}?copy={{ row.role.public_id }}" class="btn btn-sm btn-icon" title="{% translate 'Copy' %}" aria-label="{% translate 'Copy' %}"><i class="ti ti-copy"></i></a>
+              {% if row.editable and not row.role.is_system %}
+                <form method="post" action="{% url 'app:settings_role_delete' row.role.public_id %}">{% csrf_token %}
+                  <button class="btn btn-sm btn-icon btn-ghost-danger" data-confirm="{% translate 'Delete this role?' %}" title="{% translate 'Delete' %}" aria-label="{% translate 'Delete' %}"{% if row.role.user_count %} disabled{% endif %}><i class="ti ti-trash"></i></button>
+                </form>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="small text-secondary mt-3"><i class="ti ti-info-circle me-1"></i>{% translate "The Owner always has every permission. Copy a role to make your own version of it. A role with people in it cannot be deleted." %}</div>
+{% endblock %}

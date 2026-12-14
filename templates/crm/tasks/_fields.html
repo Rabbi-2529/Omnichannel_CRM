@@ -1,0 +1,11 @@
+{% load i18n %}{# The fields of a task form (page and modal). #}
+{% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+<div class="row">
+  <div class="col-12">{% include "partials/field.html" with field=form.title %}</div>
+  <div class="col-md-6">{% include "partials/field.html" with field=form.assigned_to %}</div>
+  <div class="col-md-6">{% include "partials/field.html" with field=form.contact %}</div>
+  <div class="col-md-4">{% include "partials/field.html" with field=form.due_at %}</div>
+  <div class="col-md-4">{% include "partials/field.html" with field=form.remind_at %}</div>
+  <div class="col-md-4">{% include "partials/field.html" with field=form.priority %}</div>
+  <div class="col-12">{% include "partials/field.html" with field=form.description %}</div>
+</div>

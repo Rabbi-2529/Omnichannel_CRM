@@ -1,0 +1,68 @@
+{% extends "layouts/panel.html" %}
+{% load i18n static inbox rbac %}
+{% block title %}{% if conversation %}{{ conversation.contact.full_name }} · {% endif %}{% translate "Inbox" %}{% endblock %}
+{% block body_class %}{{ block.super }} inbox-page{% endblock %}
+{% block page_header %}{% endblock %}
+{% block container_class %}container-fluid p-0{% endblock %}
+{% block footer %}{% endblock %}
+{% block content %}
+{{ composer_data|json_script:"inbox-data" }}
+<div class="inbox-shell{% if conversation %} has-conversation{% endif %}" id="inbox"
+     data-list-url="{% url 'app:inbox_list' %}" data-counts-url="{% url 'app:inbox_counts' %}"
+     data-inbox-url="{% url 'app:inbox' %}" data-me="{{ user.pk }}">
+  <section class="inbox-list-pane" aria-label="{% translate 'Conversations' %}">
+    <div class="inbox-list-head">
+      <div class="d-flex align-items-center gap-2 mb-2">
+        <h2 class="inbox-title mb-0">{% translate "Inbox" %}</h2>
+        <span class="rt-dot-mini ms-1" data-rt-status data-state="connecting" title="{% translate 'Live' %}"></span>
+        <div class="ms-auto d-flex gap-1">
+          {% if start_channels and user|can:"inbox.reply" %}
+            <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#new-conversation">
+              <i class="ti ti-pencil-plus me-1"></i>{% translate "New" %}
+            </button>
+          {% endif %}
+        </div>
+      </div>
+      <form id="inbox-filters" class="inbox-filters" autocomplete="off" data-no-submit>
+        <input type="hidden" name="folder" value="{{ filters.folder }}">
+        <div class="input-icon mb-2">
+          <span class="input-icon-addon"><i class="ti ti-search"></i></span>
+          <input type="search" name="q" value="{{ filters.q }}" class="form-control form-control-sm" placeholder="{% translate 'Search name, number, text' %}" aria-label="{% translate 'Search' %}">
+        </div>
+        <div class="d-flex gap-2">
+          <select name="status" class="form-select form-select-sm" data-no-select2 aria-label="{% translate 'Status' %}">
+            {% for value, label in statuses.choices %}<option value="{{ value }}"{% if filters.status == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+            <option value="any"{% if filters.status == "any" %} selected{% endif %}>{% translate "Any status" %}</option>
+          </select>
+          <select name="channel" class="form-select form-select-sm" data-no-select2 aria-label="{% translate 'Channel' %}">
+            <option value="">{% translate "All channels" %}</option>
+            {% for channel in channels %}<option value="{{ channel.public_id }}"{% if filters.channel == channel.public_id|stringformat:"s" %} selected{% endif %}>{{ channel.name }}</option>{% endfor %}
+          </select>
+          <label class="btn btn-sm btn-icon inbox-unread-toggle{% if filters.unread %} active{% endif %}" title="{% translate 'Unread only' %}">
+            <input type="checkbox" name="unread" value="1" class="d-none"{% if filters.unread %} checked{% endif %}><i class="ti ti-mail"></i>
+          </label>
+        </div>
+      </form>
+    </div>
+    {% include "inbox/_list.html" %}
+  </section>
+  {% if conversation %}
+    {% include "inbox/_main.html" %}
+  {% else %}
+    <main id="inbox-main" class="inbox-main inbox-empty">
+      <div class="inbox-empty-art">
+        <span class="inbox-empty-icon"><i class="ti ti-messages"></i></span>
+        <h3>{% translate "Pick a conversation" %}</h3>
+        <p class="text-secondary">{% translate "Every channel in one place. New messages appear here the moment they arrive." %}</p>
+        {% if not channels and user|can:"settings.channels" %}
+          <a href="{% url 'app:settings_channel_add' %}" class="btn btn-primary"><i class="ti ti-plug-connected me-1"></i>{% translate "Connect your first channel" %}</a>
+        {% endif %}
+      </div>
+    </main>
+  {% endif %}
+</div>
+{% include "inbox/_new_modal.html" %}
+{% endblock %}
+{% block scripts %}
+  <script src="{% static 'js/inbox.js' %}" defer></script>
+{% endblock %}

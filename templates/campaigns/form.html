@@ -1,0 +1,94 @@
+{% extends "layouts/app.html" %}
+{% load i18n %}
+{% block title %}{{ title }}{% endblock %}
+{% block pretitle %}<a href="{% url 'app:campaigns' %}">{% translate "Campaigns" %}</a>{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block content %}
+{{ channel_types|json_script:"campaign-channel-types" }}
+<form method="post" class="card" novalidate
+      x-data="campaignForm()" x-init="init()">
+  {% csrf_token %}
+  <div class="card-body">
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+    <div class="row">
+      <div class="col-md-6">{% include "partials/field.html" with field=form.name %}</div>
+      <div class="col-md-6" @change="channelChanged($event)">{% include "partials/field.html" with field=form.channel_account %}</div>
+    </div>
+
+    <fieldset class="mb-3">
+      <legend class="form-label">{{ form.audience.label }}</legend>
+      <div class="row g-2" @change="audience = $event.target.value">
+        {% for radio in form.audience %}
+          <div class="col-sm-4">
+            <label class="form-selectgroup-item w-100">
+              {{ radio.tag }}
+              <span class="form-selectgroup-label d-flex align-items-center gap-2 p-3">
+                <i class="ti {% cycle 'ti-users' 'ti-filter' 'ti-tag' %} fs-2"></i>{{ radio.choice_label }}
+              </span>
+            </label>
+          </div>
+        {% endfor %}
+      </div>
+      {% for e in form.audience.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+    </fieldset>
+    <div class="row">
+      <div class="col-md-6" x-show="audience === 'segment'" x-cloak>{% include "partials/field.html" with field=form.segment %}</div>
+      <div class="col-md-6" x-show="audience === 'tag'" x-cloak>{% include "partials/field.html" with field=form.tag %}</div>
+    </div>
+    <div class="small text-secondary mb-3"><i class="ti ti-shield-check me-1"></i>{% translate "Contacts who said no (STOP or the unsubscribe link) are always skipped." %}</div>
+
+    <div x-show="type === 'whatsapp'" x-cloak>
+      {% include "partials/field.html" with field=form.template %}
+      {% include "partials/field.html" with field=form.template_values %}
+    </div>
+    <div x-show="type !== 'whatsapp'">
+      <div x-show="type === 'email'" x-cloak>{% include "partials/field.html" with field=form.subject %}</div>
+      <div class="mb-3">
+        <label class="form-label required" for="{{ form.body.id_for_label }}">{{ form.body.label }}</label>
+        <textarea name="body" id="{{ form.body.id_for_label }}" rows="6" class="form-control{% if form.body.errors %} is-invalid{% endif %}" x-model="body">{{ form.body.value|default:"" }}</textarea>
+        <small class="form-hint d-flex flex-wrap gap-2">
+          <span class="flex-fill">{{ form.body.help_text }}</span>
+          <span x-show="type === 'sms'" x-text="smsInfo()" class="text-nowrap"></span>
+        </small>
+        {% for e in form.body.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+      </div>
+      <div x-show="type === 'sms'">{% include "partials/field.html" with field=form.add_optout_link switch=True %}</div>
+      <div x-show="type === 'email'" x-cloak class="small text-secondary mb-3"><i class="ti ti-link me-1"></i>{% translate "Every email gets an unsubscribe link at the bottom (and the one-click header mail apps show)." %}</div>
+    </div>
+    <div class="row"><div class="col-md-4">{% include "partials/field.html" with field=form.rate_per_minute %}</div></div>
+  </div>
+  <div class="card-footer d-flex">
+    <a href="{% if campaign %}{% url 'app:campaign_detail' campaign.public_id %}{% else %}{% url 'app:campaigns' %}{% endif %}" class="btn btn-link">{% translate "Cancel" %}</a>
+    <button type="submit" class="btn btn-primary ms-auto"><i class="ti ti-arrow-right me-1"></i>{% translate "Save and preview" %}</button>
+  </div>
+</form>
+<script nonce="{{ csp_nonce }}">
+  function campaignForm() {
+    var types = JSON.parse(document.getElementById("campaign-channel-types").textContent);
+    var GSM = /^[@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !"#¤%&'()*+,\-./0-9:;<=>?¡A-ZÄÖÑÜ§¿a-zäöñüà^{}\\\[~\]|€]*$/;
+    return {
+      type: "", audience: "", body: "",
+      init: function () {
+        var select = this.$root.querySelector("[name=channel_account]");
+        this.type = types[select.value] || "";
+        var checked = this.$root.querySelector("[name=audience]:checked");
+        this.audience = checked ? checked.value : "all";
+        this.body = this.$root.querySelector("[name=body]").value;
+      },
+      channelChanged: function (event) {
+        if (event.target.name === "channel_account") this.type = types[event.target.value] || "";
+      },
+      smsInfo: function () {
+        var text = this.body;
+        var link = this.$root.querySelector("[name=add_optout_link]");
+        var extra = link && link.checked ? 45 : 0;
+        var unicode = !GSM.test(text);
+        var length = text.length + extra;
+        var one = unicode ? 70 : 160, many = unicode ? 67 : 153;
+        var parts = length <= one ? 1 : Math.ceil(length / many);
+        return length + " / " + (parts > 1 ? many * parts : one) + " · " + parts + " SMS" + (unicode ? " · Unicode" : "");
+      },
+    };
+  }
+</script>
+{% endblock %}

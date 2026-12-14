@@ -1,0 +1,27 @@
+{% extends "layouts/auth.html" %}
+{% load i18n %}
+{% block title %}{% translate "Two-factor login" %}{% endblock %}
+{% block content %}
+<div class="card card-md">
+  <div class="card-body">
+    <h2 class="h2 text-center mb-2">{% translate "Two-factor login" %}</h2>
+    <p class="text-secondary text-center mb-4">
+      {% blocktranslate trimmed with email=user_email %}
+        Open your authenticator app and type the 6-digit code for {{ email }}.
+      {% endblocktranslate %}
+    </p>
+    <form method="post" novalidate autocomplete="off">
+      {% csrf_token %}
+      <div class="mb-3">
+        {{ form.token }}
+        {% for error in form.token.errors %}<div class="invalid-feedback d-block text-center">{{ error }}</div>{% endfor %}
+      </div>
+      <button type="submit" class="btn btn-primary w-100">{% translate "Verify" %}</button>
+    </form>
+  </div>
+</div>
+<div class="text-center text-secondary mt-3 small">
+  <a href="{% url 'accounts:login' %}">{% translate "Back to log in" %}</a>
+  · {% translate "Lost your phone? Ask your administrator to reset two-factor login." %}
+</div>
+{% endblock %}

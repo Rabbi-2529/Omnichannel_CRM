@@ -1,0 +1,93 @@
+{% load i18n inbox crm %}
+<div id="conv-side-body" class="inbox-side-body">
+  <div id="conv-contact" class="inbox-side-section text-center" data-rt-refresh="crm.contacts.changed" data-rt-match="{{ contact.public_id }}"
+       data-rt-src="{% url 'app:inbox_side' conversation.public_id %}" data-rt-quiet>
+    <span class="avatar avatar-lg mb-2 bg-{{ channel.type|channel_color }}-lt">{{ contact.full_name|initials }}</span>
+    <div class="fw-semibold fs-3">{{ contact.full_name }}</div>
+    <div class="mb-2"><span class="badge bg-{{ contact.lifecycle_stage|stage_color }}-lt">{{ contact.lifecycle_stage|stage_label }}</span></div>
+    <dl class="inbox-facts text-start">
+      {% if contact.mobile %}<dt><i class="ti ti-phone"></i></dt><dd><a href="tel:{{ contact.mobile }}">{{ contact.mobile }}</a></dd>{% endif %}
+      {% if contact.email %}<dt><i class="ti ti-mail"></i></dt><dd class="text-truncate"><a href="mailto:{{ contact.email }}">{{ contact.email }}</a></dd>{% endif %}
+      {% if contact.account %}<dt><i class="ti ti-building-store"></i></dt><dd><a href="{% url 'app:account_detail' contact.account.public_id %}">{{ contact.account.name }}</a></dd>{% endif %}
+      {% if contact.owner %}<dt><i class="ti ti-user-star"></i></dt><dd>{{ contact.owner.full_name }}</dd>{% endif %}
+    </dl>
+    {% if contact.tags.all %}
+      <div class="d-flex flex-wrap gap-1 justify-content-center mb-2">{% for tag in contact.tags.all %}<span class="badge bg-{{ tag.color }}-lt">{{ tag.name }}</span>{% endfor %}</div>
+    {% endif %}
+    <a href="{% url 'app:contact_detail' contact.public_id %}" class="btn btn-sm w-100"><i class="ti ti-address-book me-1"></i>{% translate "Open the contact" %}</a>
+  </div>
+
+  <div id="conv-meta" class="inbox-side-section" data-rt-refresh="inbox.conversation inbox.visitor" data-rt-match="{{ conversation.public_id }}"
+       data-rt-src="{% url 'app:inbox_side' conversation.public_id %}" data-rt-quiet>
+    <div class="inbox-side-title">{% translate "Conversation" %}</div>
+    <dl class="inbox-facts">
+      <dt>{% translate "Started" %}</dt><dd>{{ conversation.created_at|date:"j M Y, H:i" }}</dd>
+      {% if conversation.first_response_seconds is not None %}<dt>{% translate "First reply" %}</dt><dd>{{ conversation.first_response_seconds|duration }}</dd>{% endif %}
+      {% if window_ends_at %}<dt>{% translate "Reply window" %}</dt><dd>{% if can_free_text %}<span class="text-green">{% blocktranslate with time=window_ends_at|timeuntil %}open {{ time }} more{% endblocktranslate %}</span>{% else %}<span class="text-orange">{% translate "closed (templates only)" %}</span>{% endif %}</dd>{% endif %}
+    </dl>
+    <label class="form-label small text-secondary mb-1" for="conv-tags">{% translate "Tags" %}</label>
+    <select id="conv-tags" class="form-select form-select-sm" multiple data-inbox-action="{% url 'app:inbox_tags' conversation.public_id %}" name="tags" data-placeholder="{% translate 'Add tags' %}">
+      {% for tag in tags %}<option value="{{ tag.pk }}"{% if tag.pk in conversation_tag_ids %} selected{% endif %}>{{ tag.name }}</option>{% endfor %}
+    </select>
+
+    {% if conversation.visitor %}{% with v=conversation.visitor %}
+      <div class="inbox-side-title mt-3">{% translate "Website visitor" %}
+        {% if v|is_online_visitor %}<span class="badge bg-green-lt ms-1"><span class="status-dot status-dot-animated status-green me-1"></span>{% translate "on the site now" %}</span>{% endif %}
+      </div>
+      <dl class="inbox-facts">
+        {% if v.current_url %}<dt><i class="ti ti-world"></i></dt><dd class="text-truncate"><a href="{{ v.current_url }}" target="_blank" rel="noopener noreferrer" title="{{ v.current_url }}">{{ v.current_title|default:v.current_url }}</a></dd>{% endif %}
+        {% if v.browser %}<dt><i class="ti ti-device-desktop"></i></dt><dd>{{ v.browser }}</dd>{% endif %}
+        <dt><i class="ti ti-eye"></i></dt><dd>{% blocktranslate count n=v.pages_viewed %}{{ n }} page seen{% plural %}{{ n }} pages seen{% endblocktranslate %}</dd>
+        {% if v.ip_address %}<dt><i class="ti ti-network"></i></dt><dd>{{ v.ip_address }}</dd>{% endif %}
+        {% if v.email %}<dt><i class="ti ti-forms"></i></dt><dd class="text-truncate" title="{% translate 'Typed in the chat form, not checked' %}">{{ v.email }}</dd>{% endif %}
+      </dl>
+    {% endwith %}{% endif %}
+  </div>
+
+  {% if can_add_ticket or can_add_deal %}
+    <div id="conv-work" class="inbox-side-section" data-rt-refresh="inbox.conversation" data-rt-match="{{ conversation.public_id }}"
+         data-rt-src="{% url 'app:inbox_side' conversation.public_id %}" data-rt-quiet>
+      <div class="d-flex gap-2 mb-2">
+        {% if can_add_ticket %}<button type="button" class="btn btn-sm flex-fill" data-inbox-post="{% url 'app:ticket_from_conversation' conversation.public_id %}"><i class="ti ti-ticket me-1"></i>{% translate "Create ticket" %}</button>{% endif %}
+        {% if can_add_deal %}<button type="button" class="btn btn-sm flex-fill" data-inbox-post="{% url 'app:deal_from_conversation' conversation.public_id %}"><i class="ti ti-briefcase me-1"></i>{% translate "Create deal" %}</button>{% endif %}
+      </div>
+      {% if linked_tickets %}
+        <div class="inbox-side-title">{% translate "Tickets" %}</div>
+        <div class="list-group list-group-flush mb-2">
+          {% for t in linked_tickets %}
+            <a href="{% url 'app:ticket_detail' t.public_id %}" class="list-group-item list-group-item-action px-0 py-1 small d-flex align-items-center gap-2" target="_blank" rel="noopener">
+              <span class="font-monospace">{{ t.code }}</span><span class="text-truncate flex-fill">{{ t.subject }}</span>
+              <span class="badge bg-{% if t.is_active %}blue{% else %}green{% endif %}-lt">{{ t.get_status_display }}</span>
+            </a>
+          {% endfor %}
+        </div>
+      {% endif %}
+      {% if linked_deals %}
+        <div class="inbox-side-title">{% translate "Open deals" %}</div>
+        <div class="list-group list-group-flush">
+          {% for d in linked_deals %}
+            <a href="{% url 'app:deal_detail' d.public_id %}" class="list-group-item list-group-item-action px-0 py-1 small d-flex align-items-center gap-2" target="_blank" rel="noopener">
+              <span class="text-truncate flex-fill">{{ d.title }}</span><span class="badge bg-azure-lt">{{ d.stage.name }}</span>
+            </a>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  {% if other_conversations %}
+    <div class="inbox-side-section">
+      <div class="inbox-side-title">{% translate "Other conversations" %}</div>
+      <div class="list-group list-group-flush">
+        {% for other in other_conversations %}
+          <a href="{% url 'app:inbox_conversation' other.public_id %}" class="list-group-item list-group-item-action px-0 py-2 small"
+             hx-get="{% url 'app:inbox_conversation' other.public_id %}" hx-target="#inbox-main" hx-swap="outerHTML" hx-push-url="true">
+            <i class="ti {{ other.channel_account.type|channel_icon }} text-{{ other.channel_account.type|channel_color }} me-1"></i>
+            {{ other.last_message_preview|default:other.channel_account.name|truncatechars:34 }}
+            <span class="text-secondary float-end">{{ other.last_message_at|short_time }}</span>
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+</div>

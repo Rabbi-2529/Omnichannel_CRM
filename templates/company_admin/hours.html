@@ -1,0 +1,71 @@
+{% extends "company_admin/_layout.html" %}
+{% load i18n ui %}
+{% block title %}{% translate "Business hours" %}{% endblock %}
+{% block page_title %}{% translate "Business hours" %}{% endblock %}
+{% block settings %}
+{{ holidays|json_script:"holidays-data" }}
+<form method="post" novalidate x-data="{ next: 0, holidays: [], add(day) { this.holidays.push(Object.assign({ key: ++this.next }, day)); } }"
+      x-init="JSON.parse(document.getElementById('holidays-data').textContent).forEach((day) => add(day))">
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title"><i class="ti ti-clock me-2 text-primary"></i>{% translate "Opening times" %}</h3>
+        <div class="card-subtitle">{% blocktranslate trimmed with tz=company.timezone %}In the company's timezone ({{ tz }}). Used for away messages and SLA times.{% endblocktranslate %}</div>
+      </div>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-vcenter card-table hours-table">
+        <tbody>
+          {% for day in form.days %}
+            <tr x-data="{ open: {{ day.open.value|yesno:'true,false' }} }" :class="!open && 'is-closed'">
+              <td class="w-25">
+                <label class="form-check form-switch mb-0">
+                  <input type="checkbox" class="form-check-input" name="{{ day.open.html_name }}" x-model="open"{% if day.open.value %} checked{% endif %}>
+                  <span class="form-check-label fw-medium">{{ day.label }}</span>
+                </label>
+              </td>
+              <td>
+                <div class="d-flex align-items-center gap-2" x-show="open">
+                  {{ day.from|bs }}
+                  <span class="text-secondary">–</span>
+                  {{ day.to|bs }}
+                </div>
+                <span class="text-secondary" x-show="!open" x-cloak>{% translate "Closed" %}</span>
+                {% for error in day.from.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                {% for error in day.to.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card mt-4">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title"><i class="ti ti-beach me-2 text-primary"></i>{% translate "Holidays" %}</h3>
+        <div class="card-subtitle">{% translate "Closed all day on these dates." %}</div>
+      </div>
+      <div class="card-actions">
+        <button type="button" class="btn btn-sm" @click="add({date: '', name: ''})"><i class="ti ti-plus me-1"></i>{% translate "Add holiday" %}</button>
+      </div>
+    </div>
+    <div class="card-body">
+      <template x-for="(day, index) in holidays" :key="day.key">
+        <div class="row g-2 mb-2 align-items-center">
+          <div class="col-sm-4"><input type="date" name="holiday_date" class="form-control" :value="day.date" @change="day.date = $event.target.value" aria-label="{% translate 'Date' %}"></div>
+          <div class="col"><input type="text" name="holiday_name" class="form-control" x-model="day.name" maxlength="100" placeholder="{% translate 'For example: Victory Day' %}" aria-label="{% translate 'Name' %}"></div>
+          <div class="col-auto"><button type="button" class="btn btn-ghost-danger btn-icon" @click="holidays.splice(index, 1)" aria-label="{% translate 'Remove' %}"><i class="ti ti-x"></i></button></div>
+        </div>
+      </template>
+      <div class="text-secondary" x-show="!holidays.length">{% translate "No holidays yet." %}</div>
+    </div>
+    <div class="card-footer d-flex">
+      <button type="submit" class="btn btn-primary ms-auto"><i class="ti ti-device-floppy me-1"></i>{% translate "Save" %}</button>
+    </div>
+  </div>
+</form>
+{% endblock %}

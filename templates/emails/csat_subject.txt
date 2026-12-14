@@ -1,0 +1,1 @@
+{% load i18n %}{% if code %}{% blocktranslate trimmed %}{{ company }}: how did we do with {{ code }}?{% endblocktranslate %}{% else %}{% blocktranslate trimmed %}{{ company }}: how did we do?{% endblocktranslate %}{% endif %}

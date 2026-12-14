@@ -1,0 +1,47 @@
+{% extends "layouts/root.html" %}
+{% load i18n ui %}
+{% block title %}{% translate "Audit log" %}{% endblock %}
+{% block pretitle %}{% translate "Root panel" %}{% endblock %}
+{% block page_title %}{% translate "Audit log" %}{% endblock %}
+{% block content %}
+<div class="card">
+  <form id="audit-filters" class="card-body border-bottom" autocomplete="off">
+    {{ form.company }}
+    <div class="row g-2 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label" for="audit-search">{% translate "Search" %}</label>
+        <div class="input-icon">
+          <span class="input-icon-addon"><i class="ti ti-search"></i></span>
+          <input type="search" id="audit-search" class="form-control" placeholder="{% translate 'Action, name, email or IP' %}">
+        </div>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="{{ form.group.id_for_label }}">{{ form.group.label }}</label>
+        {{ form.group|bs }}
+      </div>
+      <div class="col-6 col-md-2"><label class="form-label" for="{{ form.date_from.id_for_label }}">{{ form.date_from.label }}</label>{{ form.date_from|bs }}</div>
+      <div class="col-6 col-md-2"><label class="form-label" for="{{ form.date_to.id_for_label }}">{{ form.date_to.label }}</label>{{ form.date_to|bs }}</div>
+    </div>
+    {% if filter_company %}
+      <div class="mt-2 d-flex flex-wrap gap-2 align-items-center small">
+        <span class="badge bg-azure-lt">{% translate "Company" %}: {{ filter_company.name }}</span>
+        <a href="{% url 'root:audit_log' %}">{% translate "Clear filters" %}</a>
+      </div>
+    {% endif %}
+  </form>
+  <table class="table table-vcenter card-table" data-datatable data-source="{% url 'root:audit_log' %}"
+         data-filters="#audit-filters" data-search="#audit-search" data-order='[[0, "desc"]]' data-page-length="50"
+         data-rt-reload="root.audit.added" data-empty="{% translate 'Nothing matches.' %}">
+    <thead>
+      <tr>
+        <th data-priority="1">{% translate "When" %}</th>
+        <th data-priority="1">{% translate "What" %}</th>
+        <th>{% translate "Who" %}</th>
+        <th>{% translate "Company" %}</th>
+        <th>{% translate "IP" %}</th>
+        <th data-orderable="false" data-class-name="w-1"></th>
+      </tr>
+    </thead>
+  </table>
+</div>
+{% endblock %}

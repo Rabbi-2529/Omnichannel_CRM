@@ -1,0 +1,31 @@
+{% extends "emails/base.html" %}
+{% load i18n %}
+{% block content %}
+<p>{% blocktranslate with name=full_name %}Hello {{ name }},{% endblocktranslate %}</p>
+{% if kind == "reminder" %}
+  {% if trial %}
+    <p>{% blocktranslate trimmed with company=company_name date=ends %}The free trial of {{ company }} ends on <strong>{{ date }}</strong>. Choose a plan to keep your conversations, contacts and team working without a break.{% endblocktranslate %}</p>
+  {% else %}
+    <p>{% blocktranslate trimmed with company=company_name date=ends plan=plan %}The {{ plan }} plan of {{ company }} ends on <strong>{{ date }}</strong>. Renew it to keep working without a break.{% endblocktranslate %}</p>
+    {% if invoice_number %}<p>{% blocktranslate trimmed with number=invoice_number amount=amount %}Invoice {{ number }} for ৳{{ amount }} is ready.{% endblocktranslate %}</p>{% endif %}
+  {% endif %}
+  {% if pay_url %}{% translate "Pay the invoice" as label %}{% include "emails/_button.html" with url=pay_url label=label %}{% else %}{% translate "Choose a plan" as label %}{% include "emails/_button.html" with url=billing_url label=label %}{% endif %}
+{% elif kind == "grace" %}
+  <p>{% blocktranslate trimmed with company=company_name date=ends plan=plan %}The {{ plan }} plan of {{ company }} ended on {{ date }}.{% endblocktranslate %}</p>
+  <p>{% blocktranslate trimmed with date=grace_until %}Your team can keep working until <strong>{{ date }}</strong>. After that only the billing page opens until the plan is renewed. Your data stays safe.{% endblocktranslate %}</p>
+  {% translate "Renew now" as label %}{% include "emails/_button.html" with url=billing_url label=label %}
+{% elif kind == "expired" %}
+  <p>{% blocktranslate trimmed with company=company_name %}The subscription of {{ company }} has expired, so your team cannot use the CRM now. Your data is safe.{% endblocktranslate %}</p>
+  <p>{% translate "As soon as the payment goes through, everyone can log in again. No waiting for us." %}</p>
+  {% translate "Renew now" as label %}{% include "emails/_button.html" with url=billing_url label=label %}
+{% else %}
+  <p>{% blocktranslate trimmed with number=invoice_number amount=amount %}Thank you! We received ৳{{ amount }} for invoice {{ number }}.{% endblocktranslate %}</p>
+  <p style="color:#4b5563">
+    {% translate "Plan" %}: {{ plan }}<br>
+    {% translate "Period" %}: {{ period_start }} – {{ period_end }}<br>
+    {% if method %}{% translate "Paid with" %}: {{ method }}<br>{% endif %}
+    {% if transaction %}{% translate "Transaction" %}: {{ transaction }}{% endif %}
+  </p>
+  {% translate "Open the invoice" as label %}{% include "emails/_button.html" with url=invoice_url label=label %}
+{% endif %}
+{% endblock %}

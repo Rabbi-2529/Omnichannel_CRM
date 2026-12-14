@@ -1,0 +1,13 @@
+{% load i18n %}
+<div class="toast-container position-fixed bottom-0 end-0 p-3" id="toast-area" aria-live="polite" aria-atomic="true"></div>
+<template id="toast-template">
+  <div class="toast" role="status" data-bs-autohide="true" data-bs-delay="6000">
+    <div class="toast-header">
+      <i class="ti ti-bell me-2 text-primary"></i>
+      <strong class="me-auto" data-toast-title></strong>
+      <small class="text-secondary">{% translate "now" %}</small>
+      <button type="button" class="ms-2 btn-close" data-bs-dismiss="toast" aria-label="close"></button>
+    </div>
+    <div class="toast-body" data-toast-body></div>
+  </div>
+</template>

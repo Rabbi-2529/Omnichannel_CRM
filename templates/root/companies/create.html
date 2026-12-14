@@ -1,0 +1,94 @@
+{% extends "layouts/root.html" %}
+{% load i18n %}
+{% block title %}{% translate "Create company" %}{% endblock %}
+{% block pretitle %}<a href="{% url 'root:companies' %}">{% translate "Companies" %}</a>{% endblock %}
+{% block page_title %}{% translate "Create company" %}{% endblock %}
+{% block content %}
+<form method="post" enctype="multipart/form-data" novalidate
+      x-data="{ status: '{{ form.status.value|default:'trial' }}', access: '{{ form.owner_access.value|default:'invite' }}', busy: false }"
+      @submit="busy = true">
+  {% csrf_token %}
+  {% if form.non_field_errors %}
+    <div class="alert alert-danger d-flex gap-2"><i class="ti ti-alert-circle mt-1"></i><div>{{ form.non_field_errors|join:" " }}</div></div>
+  {% elif form.errors %}
+    <div class="alert alert-danger d-flex gap-2"><i class="ti ti-alert-circle mt-1"></i><div>{% translate "Please fix the marked fields." %}</div></div>
+  {% endif %}
+
+  <div class="row row-cards">
+    <div class="col-lg-8">
+      <div class="card">
+        <div class="card-header">
+          <span class="stat-icon stat-icon-sm bg-azure-lt text-azure me-3"><i class="ti ti-building"></i></span>
+          <div>
+            <h3 class="card-title">{% translate "Company" %}</h3>
+            <div class="small text-secondary">{% translate "The business that will use the CRM." %}</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-7">{% include "partials/field.html" with field=form.name %}</div>
+            <div class="col-md-5">{% include "partials/field.html" with field=form.slug %}</div>
+            <div class="col-md-6">{% include "partials/field.html" with field=form.email %}</div>
+            <div class="col-md-6">{% include "partials/field.html" with field=form.phone %}</div>
+            <div class="col-md-6">{% include "partials/field.html" with field=form.business_type %}</div>
+            <div class="col-md-6">{% include "partials/field.html" with field=form.logo %}</div>
+            <div class="col-12">{% include "partials/field.html" with field=form.address %}</div>
+            <div class="col-md-4">{% include "partials/field.html" with field=form.country %}</div>
+            <div class="col-md-4">{% include "partials/field.html" with field=form.timezone %}</div>
+            <div class="col-md-4">{% include "partials/field.html" with field=form.language %}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mt-3">
+        <div class="card-header">
+          <span class="stat-icon stat-icon-sm bg-green-lt text-green me-3"><i class="ti ti-user-star"></i></span>
+          <div>
+            <h3 class="card-title">{% translate "Owner" %}</h3>
+            <div class="small text-secondary">{% translate "The company's main admin. They add the rest of their team." %}</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-4">{% include "partials/field.html" with field=form.owner_name %}</div>
+            <div class="col-md-4">{% include "partials/field.html" with field=form.owner_email %}</div>
+            <div class="col-md-4">{% include "partials/field.html" with field=form.owner_mobile %}</div>
+          </div>
+          <div @change="access = $event.target.value">{% include "partials/choice_cards.html" with field=form.owner_access %}</div>
+          <div x-show="access === 'password'" x-cloak>
+            {% include "partials/field.html" with field=form.owner_password %}
+          </div>
+          {% include "partials/field.html" with field=form.send_welcome switch=True %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="card sticky-lg-top" style="top: 5rem; z-index: 1">
+        <div class="card-header">
+          <span class="stat-icon stat-icon-sm bg-purple-lt text-purple me-3"><i class="ti ti-package"></i></span>
+          <div>
+            <h3 class="card-title">{% translate "Plan" %}</h3>
+            <div class="small text-secondary">{% translate "Limits and features come from the plan." %}</div>
+          </div>
+        </div>
+        <div class="card-body">
+          {% include "partials/field.html" with field=form.plan %}
+          <div @change="status = $event.target.value">{% include "partials/choice_cards.html" with field=form.status %}</div>
+          <div x-show="status === 'trial'">{% include "partials/field.html" with field=form.trial_days %}</div>
+          <div x-show="status === 'active'" x-cloak>{% include "partials/field.html" with field=form.ends_at %}</div>
+          {% include "partials/field.html" with field=form.max_users %}
+          {% include "partials/field.html" with field=form.root_notes %}
+        </div>
+        <div class="card-footer d-flex gap-2">
+          <a href="{% url 'root:companies' %}" class="btn btn-link">{% translate "Cancel" %}</a>
+          <button type="submit" class="btn btn-primary ms-auto" :disabled="busy">
+            <span class="spinner-border spinner-border-sm me-2" x-show="busy" x-cloak></span>
+            <i class="ti ti-check me-1" x-show="!busy"></i>{% translate "Create company" %}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+{% endblock %}

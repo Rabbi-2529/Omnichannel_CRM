@@ -1,0 +1,16 @@
+{% load i18n %}
+{% if impersonator %}
+<div class="impersonation-bar" role="alert">
+  <i class="ti ti-user-shield"></i>
+  <span class="text-truncate">
+    {% blocktranslate trimmed with name=user.full_name company=company.name %}
+      You are logged in as <strong>{{ name }}</strong> ({{ company }}).
+    {% endblocktranslate %}
+    <span class="d-none d-md-inline opacity-75">{% blocktranslate trimmed with root=impersonator.full_name %}Recorded as {{ root }}.{% endblocktranslate %}</span>
+  </span>
+  <form method="post" action="{% url 'accounts:stop_impersonation' %}" class="ms-auto">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-sm btn-light"><i class="ti ti-arrow-back-up me-1"></i>{% translate "Return to root" %}</button>
+  </form>
+</div>
+{% endif %}

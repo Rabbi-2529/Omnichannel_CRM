@@ -1,0 +1,75 @@
+{% extends "layouts/app.html" %}
+{% load i18n static reports %}
+{% block title %}{{ page.label }} · {% translate "Reports" %}{% endblock %}
+{% block pretitle %}{% translate "Reports" %}{% endblock %}
+{% block page_title %}{{ page.label }}{% endblock %}
+{% block page_actions %}
+  {% if can_export %}
+  <div class="btn-list">
+    <a class="btn" href="?{% if query %}{{ query }}&amp;{% endif %}export=xlsx"><i class="ti ti-file-spreadsheet me-1"></i>{% translate "Excel" %}</a>
+    <a class="btn" href="?{% if query %}{{ query }}&amp;{% endif %}export=pdf" target="_blank" rel="noopener"><i class="ti ti-file-type-pdf me-1"></i>{% translate "PDF" %}</a>
+  </div>
+  {% endif %}
+{% endblock %}
+{% block content %}
+<nav class="report-tabs mb-3" aria-label="{% translate 'Reports' %}">
+  <ul class="nav nav-pills flex-nowrap">
+    {% for p in pages %}
+    <li class="nav-item"><a class="nav-link{% if p.key == page.key %} active{% endif %}" href="{% url p.url_name %}{% if query %}?{{ query }}{% endif %}"{% if p.key == page.key %} aria-current="page"{% endif %}><i class="ti {{ p.icon }} me-1"></i>{{ p.label }}</a></li>
+    {% endfor %}
+  </ul>
+</nav>
+
+<form method="get" class="card report-filters mb-3" id="report-filters" autocomplete="off" data-viz-filters x-data="{ period: '{{ form.chosen_period|escapejs }}' }">
+  <div class="card-body">
+    <div class="row g-2 align-items-end">
+      <div class="col-sm-6 col-lg-2">{% include "partials/field.html" with field=form.period %}</div>
+      <div class="col-6 col-lg-2" x-show="period === 'custom'" x-cloak>{% include "partials/field.html" with field=form.start %}</div>
+      <div class="col-6 col-lg-2" x-show="period === 'custom'" x-cloak>{% include "partials/field.html" with field=form.end %}</div>
+      <div class="col-sm-6 col-lg">{% include "partials/field.html" with field=form.channel %}</div>
+      <div class="col-sm-6 col-lg">{% include "partials/field.html" with field=form.team %}</div>
+      {% if form.agent %}<div class="col-sm-6 col-lg">{% include "partials/field.html" with field=form.agent %}</div>{% endif %}
+      <div class="col-auto mb-3"><button type="submit" class="btn btn-primary"><i class="ti ti-refresh me-1"></i>{% translate "Show" %}</button></div>
+    </div>
+    <div class="report-period">
+      <i class="ti ti-calendar-event"></i>
+      <span>{{ ask.start|date:"j M Y" }} – {{ ask.end|date:"j M Y" }}</span>
+      <span class="text-secondary">· {% blocktranslate with start=ask.prev_start|date:"j M" end=ask.prev_end|date:"j M Y" %}compared with {{ start }} – {{ end }}{% endblocktranslate %}</span>
+      {% if own_only %}<span class="badge bg-azure-lt">{% translate "Only your own numbers" %}</span>{% endif %}
+      {% if ask.end >= today %}<span class="text-secondary">· {% translate "Today is counted up to now." %}</span>{% endif %}
+    </div>
+  </div>
+</form>
+
+<div class="report-body" data-viz-body>
+  {% for note in report.notes %}
+  <div class="alert alert-info d-flex align-items-center gap-2 py-2"><i class="ti ti-info-circle"></i><span>{{ note }}</span></div>
+  {% endfor %}
+
+  {% if report.tiles %}
+  <div class="row row-cards mb-3">
+    {% for item in report.tiles %}
+    <div class="col-6 col-md-4 col-xl-3">
+      {% include "reports/partials/tile.html" %}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="row row-cards">
+    {% for chart in report.charts %}
+    <div class="{% if chart.wide %}col-12{% else %}col-lg-6{% endif %}">{% include "reports/partials/chart.html" %}</div>
+    {% endfor %}
+    {% for table in report.tables %}
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header"><h3 class="card-title">{{ table.title }}</h3></div>
+        {% include "reports/partials/table.html" with sortable=True %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{{ viz_i18n|json_script:"viz-i18n" }}
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/charts.js' %}" defer></script>{% endblock %}

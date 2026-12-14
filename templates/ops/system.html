@@ -1,0 +1,199 @@
+{% extends "layouts/root.html" %}
+{% load i18n rbac humanize %}
+{% block title %}{% translate "System" %}{% endblock %}
+{% block pretitle %}{% translate "Root panel" %}{% endblock %}
+{% block page_title %}{% translate "System" %}{% endblock %}
+{% block page_actions %}
+  {% if user|can:"root.system.manage" %}
+    <div class="btn-list">
+      <form method="post" action="{% url 'root:system_run' 'drill' %}">{% csrf_token %}
+        <button class="btn"{% if backup_busy or not backup_key %} disabled{% endif %}><i class="ti ti-rotate-clockwise-2 me-1"></i>{% translate "Run a restore drill" %}</button>
+      </form>
+      <form method="post" action="{% url 'root:system_run' 'backup' %}">{% csrf_token %}
+        <button class="btn btn-primary"{% if backup_busy or not backup_key %} disabled{% endif %}><i class="ti ti-database-export me-1"></i>{% translate "Back up now" %}</button>
+      </form>
+    </div>
+  {% endif %}
+{% endblock %}
+{% block content %}
+<div id="system-page" data-rt-refresh="root.system.changed" data-rt-quiet>
+  <div class="row row-cards">
+
+    <div class="col-12">
+      <div class="card system-summary {% if failing %}is-bad{% else %}is-good{% endif %}">
+        <div class="card-body d-flex flex-wrap align-items-center gap-3">
+          <span class="system-summary-icon"><i class="ti {% if failing %}ti-alert-triangle{% else %}ti-circle-check{% endif %}"></i></span>
+          <div class="flex-fill">
+            <div class="h3 mb-0">{% if failing %}{% blocktranslate count counter=failing %}{{ counter }} problem{% plural %}{{ counter }} problems{% endblocktranslate %}{% else %}{% translate "Everything works" %}{% endif %}</div>
+            <div class="text-secondary small">
+              {% if last_watch %}{% blocktranslate with when=last_watch|naturaltime %}The watch job last ran {{ when }}; it checks every 5 minutes and tells you when something breaks or is fixed.{% endblocktranslate %}
+              {% else %}{% translate "The watch job has not run yet (it needs Celery beat and a worker)." %}{% endif %}
+            </div>
+          </div>
+          <span class="hero-chip system-live"><i class="ti ti-bolt"></i>
+            <span class="rt-text" data-rt-state-text data-label-online="{% translate 'Live' %}" data-label-connecting="{% translate 'Connecting…' %}" data-label-reconnecting="{% translate 'Reconnecting…' %}">{% translate "Connecting…" %}</span>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="card h-100">
+        <div class="card-header"><h3 class="card-title"><i class="ti ti-heartbeat me-2 text-pink"></i>{% translate "Checks" %}</h3></div>
+        <div class="list-group list-group-flush">
+          {% for check in checks %}
+            <div class="list-group-item d-flex align-items-center gap-3 py-2">
+              {% if check.skipped %}<i class="ti ti-minus text-secondary" aria-hidden="true"></i>
+              {% elif check.ok %}<i class="ti ti-circle-check text-green" aria-hidden="true"></i>
+              {% elif check.level == "critical" %}<i class="ti ti-circle-x text-red" aria-hidden="true"></i>
+              {% else %}<i class="ti ti-alert-triangle text-orange" aria-hidden="true"></i>{% endif %}
+              <div class="flex-fill min-w-0">
+                <div class="fw-medium">{{ check.name }}</div>
+                {% if not check.ok and not check.skipped %}<div class="small text-danger">{{ check.problem }}</div>{% endif %}
+              </div>
+              <div class="small text-secondary text-end">{{ check.value }}</div>
+              <span class="visually-hidden">{% if check.skipped %}{% translate "Not checked" %}{% elif check.ok %}{% translate "OK" %}{% else %}{% translate "Problem" %}{% endif %}</span>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-7">
+      <div class="card h-100">
+        <div class="card-header"><h3 class="card-title"><i class="ti ti-bell-ringing me-2 text-orange"></i>{% translate "Alerts" %}</h3></div>
+        {% if open_alerts or closed_alerts %}
+          <div class="list-group list-group-flush">
+            {% for alert in open_alerts %}
+              <div class="list-group-item">
+                <div class="d-flex align-items-center gap-2">
+                  <span class="badge {% if alert.level == 'critical' %}bg-red{% else %}bg-orange{% endif %} text-white">{{ alert.get_level_display }}</span>
+                  <span class="fw-medium flex-fill">{{ alert.title }}</span>
+                  <span class="small text-secondary">{% blocktranslate with when=alert.created_at|naturaltime %}since {{ when }}{% endblocktranslate %}</span>
+                </div>
+                <div class="small mt-1">{{ alert.detail }}</div>
+              </div>
+            {% endfor %}
+            {% for alert in closed_alerts %}
+              <div class="list-group-item d-flex align-items-center gap-2 text-secondary">
+                <i class="ti ti-circle-check text-green" aria-hidden="true"></i>
+                <span class="flex-fill">{{ alert.title }}</span>
+                <span class="small">{% blocktranslate with start=alert.created_at|date:"j M, H:i" end=alert.resolved_at|date:"j M, H:i" %}{{ start }} – fixed {{ end }}{% endblocktranslate %}</span>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="card-body text-secondary">{% translate "No alerts so far." %}</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title"><i class="ti ti-database me-2 text-azure"></i>{% translate "Backups" %}</h3>
+            <div class="card-subtitle">
+              {% if not backup_key %}<span class="text-danger">{% translate "No BACKUP_ENCRYPTION_KEY is set, so no backup runs." %}</span>
+              {% else %}
+                {% if backup_on %}{% translate "Every night at 01:40, encrypted." %}{% else %}{% translate "The nightly backup is turned off (BACKUP_ENABLED); you can still back up by hand." %}{% endif %}
+                {% blocktranslate count days=keep_days %}Kept {{ days }} day.{% plural %}Kept {{ days }} days.{% endblocktranslate %}
+                {% if offsite %}{% translate "Each one is copied off this server." %}{% else %}<span class="text-warning">{% translate "Not copied off this server (BACKUP_UPLOAD_COMMAND is empty)." %}</span>{% endif %}
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        {% if backups %}
+          <div class="table-responsive">
+            <table class="table table-vcenter card-table">
+              <thead><tr><th>{% translate "Made" %}</th><th>{% translate "Status" %}</th><th>{% translate "Size" %}</th><th>{% translate "Contents" %}</th><th>{% translate "Off-site" %}</th><th>{% translate "Took" %}</th><th>{% translate "Started by" %}</th></tr></thead>
+              <tbody>
+                {% for b in backups %}
+                  <tr>
+                    <td class="text-nowrap">{{ b.created_at|date:"j M Y, H:i" }}<div class="small text-secondary text-truncate system-file">{{ b.file_name }}</div></td>
+                    <td>
+                      {% if b.status == "ok" %}<span class="badge bg-green-lt">{{ b.get_status_display }}</span>
+                      {% elif b.status == "failed" %}<span class="badge bg-red-lt">{{ b.get_status_display }}</span><div class="small text-danger system-error">{{ b.error }}</div>
+                      {% elif b.status == "running" %}<span class="badge bg-azure-lt"><span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>{{ b.get_status_display }}</span>
+                      {% else %}<span class="badge bg-secondary-lt">{% translate "Removed" %}</span>{% endif %}
+                    </td>
+                    <td class="text-nowrap">{% if b.size %}{{ b.size|filesizeformat }}{% else %}—{% endif %}</td>
+                    <td class="small text-nowrap">
+                      {% with db=b.manifest.database files=b.manifest.files %}
+                        {% if db %}{% blocktranslate with t=db.tables|length %}{{ t }} tables{% endblocktranslate %},
+                          {% blocktranslate with n=files.media.count|add:files.private_media.count %}{{ n }} files{% endblocktranslate %}{% else %}—{% endif %}
+                      {% endwith %}
+                    </td>
+                    <td>{% if b.uploaded %}<i class="ti ti-cloud-check text-green" title="{% translate 'Copied' %}"></i>{% elif b.upload_error %}<i class="ti ti-cloud-x text-red" title="{{ b.upload_error }}"></i>{% else %}<span class="text-secondary">—</span>{% endif %}</td>
+                    <td class="text-nowrap small">{% if b.duration_ms %}{% blocktranslate with s=b.seconds %}{{ s }} s{% endblocktranslate %}{% else %}—{% endif %}</td>
+                    <td class="small">{% if b.started_by %}{{ b.started_by.full_name }}{% elif b.trigger == "command" %}{% translate "Command" %}{% else %}{% translate "Schedule" %}{% endif %}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="card-body text-secondary">{% translate "No backups yet." %}</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="col-lg-7">
+      <div class="card h-100">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title"><i class="ti ti-rotate-clockwise-2 me-2 text-green"></i>{% translate "Restore drills" %}</h3>
+            <div class="card-subtitle">{% translate "Once a month the newest backup is restored into a scratch database and every table is counted against it, so we know backups really work." %}</div>
+          </div>
+        </div>
+        {% if drills %}
+          <div class="list-group list-group-flush">
+            {% for d in drills %}
+              <div class="list-group-item">
+                <div class="d-flex align-items-center gap-2">
+                  {% if d.status == "passed" %}<span class="badge bg-green-lt">{{ d.get_status_display }}</span>
+                  {% elif d.status == "failed" %}<span class="badge bg-red-lt">{{ d.get_status_display }}</span>
+                  {% else %}<span class="badge bg-azure-lt"><span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>{{ d.get_status_display }}</span>{% endif %}
+                  <span class="flex-fill small">{{ d.created_at|date:"j M Y, H:i" }}{% if d.backup %} · {{ d.backup.file_name }}{% endif %}</span>
+                  {% if d.duration_ms %}<span class="small text-secondary">{% blocktranslate with s=d.seconds %}{{ s }} s{% endblocktranslate %}</span>{% endif %}
+                </div>
+                {% if d.status == "passed" %}
+                  <div class="small text-secondary mt-1">{% blocktranslate trimmed with tables=d.details.tables rows=d.details.rows|intcomma files=d.details.files|intcomma %}{{ tables }} tables and {{ rows }} rows matched; {{ files }} files present.{% endblocktranslate %}</div>
+                {% elif d.error %}
+                  <div class="small text-danger mt-1 system-error">{{ d.error }}</div>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="card-body text-secondary">{% translate "No restore drill yet." %}</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="card h-100">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title"><i class="ti ti-shield-check me-2 text-indigo"></i>{% translate "Blocked by the content policy" %}</h3>
+            <div class="card-subtitle">{% if csp_report_only %}{% translate "Report-only mode: these were reported, not blocked." %}{% else %}{% translate "Scripts or frames a browser refused on our pages (last 7 days)." %}{% endif %}</div>
+          </div>
+        </div>
+        {% if csp_reports %}
+          <div class="list-group list-group-flush">
+            {% for r in csp_reports %}
+              <div class="list-group-item small">
+                <div><span class="badge bg-indigo-lt">{{ r.directive }}</span> <span class="text-break">{{ r.blocked|default:"inline" }}</span></div>
+                <div class="text-secondary text-break">{{ r.page }}</div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="card-body text-secondary">{% translate "Nothing was blocked." %}</div>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

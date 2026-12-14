@@ -1,0 +1,85 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: omnichannel_crm
+          POSTGRES_USER: crm
+          POSTGRES_PASSWORD: crm_ci_pass
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U crm -d omnichannel_crm"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7.4-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+
+    env:
+      DJANGO_SETTINGS_MODULE: config.settings.test
+      SECRET_KEY: ci-only-not-secret
+      DATABASE_URL: postgres://crm:crm_ci_pass@127.0.0.1:5432/omnichannel_crm
+      REDIS_URL: redis://127.0.0.1:6379/0
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements/*.txt
+
+      - name: Install
+        run: pip install -r requirements/dev.txt
+
+      - name: No known security holes in our packages
+        # Every pinned package (production ones too) against the PyPI / OSV advisory database.
+        run: pip-audit --strict -r requirements/prod.txt -r requirements/dev.txt
+
+      - name: Lint
+        run: |
+          ruff check .
+          ruff format --check .
+
+      - name: Django checks
+        run: |
+          python manage.py check
+          python manage.py makemigrations --check --dry-run
+
+      - name: Translations are complete
+        run: python scripts/i18n.py check
+
+      - name: Tests
+        run: pytest --cov=apps --cov-report=term-missing:skip-covered
+
+      - name: Production settings pass the deploy check
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.prod
+          DEBUG: "False"
+          SECRET_KEY: ci-only-0f8e7d6c5b4a39281706f5e4d3c2b1a0ffeeddccbbaa99887766554433221100
+          ALLOWED_HOSTS: crm.example.com
+          SITE_URL: https://crm.example.com
+          CSRF_TRUSTED_ORIGINS: https://crm.example.com
+          FIELD_ENCRYPTION_KEY: L3QUiioT_L4UWA4miUMpgDX78BXIOebP2dvhyVXcIYE=
+          LOG_FILE: /tmp/crm-app.log
+          REQUIRE_2FA_FOR_ROOT: "True"
+          ENABLE_DJANGO_ADMIN: "False"
+        run: python manage.py check --deploy --fail-level WARNING

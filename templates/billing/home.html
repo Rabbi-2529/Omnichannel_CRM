@@ -1,0 +1,133 @@
+{% extends "billing/_layout.html" %}
+{% load i18n billing %}
+{% block title %}{% translate "Billing" %}{% endblock %}
+{% block page_title %}{% translate "Billing" %}{% endblock %}
+{% block billing %}
+{% if expired %}
+  <div class="alert alert-danger billing-expired d-flex gap-3" role="alert">
+    <i class="ti ti-lock fs-1" aria-hidden="true"></i>
+    <div>
+      <h3 class="alert-title mb-1">{% translate "Your subscription has expired" %}</h3>
+      <div>{% translate "Your team cannot use the CRM until it is renewed. Your data is safe. As soon as the payment goes through, everyone can log in again: no waiting for us." %}</div>
+    </div>
+  </div>
+{% endif %}
+
+<div id="billing-live" class="d-grid gap-4" data-rt-refresh="billing.changed company.changed" data-rt-quiet>
+  {% include "billing/partials/status.html" %}
+  {% include "billing/partials/meters.html" %}
+</div>
+
+<form method="post" action="{% url 'app:billing_invoice_create' %}" class="card mt-4" id="billing-choose"
+      x-data="{ plan: '{{ offer.plan.code }}', months: '{{ offer.months }}' }">
+  {% csrf_token %}
+  <div class="card-header">
+    <div>
+      <h3 class="card-title"><i class="ti ti-package me-2 text-primary"></i>{% if expired %}{% translate "Choose a plan to come back" %}{% elif standing.status == "trial" %}{% translate "Choose a plan" %}{% else %}{% translate "Renew or change your plan" %}{% endif %}</h3>
+      <div class="card-subtitle">{% translate "Make the invoice, then pay it online. You can also pay by bank transfer: we record it for you." %}</div>
+    </div>
+  </div>
+  <div class="card-body">
+    <fieldset>
+      <legend class="form-label">{% translate "Plan" %}</legend>
+      <div class="row g-3 plan-cards">
+        {% for row in plans %}
+          {% with plan=row.plan %}
+          <div class="col-md-6 col-xl-4">
+            <label class="plan-card h-100" :class="plan === '{{ plan.code }}' && 'is-chosen'">
+              <input type="radio" name="plan" value="{{ plan.code }}" class="visually-hidden" x-model="plan"
+                     hx-get="{% url 'app:billing_quote' %}" hx-include="#billing-choose" hx-target="#billing-quote" hx-swap="outerHTML" hx-trigger="change">
+              <span class="d-flex align-items-center justify-content-between gap-2">
+                <span class="plan-card-name">{{ plan.name }}</span>
+                {% if row.current %}<span class="badge bg-primary-lt">{% translate "Your plan" %}</span>{% endif %}
+              </span>
+              <span class="plan-card-price">{{ plan.price_monthly|taka }}<small class="text-secondary"> / {% translate "month" %}</small></span>
+              {% if plan.price_yearly %}<span class="small text-secondary d-block">{{ plan.price_yearly|taka }} / {% translate "year" %}{% if row.saves %} · <span class="text-green">{% translate "save with a year" %}</span>{% endif %}</span>{% endif %}
+              <ul class="plan-card-limits">
+                <li><i class="ti ti-users"></i>{% blocktranslate trimmed count n=plan.max_users %}{{ n }} user{% plural %}{{ n }} users{% endblocktranslate %}</li>
+                <li><i class="ti ti-plug-connected"></i>{% blocktranslate trimmed count n=plan.max_channels %}{{ n }} channel{% plural %}{{ n }} channels{% endblocktranslate %}</li>
+                <li><i class="ti ti-address-book"></i>{% blocktranslate trimmed with n=plan.max_contacts|num %}{{ n }} contacts{% endblocktranslate %}</li>
+                <li><i class="ti ti-message"></i>{% blocktranslate trimmed with n=plan.monthly_messages|num %}{{ n }} messages a month{% endblocktranslate %}</li>
+                <li><i class="ti ti-database"></i>{% blocktranslate trimmed with n=plan.storage_mb|num %}{{ n }} MB for files{% endblocktranslate %}</li>
+              </ul>
+              {% if plan.feature_labels %}
+                <span class="plan-card-features">{% for label in plan.feature_labels %}<span class="badge bg-secondary-lt">{{ label }}</span>{% endfor %}</span>
+              {% endif %}
+            </label>
+          </div>
+          {% endwith %}
+        {% endfor %}
+      </div>
+    </fieldset>
+
+    <div class="row g-4 mt-1 align-items-start">
+      <div class="col-lg-5">
+        <fieldset>
+          <legend class="form-label">{% translate "Pay for" %}</legend>
+          <div class="btn-group w-100 months-picker" role="radiogroup">
+            {% for m in month_choices %}
+              <input type="radio" class="btn-check" name="months" id="months-{{ m }}" value="{{ m }}" x-model="months"
+                     hx-get="{% url 'app:billing_quote' %}" hx-include="#billing-choose" hx-target="#billing-quote" hx-swap="outerHTML" hx-trigger="change">
+              <label class="btn" for="months-{{ m }}">{% blocktranslate trimmed count n=m %}{{ n }} month{% plural %}{{ n }} months{% endblocktranslate %}</label>
+            {% endfor %}
+          </div>
+        </fieldset>
+      </div>
+      <div class="col-lg-7">
+        {% include "billing/partials/quote.html" %}
+      </div>
+    </div>
+  </div>
+  <div class="card-footer d-flex flex-wrap align-items-center gap-2">
+    <span class="small text-secondary">{% if open_invoice %}{% blocktranslate trimmed with number=open_invoice.number %}A new invoice replaces {{ number }}, which is not paid yet.{% endblocktranslate %}{% endif %}</span>
+    <button type="submit" class="btn btn-primary ms-auto"><i class="ti ti-file-invoice me-1"></i>{% translate "Make the invoice" %}</button>
+  </div>
+</form>
+
+<div class="card mt-4">
+  <div class="card-header"><h3 class="card-title"><i class="ti ti-receipt me-2 text-primary"></i>{% translate "Invoices" %}</h3></div>
+  {% if invoices %}
+  <div class="table-responsive">
+    <table class="table table-vcenter card-table" data-datatable data-order='[[1, "desc"]]'>
+      <thead><tr><th>{% translate "Number" %}</th><th>{% translate "Date" %}</th><th>{% translate "What" %}</th><th class="text-end">{% translate "Amount" %}</th><th>{% translate "Status" %}</th><th></th></tr></thead>
+      <tbody>
+        {% for invoice in invoices %}
+          <tr>
+            <td><a href="{% url 'app:billing_invoice' invoice.public_id %}" class="fw-medium">{{ invoice.number }}</a></td>
+            <td data-order="{{ invoice.issued_at|date:'c' }}">{{ invoice.issued_at|date:"j M Y" }}</td>
+            <td>{{ invoice.lines.0|invoice_line }}</td>
+            <td class="text-end text-nowrap" data-order="{{ invoice.amount }}">{{ invoice.amount|taka }}</td>
+            <td>{% include "billing/partials/invoice_badge.html" %}</td>
+            <td class="text-end"><a href="{% url 'app:billing_invoice_pdf' invoice.public_id %}" class="btn btn-sm btn-ghost-secondary" title="{% translate 'PDF' %}" aria-label="{% translate 'PDF' %} {{ invoice.number }}"><i class="ti ti-download"></i></a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="card-body text-secondary">{% translate "No invoices yet." %}</div>
+  {% endif %}
+</div>
+
+{% if payments %}
+<div class="card mt-4">
+  <div class="card-header"><h3 class="card-title"><i class="ti ti-cash me-2 text-primary"></i>{% translate "Payments" %}</h3></div>
+  <div class="table-responsive">
+    <table class="table table-vcenter card-table">
+      <thead><tr><th>{% translate "Date" %}</th><th>{% translate "Invoice" %}</th><th>{% translate "Paid with" %}</th><th class="text-end">{% translate "Amount" %}</th><th>{% translate "Status" %}</th></tr></thead>
+      <tbody>
+        {% for payment in payments %}
+          <tr>
+            <td>{{ payment.created_at|date:"j M Y, H:i" }}</td>
+            <td>{{ payment.invoice.number }}</td>
+            <td>{{ payment.get_gateway_display }}{% if payment.transaction_id %} <span class="text-secondary small">· {{ payment.transaction_id }}</span>{% endif %}</td>
+            <td class="text-end text-nowrap">{{ payment.amount|taka }}</td>
+            <td>{% include "billing/partials/payment_badge.html" %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

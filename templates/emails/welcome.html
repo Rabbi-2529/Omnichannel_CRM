@@ -1,0 +1,7 @@
+{% extends "emails/base.html" %}
+{% load i18n %}
+{% block content %}
+<p>{% blocktranslate with name=full_name %}Hello {{ name }},{% endblocktranslate %}</p>
+<p>{% blocktranslate trimmed with company=company_name brand=brand_name %}Your account for {{ company }} on {{ brand }} is ready. Log in here with the password you were given; you will be asked to choose a new one:{% endblocktranslate %}</p>
+{% translate "Log in" as label %}{% include "emails/_button.html" with url=login_url label=label %}
+{% endblock %}

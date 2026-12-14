@@ -1,0 +1,12 @@
+{% load i18n %}{% autoescape off %}{% blocktranslate with name=full_name %}Hello {{ name }},{% endblocktranslate %}
+
+{% if reminder %}{% translate "This is your reminder for a task:" %}{% elif assigned_by %}{% blocktranslate trimmed with by=assigned_by %}{{ by }} gave you a task:{% endblocktranslate %}{% else %}{% translate "You have a new task:" %}{% endif %}
+
+{{ title }}
+{% if due %}{% translate "Due" %}: {{ due }}
+{% endif %}{% if contact %}{% translate "Contact" %}: {{ contact }}
+{% endif %}{% if description %}
+{{ description }}
+{% endif %}
+{{ task_url }}
+{% endautoescape %}

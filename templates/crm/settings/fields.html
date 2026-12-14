@@ -1,0 +1,39 @@
+{% extends "company_admin/_layout.html" %}
+{% load i18n %}
+{% block title %}{% translate "Custom fields" %}{% endblock %}
+{% block page_title %}{% translate "Custom fields" %}{% endblock %}
+{% block settings %}
+<div class="row row-cards">
+  {% for entity, title, fields in groups %}
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title"><i class="ti {% if entity == 'contact' %}ti-address-book{% else %}ti-building-store{% endif %} me-2 text-primary"></i>{{ title }}</h3>
+          <div class="card-actions"><a href="{% url 'app:settings_field_create' %}?for={{ entity }}" class="btn btn-sm btn-primary"><i class="ti ti-plus me-1"></i>{% translate "New field" %}</a></div>
+        </div>
+        <table class="table table-vcenter card-table" data-datatable data-order="[]" data-empty="{% translate 'No custom fields yet.' %}">
+          <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Key" %}</th><th>{% translate "Type" %}</th><th>{% translate "Order" %}</th><th data-orderable="false" data-class-name="w-1 text-end"></th></tr></thead>
+          <tbody>
+            {% for f in fields %}
+              <tr>
+                <td class="fw-medium">{{ f.label }}{% if f.is_required %} <span class="text-danger" title="{% translate 'Must be filled in' %}">*</span>{% endif %}</td>
+                <td><code>{{ f.key }}</code></td>
+                <td>{{ f.get_field_type_display }}{% if f.choices %}<div class="small text-secondary text-truncate" style="max-width: 16rem">{{ f.choices|join:", " }}</div>{% endif %}</td>
+                <td>{{ f.sort_order }}</td>
+                <td>
+                  <div class="btn-list flex-nowrap justify-content-end">
+                    <a href="{% url 'app:settings_field_edit' f.public_id %}" class="btn btn-sm"><i class="ti ti-edit me-1"></i>{% translate "Edit" %}</a>
+                    <form method="post" action="{% url 'app:settings_field_delete' f.public_id %}">{% csrf_token %}
+                      <button class="btn btn-sm btn-icon btn-ghost-danger" data-confirm="{% translate 'Delete this field? Values already saved stay on the records but are no longer shown.' %}" title="{% translate 'Delete' %}" aria-label="{% translate 'Delete' %}"><i class="ti ti-trash"></i></button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

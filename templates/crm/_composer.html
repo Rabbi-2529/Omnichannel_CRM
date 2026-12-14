@@ -1,0 +1,39 @@
+{% load i18n %}{# Add a note, call or meeting to a timeline. action = where to post. #}
+<form method="post" action="{{ action }}" class="card mb-3" novalidate x-data="{ kind: 'note' }">
+  {% csrf_token %}
+  <div class="card-header border-0 pb-0">
+    <ul class="nav nav-pills nav-sm" role="tablist">
+      {% for value, label in form.fields.kind.choices %}
+        <li class="nav-item">
+          <label class="nav-link" :class="kind === '{{ value }}' && 'active'" role="tab">
+            <input type="radio" name="kind" value="{{ value }}" class="visually-hidden" x-model="kind"{% if forloop.first %} checked{% endif %}>
+            <i class="ti {% if value == 'note' %}ti-note{% elif value == 'call' %}ti-phone{% else %}ti-users{% endif %} me-1"></i>{{ label }}
+          </label>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+  <div class="card-body">
+    {% translate "Write a note…" as ph_note %}{% translate "What was the call about?" as ph_call %}{% translate "What was agreed?" as ph_meeting %}
+    <textarea name="body" rows="3" class="form-control" required maxlength="5000"
+              :placeholder="kind === 'note' ? '{{ ph_note|escapejs }}' : (kind === 'call' ? '{{ ph_call|escapejs }}' : '{{ ph_meeting|escapejs }}')"
+              aria-label="{% translate 'What happened' %}"></textarea>
+    <div class="row g-2 mt-1 align-items-center">
+      <div class="col-sm-auto" x-show="kind === 'call'" x-cloak>
+        <select name="direction" class="form-select form-select-sm" data-no-select2 aria-label="{% translate 'Call' %}">
+          <option value="out">{% translate "We called them" %}</option>
+          <option value="in">{% translate "They called us" %}</option>
+        </select>
+      </div>
+      <div class="col-sm-auto" x-show="kind !== 'note'" x-cloak>
+        <div class="input-group input-group-sm"><input type="number" name="minutes" min="0" max="600" class="form-control" style="width: 5rem" aria-label="{% translate 'Minutes' %}"><span class="input-group-text">{% translate "min" %}</span></div>
+      </div>
+      <div class="col-sm-auto">
+        <input type="datetime-local" name="happened_at" class="form-control form-control-sm" title="{% translate 'When (empty = now)' %}" aria-label="{% translate 'When' %}">
+      </div>
+      <div class="col-sm text-end">
+        <button type="submit" class="btn btn-primary btn-sm"><i class="ti ti-plus me-1"></i>{% translate "Add" %}</button>
+      </div>
+    </div>
+  </div>
+</form>

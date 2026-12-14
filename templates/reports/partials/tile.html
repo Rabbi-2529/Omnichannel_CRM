@@ -1,0 +1,8 @@
+{% load i18n reports %}
+<div class="card card-sm stat-tile h-100{% if item.live %} stat-tile-live{% endif %}">
+  <div class="card-body">
+    <div class="stat-label">{{ item.label }}{% if item.live %}<span class="stat-live" title="{% translate 'Right now, not for the period' %}"><span class="status-dot status-green status-dot-animated"></span>{% translate "now" %}</span>{% endif %}</div>
+    <div class="stat-value">{{ item.value|cell:item.kind }}</div>
+    <div class="stat-meta">{% delta item %}{% if item.hint %}<span class="stat-hint">{{ item.hint }}</span>{% endif %}</div>
+  </div>
+</div>

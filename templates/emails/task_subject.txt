@@ -1,0 +1,1 @@
+{% load i18n %}{% if reminder %}{% blocktranslate trimmed %}Reminder: {{ title }}{% endblocktranslate %}{% else %}{% blocktranslate trimmed %}New task: {{ title }}{% endblocktranslate %}{% endif %}

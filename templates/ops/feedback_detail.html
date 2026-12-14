@@ -1,0 +1,52 @@
+{% extends "layouts/root.html" %}
+{% load i18n humanize ui %}
+{% block title %}{% translate "Problem report" %}{% endblock %}
+{% block pretitle %}<a href="{% url 'root:feedback' %}">{% translate "Fix list" %}</a>{% endblock %}
+{% block page_title %}{% translate "Problem report" %}{% endblock %}
+{% block content %}
+<div class="row row-cards">
+  <div class="col-lg-8">
+    {# Live: what the report says and its status (the answer form below is never swapped while typing). #}
+    <div class="card" id="report-card" data-rt-refresh="root.feedback.changed" data-rt-match="{{ report.public_id }}" data-rt-quiet>
+      <div class="card-body">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+          {% with r=report %}{% include "ops/_report_badges.html" %} {% include "ops/_report_status.html" %}{% endwith %}
+          <span class="small text-secondary ms-auto">{{ report.created_at|date:"j M Y, H:i" }} ({{ report.created_at|naturaltime }})</span>
+        </div>
+        <div class="report-text fs-4">{{ report.text|linebreaksbr }}</div>
+      </div>
+      <div class="card-footer small text-secondary">
+        <div><i class="ti ti-building me-1"></i><a href="{% url 'root:company_detail' report.company.public_id %}">{{ report.company.name }}</a> · {{ report.reported_by.full_name|default:"—" }} {% if report.reported_by %}&lt;{{ report.reported_by.email }}&gt;{% endif %}</div>
+        {% if report.page %}<div><i class="ti ti-link me-1"></i><span class="font-monospace">{{ report.page }}</span></div>{% endif %}
+        {% if report.browser %}<div class="text-truncate"><i class="ti ti-browser me-1"></i>{{ report.browser }}</div>{% endif %}
+      </div>
+    </div>
+    <form method="post" class="card mt-3" novalidate>
+      {% csrf_token %}
+      <div class="card-header"><h3 class="card-title">{% translate "Answer" %}</h3></div>
+      <div class="card-body">
+        <div class="mb-3"><label class="form-label" for="{{ form.status.id_for_label }}">{{ form.status.label }}</label>{{ form.status|bs }}</div>
+        <div><label class="form-label" for="{{ form.reply.id_for_label }}">{{ form.reply.label }}</label>{{ form.reply|bs }}
+          <div class="form-hint">{% translate "The reporter sees this in My reports and gets a notification." %}</div></div>
+        {% if report.answered_by %}<div class="small text-secondary mt-2">{% blocktranslate with who=report.answered_by.full_name when=report.answered_at|naturaltime %}Last answered by {{ who }}, {{ when }}.{% endblocktranslate %}</div>{% endif %}
+      </div>
+      <div class="card-footer text-end"><button class="btn btn-primary"><i class="ti ti-device-floppy me-1"></i>{% translate "Save and tell the reporter" %}</button></div>
+    </form>
+  </div>
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-header"><h3 class="card-title">{% blocktranslate with name=report.company.name %}Other reports of {{ name }}{% endblocktranslate %}</h3></div>
+      <div class="list-group list-group-flush">
+        {% for r in others %}
+          <a href="{% url 'root:feedback_detail' r.public_id %}" class="list-group-item list-group-item-action">
+            <div class="d-flex gap-2 mb-1">{% include "ops/_report_badges.html" %}{% include "ops/_report_status.html" %}</div>
+            <div class="small text-truncate">{{ r.text }}</div>
+          </a>
+        {% empty %}
+          <div class="list-group-item text-secondary small">{% translate "None." %}</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

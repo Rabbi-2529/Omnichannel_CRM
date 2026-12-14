@@ -1,0 +1,6 @@
+{% load i18n %}{% autoescape off %}{% blocktranslate with name=full_name %}Hello {{ name }},{% endblocktranslate %}
+
+{% blocktranslate trimmed with company=company_name brand=brand_name %}Your account for {{ company }} on {{ brand }} is ready. Log in here with the password you were given; you will be asked to choose a new one:{% endblocktranslate %}
+
+{{ login_url }}
+{% endautoescape %}

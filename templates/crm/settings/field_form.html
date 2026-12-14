@@ -1,0 +1,25 @@
+{% extends "company_admin/_layout.html" %}
+{% load i18n %}
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block settings %}
+<form method="post" class="card" novalidate x-data="{ kind: '{{ form.field_type.value|default:'text' }}' }">
+  {% csrf_token %}
+  <div class="card-body">
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+    <div class="row">
+      <div class="col-md-6">{% include "partials/field.html" with field=form.label %}</div>
+      <div class="col-md-6">{% include "partials/field.html" with field=form.key %}</div>
+      <div class="col-md-4">{% include "partials/field.html" with field=form.entity %}</div>
+      <div class="col-md-4" @change="kind = $event.target.value">{% include "partials/field.html" with field=form.field_type %}</div>
+      <div class="col-md-4">{% include "partials/field.html" with field=form.sort_order %}</div>
+      <div class="col-12" x-show="kind === 'choice'" x-cloak>{% include "partials/field.html" with field=form.choices_text %}</div>
+      <div class="col-12">{% include "partials/field.html" with field=form.is_required switch=True %}</div>
+    </div>
+  </div>
+  <div class="card-footer d-flex">
+    <a href="{% url 'app:settings_fields' %}" class="btn btn-link">{% translate "Cancel" %}</a>
+    <button type="submit" class="btn btn-primary ms-auto"><i class="ti ti-device-floppy me-1"></i>{% translate "Save" %}</button>
+  </div>
+</form>
+{% endblock %}

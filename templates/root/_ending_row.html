@@ -1,0 +1,12 @@
+{% load i18n ui %}
+<a href="{% url 'root:company_detail' s.company.public_id %}" class="list-group-item list-group-item-action company-row">
+  <span class="avatar avatar-sm {{ s.company|avatar_color }}">{{ s.company.name|initials }}</span>
+  <div class="flex-fill min-w-0">
+    <div class="fw-semibold text-truncate">{{ s.company.name }}</div>
+    <div class="text-secondary small">{{ s.plan.name }}</div>
+  </div>
+  <div class="text-end">
+    <div class="small fw-medium">{{ s.ends_at|date:"d M" }}</div>
+    <div class="small text-secondary">{% blocktranslate trimmed with left=s.ends_at|timeuntil %}in {{ left }}{% endblocktranslate %}</div>
+  </div>
+</a>

@@ -1,0 +1,33 @@
+{% extends "company_admin/_layout.html" %}
+{% load i18n sales %}
+{% block title %}{% translate "Products" %}{% endblock %}
+{% block page_title %}{% translate "Products" %}{% endblock %}
+{% block page_actions %}
+  <a href="{% url 'app:settings_product_create' %}" class="btn btn-primary"><i class="ti ti-plus me-1"></i>{% translate "New product" %}</a>
+{% endblock %}
+{% block settings %}
+<div class="alert alert-info"><i class="ti ti-bulb me-1"></i>{% translate "Optional. Products can be added to deals; the deal's value is then their total." %}</div>
+<div class="card">
+  <table class="table table-vcenter card-table" data-datatable data-order='[[0, "asc"]]' data-empty="{% translate 'No products yet.' %}">
+    <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Code (SKU)" %}</th><th class="text-end">{% translate "Price" %}</th><th>{% translate "Status" %}</th><th data-orderable="false" data-class-name="w-1 text-end"></th></tr></thead>
+    <tbody>
+      {% for p in products %}
+        <tr>
+          <td><span class="fw-medium">{{ p.name }}</span>{% if p.description %}<div class="small text-secondary">{{ p.description }}</div>{% endif %}</td>
+          <td class="font-monospace small">{{ p.sku|default:"—" }}</td>
+          <td class="text-end" data-order="{{ p.price }}">{{ p.price|money }}</td>
+          <td>{% if p.is_active %}<span class="badge bg-green-lt">{% translate "In use" %}</span>{% else %}<span class="badge bg-secondary-lt">{% translate "Hidden" %}</span>{% endif %}</td>
+          <td>
+            <div class="btn-list flex-nowrap justify-content-end">
+              <a href="{% url 'app:settings_product' p.public_id %}" class="btn btn-sm"><i class="ti ti-edit me-1"></i>{% translate "Edit" %}</a>
+              <form method="post" action="{% url 'app:settings_product_delete' p.public_id %}">{% csrf_token %}
+                <button class="btn btn-sm btn-icon btn-ghost-danger" data-confirm="{% translate 'Delete this product? Deals keep their lines.' %}" title="{% translate 'Delete' %}" aria-label="{% translate 'Delete' %}"><i class="ti ti-trash"></i></button>
+              </form>
+            </div>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

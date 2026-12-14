@@ -1,0 +1,37 @@
+{% extends "layouts/app.html" %}
+{% load i18n humanize %}
+{% block title %}{% translate "My reports" %}{% endblock %}
+{% block pretitle %}{% translate "Help" %}{% endblock %}
+{% block page_title %}{% if all_of_company %}{% translate "Problem reports" %}{% else %}{% translate "My reports" %}{% endif %}{% endblock %}
+{% block page_actions %}
+  <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#report-modal"><i class="ti ti-bug me-1"></i>{% translate "Report a problem" %}</button>
+{% endblock %}
+{% block content %}
+<div id="my-reports" data-rt-refresh="ops.report" data-rt-quiet>
+  {% if all_of_company %}<p class="text-secondary">{% translate "Everything people of your company reported, and what the platform team answered." %}</p>{% endif %}
+  {% for r in reports %}
+    <div class="card mb-3 report-card">
+      <div class="card-body">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+          {% include "ops/_report_badges.html" %}
+          {% include "ops/_report_status.html" %}
+          <span class="small text-secondary ms-auto">{% if all_of_company %}{{ r.reported_by.full_name|default:"—" }} · {% endif %}{{ r.created_at|naturaltime }}{% if r.page %} · <span class="font-monospace">{{ r.page }}</span>{% endif %}</span>
+        </div>
+        <div class="report-text">{{ r.text|linebreaksbr }}</div>
+        {% if r.reply %}
+          <div class="report-reply mt-3">
+            <div class="small fw-medium mb-1"><i class="ti ti-message-reply me-1"></i>{% translate "Platform team" %} · {{ r.answered_at|naturaltime }}</div>
+            {{ r.reply|linebreaksbr }}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  {% empty %}
+    <div class="empty">
+      <div class="empty-icon"><i class="ti ti-mood-happy"></i></div>
+      <p class="empty-title">{% translate "No reports yet" %}</p>
+      <p class="empty-subtitle text-secondary">{% translate "If something does not work, or you miss something, tell us with “Report a problem” in your menu." %}</p>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends "company_admin/_layout.html" %}
+{% load i18n %}
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block settings %}
+{{ my_codes|json_script:"my-perm-codes" }}
+<form method="post" class="card" novalidate x-data="permGrid()">
+  {% csrf_token %}
+  <div class="card-body">
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+    {% if copy_of %}<div class="alert alert-info"><i class="ti ti-copy me-1"></i>{% blocktranslate with name=copy_of.display_name %}A copy of {{ name }}. Change what you need.{% endblocktranslate %}</div>{% endif %}
+    <div class="row">
+      <div class="col-md-6">{% include "partials/field.html" with field=form.name %}</div>
+    </div>
+    <div class="d-flex align-items-center mb-2">
+      <div class="form-label mb-0">{{ form.permissions.label }}</div>
+      <span class="badge bg-primary-lt ms-2" x-text="count + ' / ' + total"></span>
+    </div>
+    {% for error in form.permissions.errors %}<div class="invalid-feedback d-block mb-2">{{ error }}</div>{% endfor %}
+    <div class="perm-groups">
+      {% for group, boxes in form.permission_groups %}
+        <fieldset class="perm-group">
+          <legend class="perm-group-title">
+            <label class="form-check mb-0">
+              <input type="checkbox" class="form-check-input" @change="toggleGroup($event)" aria-label="{% blocktranslate %}All of {{ group }}{% endblocktranslate %}">
+              <span class="form-check-label">{{ group }}</span>
+            </label>
+          </legend>
+          {% for checkbox in boxes %}
+            <label class="form-check perm-check">
+              <input type="checkbox" class="form-check-input" name="{{ checkbox.data.name }}" value="{{ checkbox.data.value }}" data-code="{{ checkbox.data.value }}"{% if checkbox.data.selected %} checked{% endif %} @change="recount()">
+              <span class="form-check-label">{{ checkbox.choice_label }}</span>
+            </label>
+          {% endfor %}
+        </fieldset>
+      {% endfor %}
+    </div>
+    {% if role %}<div class="small text-secondary mt-3"><i class="ti ti-info-circle me-1"></i>{% translate "People with this role get the new permissions on their next page load." %}{% if role_users %} ({% for u in role_users|slice:":5" %}{{ u.full_name }}{% if not forloop.last %}, {% endif %}{% endfor %}{% if role_users|length > 5 %}, …{% endif %}){% endif %}</div>{% endif %}
+  </div>
+  <div class="card-footer d-flex">
+    <a href="{% url 'app:settings_roles' %}" class="btn btn-link">{% translate "Cancel" %}</a>
+    <button type="submit" class="btn btn-primary ms-auto"><i class="ti ti-device-floppy me-1"></i>{% translate "Save" %}</button>
+  </div>
+</form>
+<script nonce="{{ csp_nonce }}">
+  function permGrid() {
+    return {
+      count: 0,
+      total: 0,
+      init() {
+        var mine = JSON.parse(document.getElementById("my-perm-codes").textContent);
+        this.$root.querySelectorAll("input[data-code]").forEach(function (box) {
+          // A non-owner may keep what the role has but cannot add what they lack themselves.
+          if (mine !== null && mine.indexOf(box.dataset.code) === -1 && !box.checked) box.disabled = true;
+        });
+        this.recount();
+      },
+      recount() {
+        var boxes = this.$root.querySelectorAll("input[data-code]");
+        this.total = boxes.length;
+        this.count = Array.prototype.filter.call(boxes, function (b) { return b.checked; }).length;
+        this.$root.querySelectorAll(".perm-group").forEach(function (group) {
+          var all = group.querySelectorAll("input[data-code]");
+          var on = group.querySelectorAll("input[data-code]:checked").length;
+          var head = group.querySelector("legend input");
+          head.checked = on === all.length;
+          head.indeterminate = on > 0 && on < all.length;
+        });
+      },
+      toggleGroup(event) {
+        var group = event.target.closest(".perm-group");
+        group.querySelectorAll("input[data-code]:not(:disabled)").forEach(function (b) { b.checked = event.target.checked; });
+        this.recount();
+      },
+    };
+  }
+</script>
+{% endblock %}

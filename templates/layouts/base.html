@@ -1,0 +1,69 @@
+{% load static i18n %}<!doctype html>
+{% get_current_language as LANGUAGE_CODE %}
+<html lang="{{ LANGUAGE_CODE }}" data-theme-mode="{{ theme.mode }}" data-bs-theme="{% if theme.mode == 'dark' %}dark{% else %}light{% endif %}"
+      {% if theme.custom_color %}style="--tblr-primary: {{ theme.custom_color }}"{% else %}data-bs-theme-primary="{{ theme.preset_color }}"{% endif %}
+      data-theme-color="{{ theme.color }}" data-bs-theme-radius="{{ theme.radius }}" data-sidebar="{{ theme.sidebar }}"
+      {% if not user.is_authenticated %}data-theme-guest{% endif %}{% block html_attrs %}{% endblock %}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <meta name="color-scheme" content="light dark">
+  <title>{% block title %}{{ brand_name }}{% endblock %} · {{ brand_name }}</title>
+  <link rel="icon" href="{% if brand_favicon_url %}{{ brand_favicon_url }}{% else %}{% static 'img/logo.svg' %}{% endif %}">
+  <script nonce="{{ csp_nonce }}">
+    /* Applies the look before the page paints, so dark mode never flashes white. js/theme.js reuses it. */
+    window.crmApplyTheme = function (t) {
+      var d = document.documentElement;
+      var dark = t.mode === "dark" || (t.mode !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      d.setAttribute("data-theme-mode", t.mode);
+      d.setAttribute("data-bs-theme", dark ? "dark" : "light");
+      d.setAttribute("data-theme-color", t.color);
+      if (/^#[0-9a-f]{6}$/i.test(t.color)) {
+        d.removeAttribute("data-bs-theme-primary");
+        d.style.setProperty("--tblr-primary", t.color);
+      } else {
+        d.style.removeProperty("--tblr-primary");
+        d.setAttribute("data-bs-theme-primary", t.color);
+      }
+      d.setAttribute("data-bs-theme-radius", t.radius);
+      d.setAttribute("data-sidebar", t.sidebar);
+    };
+    (function () {
+      var d = document.documentElement, t = null;
+      if (d.hasAttribute("data-theme-guest")) {
+        try { t = JSON.parse(localStorage.getItem("crm-theme")); } catch (e) { t = null; }
+      }
+      if (!t || !t.mode || !t.color) {
+        t = { mode: d.getAttribute("data-theme-mode"), color: d.getAttribute("data-theme-color"),
+              radius: d.getAttribute("data-bs-theme-radius"), sidebar: d.getAttribute("data-sidebar") };
+      }
+      window.crmApplyTheme(t);
+    })();
+  </script>
+  <link rel="stylesheet" href="{% static 'vendor/tabler/tabler.min.css' %}">
+  <link rel="stylesheet" href="{% static 'vendor/tabler/tabler-themes.min.css' %}">
+  <link rel="stylesheet" href="{% static 'vendor/tabler-icons/tabler-icons.min.css' %}">
+  {% block vendor_head %}{% endblock %}
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  {% block body %}{% endblock %}
+
+  <script src="{% static 'vendor/tabler/tabler.min.js' %}" defer></script>
+  <script src="{% static 'vendor/htmx/htmx.min.js' %}" defer></script>
+  <script src="{% static 'js/app.js' %}" defer></script>
+  {% block vendor_scripts %}{% endblock %}
+  {% if realtime %}
+    {{ realtime|json_script:"crm-realtime" }}
+    <script src="{% static 'js/realtime.js' %}" defer></script>
+    <script src="{% static 'js/notifications.js' %}" defer></script>
+    <script src="{% static 'js/presence.js' %}" defer></script>
+  {% endif %}
+  {% if theme_config %}{{ theme_config|json_script:"crm-theme" }}{% endif %}
+  <script src="{% static 'js/theme.js' %}" defer></script>
+  {% block scripts %}{% endblock %}
+  <script src="{% static 'vendor/alpine/alpine.min.js' %}" defer></script>
+</body>
+</html>

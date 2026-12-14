@@ -1,0 +1,30 @@
+{% extends "company_admin/_layout.html" %}
+{% load i18n %}
+{% block title %}{% translate "Tags" %}{% endblock %}
+{% block page_title %}{% translate "Tags" %}{% endblock %}
+{% block page_actions %}
+  <a href="{% url 'app:settings_tag_create' %}" class="btn btn-primary"><i class="ti ti-plus me-1"></i>{% translate "New tag" %}</a>
+{% endblock %}
+{% block settings %}
+<div class="card" id="tag-list" data-rt-refresh="crm.contacts.changed">
+  <table class="table table-vcenter card-table" data-datatable data-order='[[0, "asc"]]' data-empty="{% translate 'No tags yet.' %}">
+    <thead><tr><th>{% translate "Tag" %}</th><th>{% translate "Contacts" %}</th><th data-orderable="false" data-class-name="w-1 text-end"></th></tr></thead>
+    <tbody>
+      {% for tag in tags %}
+        <tr>
+          <td><span class="badge bg-{{ tag.color }}-lt fs-5"><i class="ti ti-tag me-1"></i>{{ tag.name }}</span></td>
+          <td><a href="{% url 'app:contacts' %}?tag={{ tag.public_id }}">{{ tag.contact_count }}</a></td>
+          <td>
+            <div class="btn-list flex-nowrap justify-content-end">
+              <a href="{% url 'app:settings_tag_edit' tag.public_id %}" class="btn btn-sm"><i class="ti ti-edit me-1"></i>{% translate "Edit" %}</a>
+              <form method="post" action="{% url 'app:settings_tag_delete' tag.public_id %}">{% csrf_token %}
+                <button class="btn btn-sm btn-icon btn-ghost-danger" data-confirm="{% translate 'Delete this tag? It is taken off every contact.' %}" title="{% translate 'Delete' %}" aria-label="{% translate 'Delete' %}"><i class="ti ti-trash"></i></button>
+              </form>
+            </div>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

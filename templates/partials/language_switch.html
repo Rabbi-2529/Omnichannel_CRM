@@ -1,0 +1,8 @@
+{% load i18n %}
+{% get_current_language as LANG %}
+<form method="post" action="{% url 'accounts:set_language' %}" class="lang-switch{% if style == 'segmented' %} lang-switch-segmented{% endif %}">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+  <button name="language" value="en" class="{% if LANG == 'en' %}active{% endif %}" lang="en"{% if LANG == 'en' %} aria-current="true"{% endif %}>English</button>
+  <button name="language" value="bn" class="{% if LANG == 'bn' %}active{% endif %}" lang="bn"{% if LANG == 'bn' %} aria-current="true"{% endif %}>বাংলা</button>
+</form>

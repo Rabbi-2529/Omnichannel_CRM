@@ -1,0 +1,45 @@
+{% extends "company_admin/_layout.html" %}
+{% load i18n %}
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block settings %}
+<form method="post" class="card mb-3" novalidate>
+  {% csrf_token %}
+  <div class="card-body">
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+    {% include "partials/field.html" with field=form.name %}
+    {% include "partials/field.html" with field=form.business_hours_only switch=True %}
+    {% include "partials/field.html" with field=form.is_default switch=True %}
+  </div>
+  <div class="table-responsive">
+    <table class="table table-vcenter card-table">
+      <thead><tr><th>{% translate "Priority" %}</th><th>{% translate "First answer within (minutes)" %}</th><th>{% translate "Solved within (minutes)" %}</th></tr></thead>
+      <tbody>
+        {% for row in form.target_rows %}
+          <tr>
+            <td class="fw-medium">{{ row.label }}</td>
+            <td>
+              <input type="number" name="{{ row.first.html_name }}" value="{{ row.first.value|default_if_none:0 }}" min="0" step="5" class="form-control{% if row.first.errors %} is-invalid{% endif %}" aria-label="{{ row.first.label }}">
+              {% for e in row.first.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+            </td>
+            <td>
+              <input type="number" name="{{ row.resolve.html_name }}" value="{{ row.resolve.value|default_if_none:0 }}" min="0" step="5" class="form-control{% if row.resolve.errors %} is-invalid{% endif %}" aria-label="{{ row.resolve.label }}">
+              {% for e in row.resolve.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="card-body pt-2 small text-secondary">{% translate "0 = no target. 60 = 1 hour, 480 = 8 hours, 1440 = 24 hours." %}</div>
+  <div class="card-footer d-flex">
+    <a href="{% url 'app:settings_helpdesk' %}" class="btn btn-link">{% translate "Cancel" %}</a>
+    <button type="submit" class="btn btn-primary ms-auto"><i class="ti ti-device-floppy me-1"></i>{% translate "Save" %}</button>
+  </div>
+</form>
+{% if policy and not policy.is_default %}
+  <form method="post" action="{% url 'app:settings_sla_delete' policy.public_id %}" class="text-end">{% csrf_token %}
+    <button class="btn btn-ghost-danger" data-confirm="{% translate 'Delete this policy? Its categories use the default one.' %}"><i class="ti ti-trash me-1"></i>{% translate "Delete policy" %}</button>
+  </form>
+{% endif %}
+{% endblock %}

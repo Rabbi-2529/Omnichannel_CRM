@@ -1,0 +1,236 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+{% comment %}The API reference. Made from the OpenAPI schema (apps/api/docs.py). Developer text stays in English.{% endcomment %}
+{% block title %}API reference{% endblock %}
+{% block body_class %}api-docs-body{% endblock %}
+{% block body %}
+<header class="api-docs-top">
+  <a href="{% url 'home' %}" class="api-docs-brand">
+    {% include "partials/brand_mark.html" with size="sm" %}
+    {% if not brand_logo_has_name %}<span>{{ brand_name }}</span>{% endif %}
+  </a>
+  <span class="api-docs-title">API reference <span class="badge bg-primary-lt ms-1">v1</span></span>
+  <div class="ms-auto btn-list">
+    <a class="btn btn-sm" href="{% url 'api:schema' %}"><i class="ti ti-braces me-1"></i>OpenAPI JSON</a>
+    <a class="btn btn-sm d-none d-sm-inline-flex" href="{% url 'api:schema' %}?format=yaml"><i class="ti ti-file-code me-1"></i>YAML</a>
+    <a class="btn btn-sm btn-primary" href="{% url 'app:settings_api' %}"><i class="ti ti-key me-1"></i>Your API keys</a>
+  </div>
+</header>
+
+<div class="api-docs">
+  <nav class="api-docs-nav" aria-label="Contents">
+    <div class="api-docs-nav-inner">
+      <div class="api-docs-nav-title">Guide</div>
+      <a href="#start">Getting started</a>
+      <a href="#keys">Keys and scopes</a>
+      <a href="#requests">Requests and answers</a>
+      <a href="#errors">Errors</a>
+      <a href="#limits">Rate limits</a>
+      <a href="#example">Example script</a>
+      {% for section in sections %}
+        <div class="api-docs-nav-title"><i class="ti {{ section.icon }} me-1"></i>{{ section.title }}</div>
+        {% for op in section.operations %}
+          <a href="#{{ op.id }}" class="api-docs-nav-op"><span class="api-method api-method-{{ op.method|lower }}">{{ op.method }}</span>{{ op.summary }}</a>
+        {% endfor %}
+      {% endfor %}
+      <div class="api-docs-nav-title"><i class="ti ti-webhook me-1"></i>Webhooks</div>
+      <a href="#webhooks">Events and payload</a>
+      <a href="#signature">Checking the signature</a>
+      <a href="#retries">Retries</a>
+    </div>
+  </nav>
+
+  <main class="api-docs-main">
+    <section id="start" class="api-docs-section">
+      <h1>{{ brand_name }} API</h1>
+      <p class="lead">Read and change your company's contacts, conversations, deals and tickets, and send SMS, WhatsApp and email messages from your own programs. Webhooks tell your systems the moment something happens.</p>
+      <div class="row g-3 my-3">
+        <div class="col-md-4"><div class="api-step"><span>1</span><div><strong>Make a key</strong><br>Settings → API keys (company owner or admin). Tick only what the program needs.</div></div></div>
+        <div class="col-md-4"><div class="api-step"><span>2</span><div><strong>Send it on every request</strong><br><code>Authorization: Bearer ock_…</code></div></div></div>
+        <div class="col-md-4"><div class="api-step"><span>3</span><div><strong>Test it</strong><br><code>GET /api/v1/</code> answers with your company and the key's scopes.</div></div></div>
+      </div>
+      <p>Base address: <code class="api-base">{{ base_url }}</code></p>
+      <pre class="api-code">curl '{{ base_url }}' -H "Authorization: Bearer $CRM_API_KEY"
+
+{"company": "Demo Trading Ltd", "key": "Online shop", "scopes": ["contacts:read", "contacts:write", "messages:send"], "rate_limit": "{{ rate_limit }}"}</pre>
+      <p class="text-secondary small">The API is part of the plans that include "API and webhooks". Keys of a suspended or expired company are refused until it is active again.</p>
+    </section>
+
+    <section id="keys" class="api-docs-section">
+      <h2>Keys and scopes</h2>
+      <p>A key belongs to one company and sees only that company's records. It is shown once, when it is made; we keep only a fingerprint of it. Revoke a key in Settings → API keys and it stops working at once. A key can also be made to expire.</p>
+      <div class="table-responsive">
+        <table class="table table-sm api-table">
+          <thead><tr><th>Scope</th><th>Lets the key</th></tr></thead>
+          <tbody>
+            {% for group, items in scopes %}{% for code, label in items %}
+              <tr><td><code>{{ code }}</code></td><td>{{ label }}</td></tr>
+            {% endfor %}{% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="small text-secondary">Deal and ticket scopes also need the plan's Sales and Helpdesk parts. Listing channels needs <code>conversations:read</code> or <code>messages:send</code>.</p>
+    </section>
+
+    <section id="requests" class="api-docs-section">
+      <h2>Requests and answers</h2>
+      <ul>
+        <li>Send and receive JSON (<code>Content-Type: application/json</code>).</li>
+        <li>Every record has an <code>id</code> (a UUID). Use it in addresses: <code>/api/v1/contacts/&lt;id&gt;/</code>.</li>
+        <li>Times are ISO 8601 in UTC (<code>2026-12-14T09:30:00Z</code>). Money is text with two decimals (<code>"2500.00"</code>).</li>
+        <li>Mobile numbers can be sent in any common format; they are saved as E.164 (<code>+8801712345678</code>).</li>
+        <li>Changes use <code>PATCH</code> with only the fields to change.</li>
+        <li>Lists come in pages of 50: <code>?page=2</code>, up to 100 with <code>?per_page=100</code>. The answer is <code>{"count", "next", "previous", "results"}</code>; follow <code>next</code> until it is <code>null</code>.</li>
+        <li>To sync, ask only for what changed: <code>?updated_since=2026-12-01T00:00:00Z</code>.</li>
+        <li>What a key changes goes through the same rules as the web app: plan limits, timelines, automation rules and webhooks. The audit log names the key.</li>
+      </ul>
+    </section>
+
+    <section id="errors" class="api-docs-section">
+      <h2>Errors</h2>
+      <p>Every error has the same shape:</p>
+      <pre class="api-code">{"error": {"code": "invalid", "message": "Some fields are not valid.", "fields": {"mobile": ["This mobile number is not valid."]}}}</pre>
+      <div class="table-responsive">
+        <table class="table table-sm api-table">
+          <thead><tr><th>Status</th><th>code</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td>400</td><td><code>invalid</code></td><td>Something in the request is wrong; <code>fields</code> says what.</td></tr>
+            <tr><td>401</td><td><code>unauthorized</code></td><td>No key, or the key is wrong, revoked or expired.</td></tr>
+            <tr><td>403</td><td><code>missing_scope</code></td><td>The key may not do this.</td></tr>
+            <tr><td>403</td><td><code>not_in_plan</code></td><td>The company's plan does not include the API, or this part of the CRM.</td></tr>
+            <tr><td>403</td><td><code>plan_limit</code></td><td>A plan limit is full (contacts, messages this month, …).</td></tr>
+            <tr><td>403</td><td><code>company_inactive</code></td><td>The company's subscription ended or it is suspended.</td></tr>
+            <tr><td>404</td><td><code>not_found</code></td><td>No such record in your company.</td></tr>
+            <tr><td>409</td><td><code>contact_exists</code></td><td>Another contact has this mobile or email; <code>existing</code> is its id.</td></tr>
+            <tr><td>422</td><td><code>cannot_send</code></td><td>The message cannot be sent (WhatsApp 24-hour window closed, channel off, …).</td></tr>
+            <tr><td>429</td><td><code>rate_limited</code></td><td>Too many requests; wait <code>Retry-After</code> seconds.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="limits" class="api-docs-section">
+      <h2>Rate limits</h2>
+      <p>Each key may make <strong>{{ rate_limit }}</strong> requests. Every answer has <code>X-RateLimit-Limit</code> and <code>X-RateLimit-Remaining</code>. Past the limit the answer is <code>429</code> with a <code>Retry-After</code> header. After {{ failed_limit }} wrong keys in a minute an address is refused for a minute.</p>
+      <p>Sending a message: give an <code>Idempotency-Key</code> header (for example your order number). If the same request is sent twice (a timeout, a retry), only one message goes out and the second answer is the first message.</p>
+    </section>
+
+    {% for section in sections %}
+      <section id="tag-{{ section.tag }}" class="api-docs-section">
+        <h2><i class="ti {{ section.icon }} me-2 text-secondary"></i>{{ section.title }}</h2>
+        {% for op in section.operations %}
+          <article id="{{ op.id }}" class="api-op card">
+            <div class="card-header api-op-head">
+              <span class="api-method api-method-{{ op.method|lower }}">{{ op.method }}</span>
+              <code class="api-op-path">/{{ op.path|slice:"1:" }}</code>
+              <span class="api-op-summary">{{ op.summary }}</span>
+            </div>
+            <div class="card-body">
+              {% if op.description %}<div class="api-op-description">{{ op.description }}</div>{% endif %}
+              {% if op.params %}
+                <h4 class="api-op-subtitle">Parameters</h4>
+                <table class="table table-sm api-table">
+                  <tbody>
+                    {% for p in op.params %}
+                      <tr><td class="api-field"><code>{{ p.name }}</code>{% if p.required %}<span class="api-required">required</span>{% endif %}<div class="text-secondary small">{{ p.where }}</div></td><td class="small text-secondary">{{ p.type }}</td><td class="small">{{ p.description }}</td></tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              {% endif %}
+              {% if op.body %}
+                <h4 class="api-op-subtitle">Body</h4>
+                <table class="table table-sm api-table">
+                  <tbody>
+                    {% for f in op.body %}
+                      <tr><td class="api-field"><code>{{ f.name }}</code>{% if f.required %}<span class="api-required">required</span>{% endif %}</td><td class="small text-secondary">{{ f.type }}{% if f.children %}<div>{{ f.children|join:", " }}</div>{% endif %}</td><td class="small">{{ f.description }}</td></tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              {% endif %}
+              <div class="row g-3">
+                <div class="col-xl-7">
+                  <h4 class="api-op-subtitle">Example</h4>
+                  <pre class="api-code">{{ op.curl }}</pre>
+                </div>
+                <div class="col-xl-5">
+                  <h4 class="api-op-subtitle">Answers</h4>
+                  <ul class="api-responses">
+                    {% for r in op.responses %}<li><span class="api-status api-status-{{ r.code|slice:':1' }}">{{ r.code }}</span>{{ r.description }}</li>{% endfor %}
+                  </ul>
+                </div>
+              </div>
+              {% if op.response_fields %}
+                <details class="api-fields">
+                  <summary>Fields of the answer</summary>
+                  <table class="table table-sm api-table mb-0">
+                    <tbody>
+                      {% for f in op.response_fields %}
+                        <tr><td class="api-field"><code>{{ f.name }}</code></td><td class="small text-secondary">{{ f.type }}{% if f.children %}<div>{{ f.children|join:", " }}</div>{% endif %}</td><td class="small">{{ f.description }}</td></tr>
+                      {% endfor %}
+                    </tbody>
+                  </table>
+                </details>
+              {% endif %}
+            </div>
+          </article>
+        {% endfor %}
+      </section>
+    {% endfor %}
+
+    <section id="webhooks" class="api-docs-section">
+      <h2><i class="ti ti-webhook me-2 text-secondary"></i>Webhooks</h2>
+      <p>Add an address in Settings → Webhooks and tick the events it wants. When one happens we <code>POST</code> JSON to it, within seconds. The data has the same shape as the API's answers.</p>
+      <div class="table-responsive">
+        <table class="table table-sm api-table">
+          <thead><tr><th>Event</th><th>When</th></tr></thead>
+          <tbody>
+            {% for group, items in events %}{% for code, label in items %}
+              <tr><td><code>{{ code }}</code></td><td>{{ label }}</td></tr>
+            {% endfor %}{% endfor %}
+            <tr><td><code>{{ test_event }}</code></td><td>The "Send test" button</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Headers of each request:</p>
+      <pre class="api-code">POST /your/address HTTP/1.1
+Content-Type: application/json
+User-Agent: OmnichannelCRM-Webhooks/1.0
+X-Webhook-Event: message.received
+X-Webhook-Id: 8f0f8f9e-2a3b-4c5d-8e9f-0a1b2c3d4e5f    (the event; the same on every retry)
+X-Webhook-Delivery: …                                  (this delivery)
+X-Webhook-Attempt: 1
+X-Webhook-Signature: t=1765704600,v1=5d41402abc4b2a76b9719d911017c592…</pre>
+      <p>Body:</p>
+      <pre class="api-code">{{ sample_event }}</pre>
+      <p class="small text-secondary">Contacts made by an import do not raise <code>contact.created</code> (there could be thousands); read them with <code>GET /api/v1/contacts/?updated_since=…</code>.</p>
+
+      <h3 id="signature">Checking the signature</h3>
+      <p>Each webhook has its own signing secret (<code>whsec_…</code>, Settings → Webhooks → the webhook). The signature is an HMAC-SHA256 of <code>&lt;t&gt;.&lt;raw body&gt;</code> with that secret. Compare it in constant time and refuse old timestamps (more than 5 minutes) so a copied request cannot be replayed. Answer <code>2xx</code> quickly and do slow work afterwards.</p>
+      <pre class="api-code">import hashlib, hmac, time
+
+def verify(secret: str, header: str, body: bytes, tolerance: int = 300) -&gt; bool:
+    parts = dict(item.split("=", 1) for item in header.split(","))
+    timestamp = int(parts["t"])
+    if abs(time.time() - timestamp) &gt; tolerance:
+        return False
+    expected = hmac.new(secret.encode(), f"{timestamp}.".encode() + body, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(expected, parts.get("v1", ""))</pre>
+      {% if receiver %}<p><a href="{% url 'api:example' 'webhook_receiver.py' %}"><i class="ti ti-download me-1"></i>webhook_receiver.py</a>: a small receiver to try it (Python, no packages).</p>{% endif %}
+
+      <h3 id="retries">Retries</h3>
+      <p>Any <code>2xx</code> answer within 10 seconds is success. Anything else is tried again after {{ retry_delays|join:", " }}: {{ max_attempts }} tries in all. Then the delivery fails. A webhook that fails {{ failures_to_disable }} deliveries in a row is turned off and the company's admins are told. The delivery log (kept {{ keep_days }} days) shows every request and answer, and can send any delivery again; a repeat keeps its <code>X-Webhook-Id</code>, so your system can skip events it already has.</p>
+      <p class="small text-secondary">Webhook addresses must be public <code>https://</code> addresses.</p>
+    </section>
+
+    <section id="example" class="api-docs-section">
+      <h2>Example script</h2>
+      <p>Python 3, no packages needed: checks the key, adds a contact, finds an SMS channel, sends a message and waits for its status.</p>
+      <pre class="api-code">CRM_URL={{ site_url }} CRM_API_KEY=ock_… python api_example.py +8801712345678</pre>
+      {% if example %}
+        <p><a href="{% url 'api:example' 'api_example.py' %}"><i class="ti ti-download me-1"></i>api_example.py</a></p>
+        <details class="api-fields"><summary>Show the script</summary><pre class="api-code mb-0">{{ example }}</pre></details>
+      {% endif %}
+    </section>
+  </main>
+</div>
+{% endblock %}

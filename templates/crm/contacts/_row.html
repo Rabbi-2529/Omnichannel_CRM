@@ -1,0 +1,14 @@
+{% load i18n ui crm %}{# One row of the contact list. #}
+<input type="checkbox" class="form-check-input m-0 dt-select" value="{{ obj.public_id }}" aria-label="{% blocktranslate with name=obj.full_name %}Select {{ name }}{% endblocktranslate %}">
+<!--cell--><div class="d-flex align-items-center gap-2">
+  <span class="avatar avatar-sm {{ obj|avatar_color }}">{{ obj.initials }}</span>
+  <div class="min-w-0">
+    <a href="{% url 'app:contact_detail' obj.public_id %}" class="fw-medium text-reset text-truncate d-block">{{ obj.full_name }}</a>
+    <div class="small text-secondary text-truncate">{{ obj.email|default:"" }}{% for tag in obj.tags.all|slice:":3" %} <span class="badge bg-{{ tag.color }}-lt">{{ tag.name }}</span>{% endfor %}</div>
+  </div>
+</div>
+<!--cell--><span class="font-monospace small">{{ obj.mobile|default:"—" }}</span>
+<!--cell-->{% if obj.account %}<a href="{% url 'app:account_detail' obj.account.public_id %}" class="text-reset">{{ obj.account.name }}</a>{% else %}<span class="text-secondary">—</span>{% endif %}
+<!--cell-->{{ obj.owner.full_name|default:"—" }}
+<!--cell--><span class="badge bg-{{ obj.lifecycle_stage|stage_color }}-lt">{{ obj.get_lifecycle_stage_display }}</span>
+<!--cell--><span class="small text-secondary" title="{{ obj.created_at|date:'d M Y H:i' }}">{{ obj.created_at|date:"d M Y" }}</span>

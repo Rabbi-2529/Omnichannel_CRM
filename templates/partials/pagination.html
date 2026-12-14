@@ -1,0 +1,25 @@
+{% load i18n %}
+{% if page.paginator.num_pages > 1 %}
+<div class="card-footer d-flex flex-wrap align-items-center gap-2">
+  <p class="m-0 text-secondary small">
+    {% blocktranslate trimmed with start=page.start_index end=page.end_index total=page.paginator.count %}
+      {{ start }}–{{ end }} of {{ total }}
+    {% endblocktranslate %}
+  </p>
+  <ul class="pagination m-0 ms-auto">
+    <li class="page-item{% if not page.has_previous %} disabled{% endif %}">
+      <a class="page-link" href="{% if page.has_previous %}{% querystring page=page.previous_page_number %}{% else %}#{% endif %}" aria-label="{% translate 'Previous page' %}"><i class="ti ti-chevron-left"></i></a>
+    </li>
+    {% for number in page.paginator.page_range %}
+      {% if number == page.number %}
+        <li class="page-item active"><span class="page-link">{{ number }}</span></li>
+      {% elif number > page.number|add:"-3" and number < page.number|add:"3" or number == 1 or number == page.paginator.num_pages %}
+        <li class="page-item"><a class="page-link" href="{% querystring page=number %}">{{ number }}</a></li>
+      {% endif %}
+    {% endfor %}
+    <li class="page-item{% if not page.has_next %} disabled{% endif %}">
+      <a class="page-link" href="{% if page.has_next %}{% querystring page=page.next_page_number %}{% else %}#{% endif %}" aria-label="{% translate 'Next page' %}"><i class="ti ti-chevron-right"></i></a>
+    </li>
+  </ul>
+</div>
+{% endif %}

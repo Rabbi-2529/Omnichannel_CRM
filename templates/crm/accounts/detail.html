@@ -1,0 +1,67 @@
+{% extends "layouts/app.html" %}
+{% load i18n ui rbac crm %}
+{% block title %}{{ account.name }}{% endblock %}
+{% block pretitle %}<a href="{% url 'app:accounts' %}">{% translate "Accounts" %}</a>{% endblock %}
+{% block page_title %}<span class="d-inline-flex align-items-center gap-2"><span class="avatar {{ account|avatar_color }}">{{ account.name|initials }}</span>{{ account.name }}</span>{% endblock %}
+{% block page_actions %}
+  <div class="btn-list">
+    {% if user|can:"contacts.create" %}<a href="{% url 'app:contact_create' %}?account={{ account.public_id }}" class="btn"><i class="ti ti-user-plus me-1"></i>{% translate "Add contact" %}</a>{% endif %}
+    {% if user|can:"tasks.manage" %}<a href="{% url 'app:task_create' %}?account={{ account.public_id }}" class="btn"><i class="ti ti-checkbox me-1"></i>{% translate "Add task" %}</a>{% endif %}
+    {% if user|can:"contacts.edit" %}<a href="{% url 'app:account_edit' account.public_id %}" class="btn btn-primary"><i class="ti ti-edit me-1"></i>{% translate "Edit" %}</a>{% endif %}
+    {% if user|can:"contacts.delete" %}
+      <form method="post" action="{% url 'app:account_delete' account.public_id %}">{% csrf_token %}
+        <button class="btn btn-icon btn-ghost-danger" data-confirm="{% translate 'Delete this account? Its contacts are kept.' %}" title="{% translate 'Delete' %}" aria-label="{% translate 'Delete' %}"><i class="ti ti-trash"></i></button>
+      </form>
+    {% endif %}
+  </div>
+{% endblock %}
+{% block content %}
+<div class="row row-cards">
+  <div class="col-lg-4" id="account-info" data-rt-refresh="crm.accounts.changed crm.timeline.changed" data-rt-match="{{ account.public_id }}">
+    <div class="card mb-3">
+      <div class="card-body">
+        <dl class="detail-list mb-0">
+          <dt><i class="ti ti-briefcase"></i>{% translate "Industry" %}</dt><dd>{{ account.industry|default:"—" }}</dd>
+          <dt><i class="ti ti-phone"></i>{% translate "Phone" %}</dt><dd>{% if account.phone %}<a href="tel:{{ account.phone }}">{{ account.phone }}</a>{% else %}—{% endif %}</dd>
+          <dt><i class="ti ti-mail"></i>{% translate "Email" %}</dt><dd>{% if account.email %}<a href="mailto:{{ account.email }}">{{ account.email }}</a>{% else %}—{% endif %}</dd>
+          <dt><i class="ti ti-world"></i>{% translate "Website" %}</dt><dd>{% if account.website %}<a href="{{ account.website }}" target="_blank" rel="noopener noreferrer">{{ account.website }}</a>{% else %}—{% endif %}</dd>
+          <dt><i class="ti ti-map-pin"></i>{% translate "Address" %}</dt><dd>{{ account.address|default:"—"|linebreaksbr }}</dd>
+          <dt><i class="ti ti-user-check"></i>{% translate "Owner" %}</dt><dd>{{ account.owner.full_name|default:"—" }}</dd>
+          {% for item in custom %}<dt>{{ item.field.label }}</dt><dd>{{ item.value|field_value }}</dd>{% endfor %}
+        </dl>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h3 class="card-title"><i class="ti ti-checkbox me-2 text-primary"></i>{% translate "Tasks" %}</h3></div>
+      {% include "crm/tasks/_list.html" with tasks=tasks next=request.path %}
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="card mb-3" id="account-contacts" data-rt-refresh="crm.accounts.changed" data-rt-match="{{ account.public_id }}">
+      <div class="card-header"><h3 class="card-title"><i class="ti ti-address-book me-2 text-primary"></i>{% translate "Contacts" %} <span class="badge bg-secondary-lt ms-1">{{ contacts|length }}</span></h3></div>
+      <table class="table table-vcenter card-table" data-datatable data-order='[[0, "asc"]]' data-empty="{% translate 'No contacts yet.' %}">
+        <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Mobile" %}</th><th>{% translate "Stage" %}</th><th>{% translate "Owner" %}</th></tr></thead>
+        <tbody>
+          {% for c in contacts %}
+            <tr data-href="{% url 'app:contact_detail' c.public_id %}" class="row-link">
+              <td><a href="{% url 'app:contact_detail' c.public_id %}" class="text-reset fw-medium">{{ c.full_name }}</a><div class="small text-secondary">{{ c.email }}</div></td>
+              <td class="font-monospace small">{{ c.mobile|default:"—" }}</td>
+              <td><span class="badge bg-{{ c.lifecycle_stage|stage_color }}-lt">{{ c.get_lifecycle_stage_display }}</span></td>
+              <td>{{ c.owner.full_name|default:"—" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if user|can:"contacts.edit" %}{% url 'app:account_activity_add' account.public_id as composer_action %}{% include "crm/_composer.html" with form=activity_form action=composer_action %}{% endif %}
+    <div class="card" id="account-timeline" data-rt-refresh="crm.timeline.changed" data-rt-match="{{ account.public_id }}">
+      <div class="card-header"><h3 class="card-title"><i class="ti ti-timeline me-2 text-primary"></i>{% translate "Timeline" %}</h3><div class="card-subtitle ms-2">{% translate "This account and its contacts" %}</div></div>
+      <div class="card-body">
+        <ul class="crm-timeline">
+          {% for a in activities %}{% include "crm/_activity.html" with show_contact=True %}{% empty %}<li class="text-secondary">{% translate "Nothing yet." %}</li>{% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

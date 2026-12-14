@@ -1,0 +1,46 @@
+{% extends "company_admin/_layout.html" %}
+{% load i18n ui %}
+{% block title %}{% translate "Teams" %}{% endblock %}
+{% block page_title %}{% translate "Teams" %}{% endblock %}
+{% block page_actions %}
+  <a href="{% url 'app:settings_team_create' %}" class="btn btn-primary"><i class="ti ti-plus me-1"></i>{% translate "New team" %}</a>
+{% endblock %}
+{% block settings %}
+<div class="card" id="team-list" data-rt-refresh="company.teams.changed company.users.changed">
+  <table class="table table-vcenter card-table" data-datatable data-order='[[0, "asc"]]' data-empty="{% translate 'No teams yet.' %}">
+    <thead>
+      <tr>
+        <th>{% translate "Team" %}</th>
+        <th>{% translate "Lead" %}</th>
+        <th data-orderable="false">{% translate "Members" %}</th>
+        <th>{% translate "Auto-assign" %}</th>
+        <th data-orderable="false" data-class-name="w-1 text-end"></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for team in teams %}
+        <tr>
+          <td class="fw-medium">{{ team.name }}</td>
+          <td>{{ team.lead.full_name|default:"—" }}</td>
+          <td data-search="{% for m in team.members.all %}{{ m.full_name }} {% endfor %}">
+            <div class="avatar-list avatar-list-stacked">
+              {% for m in team.members.all|slice:":6" %}<span class="avatar avatar-xs {{ m|avatar_color }}" title="{{ m.full_name }}">{{ m.initials }}</span>{% endfor %}
+              {% if team.members.all|length > 6 %}<span class="avatar avatar-xs">+{{ team.members.all|length|add:"-6" }}</span>{% endif %}
+              {% if not team.members.all %}<span class="text-secondary">—</span>{% endif %}
+            </div>
+          </td>
+          <td>{% if team.auto_assign %}<span class="badge bg-green-lt">{% translate "On" %}</span>{% else %}<span class="badge bg-secondary-lt">{% translate "Off" %}</span>{% endif %}</td>
+          <td>
+            <div class="btn-list flex-nowrap justify-content-end">
+              <a href="{% url 'app:settings_team_edit' team.public_id %}" class="btn btn-sm"><i class="ti ti-edit me-1"></i>{% translate "Edit" %}</a>
+              <form method="post" action="{% url 'app:settings_team_delete' team.public_id %}">{% csrf_token %}
+                <button class="btn btn-sm btn-icon btn-ghost-danger" data-confirm="{% translate 'Delete this team? Its members stay.' %}" title="{% translate 'Delete' %}" aria-label="{% translate 'Delete' %}"><i class="ti ti-trash"></i></button>
+              </form>
+            </div>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

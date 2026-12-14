@@ -1,0 +1,180 @@
+{% extends "layouts/app.html" %}
+{% load i18n crm tickets inbox ui rbac %}
+{% block title %}{{ ticket.code }} · {{ ticket.subject }}{% endblock %}
+{% block pretitle %}<a href="{% url 'app:tickets' %}">{% translate "Tickets" %}</a> · <span class="font-monospace">{{ ticket.code }}</span>{% endblock %}
+{% block page_title %}
+  <span class="d-inline-flex align-items-center gap-2 flex-wrap">
+    {{ ticket.subject }}
+    <span class="badge bg-{{ ticket.status|ticket_status_color }}-lt fs-5">{{ ticket.get_status_display }}</span>
+  </span>
+{% endblock %}
+{% block page_actions %}
+  <div class="btn-list">
+    {% if ticket.is_active %}
+      <form method="post" action="{% url 'app:ticket_update' ticket.public_id %}">{% csrf_token %}
+        <input type="hidden" name="field" value="status"><input type="hidden" name="value" value="resolved">
+        <button class="btn btn-success"><i class="ti ti-circle-check me-1"></i>{% translate "Solved" %}</button>
+      </form>
+    {% elif ticket.status == "resolved" %}
+      <form method="post" action="{% url 'app:ticket_update' ticket.public_id %}">{% csrf_token %}
+        <input type="hidden" name="field" value="status"><input type="hidden" name="value" value="open">
+        <button class="btn"><i class="ti ti-refresh me-1"></i>{% translate "Open again" %}</button>
+      </form>
+    {% endif %}
+    <a href="{% url 'app:ticket_edit' ticket.public_id %}" class="btn btn-primary"><i class="ti ti-edit me-1"></i>{% translate "Edit" %}</a>
+    {% if user|can:"tickets.view_all" %}
+      <form method="post" action="{% url 'app:ticket_delete' ticket.public_id %}">{% csrf_token %}
+        <button class="btn btn-icon btn-ghost-danger" data-confirm="{% translate 'Delete this ticket and its timeline?' %}" title="{% translate 'Delete' %}" aria-label="{% translate 'Delete' %}"><i class="ti ti-trash"></i></button>
+      </form>
+    {% endif %}
+  </div>
+{% endblock %}
+{% block content %}
+<div class="row row-cards">
+  <div class="col-lg-4">
+    <div id="ticket-info" data-rt-refresh="tickets.changed" data-rt-match="{{ ticket.public_id }}">
+      <div class="card mb-3">
+        <div class="card-header"><h3 class="card-title"><i class="ti ti-clock-hour-4 me-2 text-primary"></i>{% translate "SLA" %}</h3>
+          <div class="card-actions small text-secondary">{{ ticket.sla_policy.name|default:"" }}{% if ticket.sla_policy.business_hours_only %} · {% translate "business hours" %}{% endif %}</div>
+        </div>
+        <div class="card-body">
+          {% for which, label, due, done, state in sla_rows %}
+            <div class="d-flex align-items-center gap-3{% if not forloop.last %} mb-3{% endif %}">
+              <span class="avatar avatar-sm bg-{{ state|sla_color }}-lt text-{{ state|sla_color }}"><i class="ti {{ state|sla_icon }}"></i></span>
+              <div class="flex-fill">
+                <div class="fw-medium">{{ label }}</div>
+                <div class="small text-secondary">
+                  {% if state == "none" %}{% translate "No target" %}
+                  {% elif done %}{% blocktranslate with at=done|date:"j M, H:i" %}Done {{ at }}{% endblocktranslate %}
+                  {% elif state == "paused" %}{% translate "Paused while we wait for the customer" %}
+                  {% elif state == "breached" %}{% blocktranslate with at=due|date:"j M, H:i" %}Was due {{ at }}{% endblocktranslate %}
+                  {% else %}{% blocktranslate with at=due|date:"j M, H:i" left=due|timeuntil %}By {{ at }} · {{ left }} left{% endblocktranslate %}{% endif %}
+                </div>
+              </div>
+              <span class="badge bg-{{ state|sla_color }}-lt">{{ state|sla_text }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="card mb-3">
+        <div class="card-body">
+          {% url 'app:ticket_update' ticket.public_id as update_url %}
+          <div class="mb-3">
+            <form method="post" action="{{ update_url }}">{% csrf_token %}<input type="hidden" name="field" value="status">
+              <label class="form-label" for="t-status">{% translate "Status" %}</label>
+              <select id="t-status" name="value" class="form-select" data-no-select2 data-autosubmit>
+                {% for value, label in statuses %}<option value="{{ value }}"{% if ticket.status == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+              </select>
+            </form>
+          </div>
+          <div class="mb-3">
+            <form method="post" action="{{ update_url }}">{% csrf_token %}<input type="hidden" name="field" value="priority">
+              <label class="form-label" for="t-priority">{% translate "Priority" %}</label>
+              <select id="t-priority" name="value" class="form-select" data-no-select2 data-autosubmit>
+                {% for value, label in priorities %}<option value="{{ value }}"{% if ticket.priority == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+              </select>
+            </form>
+          </div>
+          <div class="mb-3">
+            <form method="post" action="{{ update_url }}">{% csrf_token %}<input type="hidden" name="field" value="category">
+              <label class="form-label" for="t-category">{% translate "Category" %}</label>
+              <select id="t-category" name="value" class="form-select" data-autosubmit>
+                <option value="">{% translate "No category" %}</option>
+                {% for c in categories %}<option value="{{ c.public_id }}"{% if ticket.category_id == c.pk %} selected{% endif %}>{{ c.name }}</option>{% endfor %}
+              </select>
+            </form>
+          </div>
+          <div class="mb-3">
+            <form method="post" action="{{ update_url }}">{% csrf_token %}<input type="hidden" name="field" value="assigned_to">
+              <label class="form-label" for="t-person">{% translate "Who handles it" %}</label>
+              {% if can_assign_others %}
+                <select id="t-person" name="value" class="form-select" data-autosubmit>
+                  <option value="">{% translate "Nobody yet" %}</option>
+                  {% for p in people %}<option value="{{ p.public_id }}"{% if ticket.assigned_to_id == p.pk %} selected{% endif %}>{{ p.full_name }}</option>{% endfor %}
+                </select>
+              {% else %}
+                <div class="d-flex align-items-center gap-2">
+                  <span class="flex-fill">{{ ticket.assigned_to.full_name|default:_("Nobody yet") }}</span>
+                  {% if ticket.assigned_to_id != user.pk %}<input type="hidden" name="value" value="{{ user.public_id }}"><button class="btn btn-sm"><i class="ti ti-hand-grab me-1"></i>{% translate "Take it" %}</button>{% endif %}
+                </div>
+              {% endif %}
+            </form>
+          </div>
+          <div>
+            <form method="post" action="{{ update_url }}">{% csrf_token %}<input type="hidden" name="field" value="team">
+              <label class="form-label" for="t-team">{% translate "Team" %}</label>
+              <select id="t-team" name="value" class="form-select" data-autosubmit>
+                <option value="">{% translate "No team" %}</option>
+                {% for t in teams %}<option value="{{ t.public_id }}"{% if ticket.team_id == t.pk %} selected{% endif %}>{{ t.name }}</option>{% endfor %}
+              </select>
+            </form>
+          </div>
+        </div>
+      </div>
+      <div class="card mb-3">
+        <div class="card-body">
+          <dl class="detail-list mb-0">
+            <dt><i class="ti ti-user"></i>{% translate "Contact" %}</dt>
+            <dd>{% if ticket.contact %}<a href="{% url 'app:contact_detail' ticket.contact.public_id %}">{{ ticket.contact.full_name }}</a>{% else %}—{% endif %}</dd>
+            <dt><i class="ti ti-source-code"></i>{% translate "Came from" %}</dt>
+            <dd>{{ ticket.get_source_display }}</dd>
+            <dt><i class="ti ti-user-plus"></i>{% translate "Opened by" %}</dt>
+            <dd>{{ ticket.created_by.full_name|default:"—" }} · {{ ticket.created_at|date:"j M Y, H:i" }}</dd>
+            {% if ticket.resolved_at %}<dt><i class="ti ti-circle-check"></i>{% translate "Solved" %}</dt><dd>{{ ticket.resolved_at|date:"j M Y, H:i" }}</dd>{% endif %}
+          </dl>
+        </div>
+      </div>
+      {% if surveys %}
+        <div class="card mb-3">
+          <div class="card-header"><h3 class="card-title"><i class="ti ti-star me-2 text-yellow"></i>{% translate "Customer rating" %}</h3></div>
+          <div class="list-group list-group-flush">
+            {% for s in surveys %}
+              <div class="list-group-item">
+                {% if s.rating %}
+                  <div class="text-yellow fs-3" aria-label="{% blocktranslate with n=s.rating %}{{ n }} out of 5{% endblocktranslate %}">{{ s.rating|stars }}</div>
+                  {% if s.comment %}<div class="small">“{{ s.comment }}”</div>{% endif %}
+                  <div class="small text-secondary">{{ s.answered_at|date:"j M Y, H:i" }}{% if s.agent %} · {{ s.agent.full_name }}{% endif %}</div>
+                {% else %}
+                  <div class="small text-secondary"><i class="ti ti-send me-1"></i>{% blocktranslate with at=s.created_at|date:"j M, H:i" %}Asked {{ at }}, no answer yet{% endblocktranslate %}</div>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-lg-8">
+    {% if ticket.description %}
+      <div class="card mb-3"><div class="card-body" style="white-space: pre-line">{{ ticket.description }}</div></div>
+    {% endif %}
+    {% if conversation %}
+      <div class="card mb-3" id="ticket-thread" data-rt-refresh="inbox.conversation" data-rt-match="{{ conversation.public_id }}" data-rt-quiet>
+        <div class="card-header">
+          <h3 class="card-title"><i class="ti {{ conversation.channel_account.type|channel_icon }} me-2 text-{{ conversation.channel_account.type|channel_color }}"></i>{% translate "Conversation" %}</h3>
+          <div class="card-actions"><a href="{% url 'app:inbox_conversation' conversation.public_id %}" class="btn btn-sm"><i class="ti ti-message-reply me-1"></i>{% translate "Reply in the inbox" %}</a></div>
+        </div>
+        <div class="card-body ticket-thread">
+          {% for m in thread %}
+            <div class="ticket-msg {% if m.direction == 'in' %}in{% else %}out{% endif %}">
+              <div class="ticket-msg-body">{{ m.body|default:_("(attachment)")|linebreaksbr }}</div>
+              <div class="small text-secondary">{% if m.direction == "in" %}{{ ticket.contact.full_name|default:_("Customer") }}{% else %}{{ m.sender_user.full_name|default:_("Bot") }}{% endif %} · {{ m.created_at|short_time }}</div>
+            </div>
+          {% empty %}<div class="text-secondary">{% translate "No messages." %}</div>{% endfor %}
+        </div>
+      </div>
+    {% endif %}
+    {% url 'app:ticket_activity_add' ticket.public_id as composer_action %}{% include "crm/_composer.html" with form=activity_form action=composer_action %}
+    <div class="card">
+      <div class="card-header"><h3 class="card-title"><i class="ti ti-timeline me-2 text-primary"></i>{% translate "Timeline" %}</h3></div>
+      <div class="card-body">
+        <div id="ticket-timeline" data-rt-refresh="crm.timeline.changed" data-rt-match="{{ ticket.public_id }}">
+          <ul class="crm-timeline">
+            {% for a in activities %}{% include "crm/_activity.html" %}{% empty %}<li class="text-secondary">{% translate "Nothing yet." %}</li>{% endfor %}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

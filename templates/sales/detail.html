@@ -1,0 +1,141 @@
+{% extends "layouts/app.html" %}
+{% load i18n sales crm ui %}
+{% block title %}{{ deal.title }}{% endblock %}
+{% block pretitle %}<a href="{% url 'app:deals' %}">{% translate "Deals" %}</a> · {{ deal.pipeline.name }}{% endblock %}
+{% block page_title %}
+  <span class="d-inline-flex align-items-center gap-2 flex-wrap">
+    {{ deal.title }}
+    <span class="badge bg-{{ deal.status|deal_status_color }}-lt fs-5">{{ deal.get_status_display }}</span>
+  </span>
+{% endblock %}
+{% block page_actions %}
+  <div class="btn-list">
+    {% if deal.status == "open" %}
+      <form method="post" action="{% url 'app:deal_close' deal.public_id %}">{% csrf_token %}<input type="hidden" name="action" value="won">
+        <button class="btn btn-success"><i class="ti ti-trophy me-1"></i>{% translate "Won" %}</button></form>
+      <button class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deal-lost"><i class="ti ti-thumb-down me-1"></i>{% translate "Lost" %}</button>
+    {% else %}
+      <form method="post" action="{% url 'app:deal_close' deal.public_id %}">{% csrf_token %}<input type="hidden" name="action" value="reopen">
+        <button class="btn"><i class="ti ti-refresh me-1"></i>{% translate "Open again" %}</button></form>
+    {% endif %}
+    <a href="{% url 'app:deal_edit' deal.public_id %}" class="btn btn-primary"><i class="ti ti-edit me-1"></i>{% translate "Edit" %}</a>
+    {% if can_delete %}
+      <form method="post" action="{% url 'app:deal_delete' deal.public_id %}">{% csrf_token %}
+        <button class="btn btn-icon btn-ghost-danger" data-confirm="{% translate 'Delete this deal and its timeline?' %}" title="{% translate 'Delete' %}" aria-label="{% translate 'Delete' %}"><i class="ti ti-trash"></i></button>
+      </form>
+    {% endif %}
+  </div>
+{% endblock %}
+{% block content %}
+<div id="deal-info" data-rt-refresh="deals.changed" data-rt-match="{{ deal.public_id }}">
+  <div class="card mb-3">
+    <div class="card-body py-2">
+      <ol class="deal-stages" aria-label="{% translate 'Stage' %}">
+        {% for stage in stages %}{% if stage.kind == "open" or stage.pk == deal.stage_id %}
+          <li class="{% if stage.pk == deal.stage_id %}current {% elif stage.sort_order < deal.stage.sort_order and deal.status == 'open' %}done {% endif %}kind-{{ stage.kind }}">
+            {% if stage.pk == deal.stage_id %}
+              <span aria-current="step">{{ stage.name }}</span>
+            {% else %}
+              <form method="post" action="{% url 'app:deal_move' deal.public_id %}">{% csrf_token %}
+                <input type="hidden" name="stage" value="{{ stage.public_id }}">
+                <button type="submit" title="{% blocktranslate with name=stage.name %}Move to {{ name }}{% endblocktranslate %}">{{ stage.name }}</button>
+              </form>
+            {% endif %}
+          </li>
+        {% endif %}{% endfor %}
+      </ol>
+    </div>
+  </div>
+  {% if deal.status == "lost" and deal.lost_reason %}
+    <div class="alert alert-danger"><i class="ti ti-thumb-down me-1"></i>{% translate "Lost because" %}: {{ deal.lost_reason }}</div>
+  {% endif %}
+  <div class="row row-cards">
+    <div class="col-lg-4">
+      <div class="card mb-3">
+        <div class="card-body">
+          <div class="text-secondary small">{% translate "Value" %}</div>
+          <div class="h1 mb-1">{{ deal.value|money:deal.currency }}</div>
+          <div class="small text-secondary mb-3">{% blocktranslate with chance=deal.stage.probability weighted=deal.weighted_value|money:deal.currency %}{{ chance }}% chance · forecast {{ weighted }}{% endblocktranslate %}</div>
+          <dl class="detail-list mb-0">
+            <dt><i class="ti ti-user"></i>{% translate "Contact" %}</dt>
+            <dd>{% if deal.contact %}<a href="{% url 'app:contact_detail' deal.contact.public_id %}">{{ deal.contact.full_name }}</a>{% else %}—{% endif %}</dd>
+            <dt><i class="ti ti-building-store"></i>{% translate "Account" %}</dt>
+            <dd>{% if deal.account %}<a href="{% url 'app:account_detail' deal.account.public_id %}">{{ deal.account.name }}</a>{% else %}—{% endif %}</dd>
+            <dt><i class="ti ti-user-star"></i>{% translate "Owner" %}</dt>
+            <dd>{{ deal.owner.full_name|default:"—" }}</dd>
+            <dt><i class="ti ti-calendar-event"></i>{% translate "Expected to close" %}</dt>
+            <dd>{% if deal.expected_close %}<span class="{% if deal.is_overdue %}text-danger fw-medium{% endif %}">{{ deal.expected_close|date:"j M Y" }}</span>{% else %}—{% endif %}</dd>
+            {% if deal.closed_at %}<dt><i class="ti ti-flag"></i>{% translate "Closed" %}</dt><dd>{{ deal.closed_at|date:"j M Y" }}</dd>{% endif %}
+            {% if deal.conversation %}<dt><i class="ti ti-messages"></i>{% translate "From" %}</dt><dd><a href="{% url 'app:inbox_conversation' deal.conversation.public_id %}">{% translate "the conversation" %}</a></dd>{% endif %}
+            <dt><i class="ti ti-clock"></i>{% translate "Added" %}</dt><dd>{{ deal.created_at|date:"j M Y" }}</dd>
+          </dl>
+          {% if deal.description %}<hr class="my-3"><div class="small" style="white-space: pre-line">{{ deal.description }}</div>{% endif %}
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3 class="card-title"><i class="ti ti-package me-2 text-primary"></i>{% translate "Products" %}</h3></div>
+        {% if items %}
+          <div class="table-responsive">
+            <table class="table table-sm table-vcenter card-table">
+              <tbody>
+                {% for item in items %}
+                  <tr>
+                    <td><div class="fw-medium">{{ item.name }}</div><div class="small text-secondary">{{ item.quantity|floatformat:"-2" }} × {{ item.unit_price|money:deal.currency }}</div></td>
+                    <td class="text-end fw-semibold">{{ item.total|money:deal.currency }}</td>
+                    <td class="w-1">
+                      <form method="post" action="{% url 'app:deal_item_delete' item.public_id %}">{% csrf_token %}
+                        <button class="btn btn-sm btn-icon btn-ghost-danger" title="{% translate 'Remove' %}" aria-label="{% translate 'Remove' %}"><i class="ti ti-x"></i></button>
+                      </form>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% endif %}
+        <div class="card-body">
+          <form method="post" action="{% url 'app:deal_item_add' deal.public_id %}" class="row g-2" novalidate>
+            {% csrf_token %}
+            {% if has_products %}<div class="col-12">{{ item_form.product }}</div>{% endif %}
+            <div class="col-12"><input type="text" name="name" maxlength="150" class="form-control form-control-sm" placeholder="{% if has_products %}{% translate 'or type a name' %}{% else %}{% translate 'Product or service' %}{% endif %}" aria-label="{% translate 'Name' %}"></div>
+            <div class="col-4"><input type="number" name="quantity" value="1" min="0.01" step="0.01" class="form-control form-control-sm" aria-label="{% translate 'How many' %}" title="{% translate 'How many' %}"></div>
+            <div class="col-8"><input type="number" name="unit_price" min="0" step="0.01" class="form-control form-control-sm" placeholder="{% translate 'Price each' %}" aria-label="{% translate 'Price each' %}"></div>
+            <div class="col-12"><button class="btn btn-sm w-100"><i class="ti ti-plus me-1"></i>{% translate "Add" %}</button></div>
+          </form>
+          {% if items %}<div class="small text-secondary mt-2">{% translate "The deal's value is the total of its products." %}</div>{% endif %}
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-8">
+      {% url 'app:deal_activity_add' deal.public_id as composer_action %}{% include "crm/_composer.html" with form=activity_form action=composer_action %}
+      <div class="card">
+        <div class="card-header"><h3 class="card-title"><i class="ti ti-timeline me-2 text-primary"></i>{% translate "Timeline" %}</h3></div>
+        <div class="card-body">
+          <div id="deal-timeline" data-rt-refresh="crm.timeline.changed" data-rt-match="{{ deal.public_id }}">
+            <ul class="crm-timeline">
+              {% for a in activities %}{% include "crm/_activity.html" %}{% empty %}<li class="text-secondary">{% translate "Nothing yet." %}</li>{% endfor %}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal modal-blur fade" id="deal-lost" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-sm modal-dialog-centered">
+    <form class="modal-content" method="post" action="{% url 'app:deal_close' deal.public_id %}">
+      {% csrf_token %}<input type="hidden" name="action" value="lost">
+      <div class="modal-body">
+        <div class="modal-title">{% translate "Why was it lost?" %}</div>
+        <input type="text" name="lost_reason" class="form-control" maxlength="255" list="deal-lost-reasons" placeholder="{% translate 'For example: price too high' %}">
+        <datalist id="deal-lost-reasons">{% for reason in lost_reasons %}<option value="{{ reason }}">{% endfor %}</datalist>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-link link-secondary me-auto" data-bs-dismiss="modal">{% translate "Cancel" %}</button>
+        <button type="submit" class="btn btn-danger">{% translate "Mark as lost" %}</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends "layouts/root.html" %}
+{% load i18n %}
+{% block title %}{% translate "Plans" %}{% endblock %}
+{% block pretitle %}{% translate "Root panel" %}{% endblock %}
+{% block page_title %}{% translate "Plans" %}{% endblock %}
+{% block page_actions %}
+  <a href="{% url 'root:plan_create' %}" class="btn btn-primary"><i class="ti ti-plus me-1"></i>{% translate "New plan" %}</a>
+{% endblock %}
+{% block content %}
+<div id="plan-grid" class="row row-cards" data-rt-refresh="root.plans.changed root.companies.changed">
+  {% for plan in plans %}
+    <div class="col-md-6 col-xl-4">
+      <div class="card plan-card h-100{% if not plan.is_active %} plan-card-off{% endif %}">
+        <div class="card-body">
+          <div class="d-flex align-items-start justify-content-between gap-2">
+            <div>
+              <h3 class="mb-0">{{ plan.name }}</h3>
+              <code class="small">{{ plan.code }}</code>
+            </div>
+            {% if plan.is_active %}<span class="badge bg-green-lt">{% translate "Active" %}</span>{% else %}<span class="badge bg-secondary-lt">{% translate "Disabled" %}</span>{% endif %}
+          </div>
+          <div class="plan-price my-3">
+            <span class="display-6 fw-bold">{{ plan.price_monthly|floatformat:"-2g" }}</span>
+            <span class="text-secondary">/ {% translate "month" %}</span>
+            {% if plan.price_yearly %}<div class="small text-secondary">{{ plan.price_yearly|floatformat:"-2g" }} / {% translate "year" %}</div>{% endif %}
+          </div>
+          <ul class="list-unstyled plan-limits small">
+            <li><i class="ti ti-users"></i>{% blocktranslate count n=plan.max_users %}{{ n }} user{% plural %}{{ n }} users{% endblocktranslate %}</li>
+            <li><i class="ti ti-plug-connected"></i>{% blocktranslate count n=plan.max_channels %}{{ n }} channel{% plural %}{{ n }} channels{% endblocktranslate %}</li>
+            <li><i class="ti ti-address-book"></i>{% blocktranslate with n=plan.max_contacts|floatformat:"0g" %}{{ n }} contacts{% endblocktranslate %}</li>
+            <li><i class="ti ti-messages"></i>{% blocktranslate with n=plan.monthly_messages|floatformat:"0g" %}{{ n }} messages a month{% endblocktranslate %}</li>
+            <li><i class="ti ti-database"></i>{% blocktranslate with n=plan.storage_mb|floatformat:"0g" %}{{ n }} MB storage{% endblocktranslate %}</li>
+          </ul>
+          <div class="d-flex flex-wrap gap-1">
+            {% for label in plan.feature_labels %}
+              <span class="badge bg-primary-lt">{{ label }}</span>
+            {% empty %}
+              <span class="small text-secondary">{% translate "No extra features" %}</span>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="card-footer d-flex align-items-center gap-2">
+          <span class="small text-secondary">{% blocktranslate count n=plan.company_count %}{{ n }} company{% plural %}{{ n }} companies{% endblocktranslate %}</span>
+          <form method="post" action="{% url 'root:plan_toggle' plan.code %}" class="ms-auto">
+            {% csrf_token %}
+            {% if plan.is_active %}
+              <button class="btn btn-sm btn-ghost-secondary">{% translate "Disable" %}</button>
+            {% else %}
+              <button class="btn btn-sm btn-ghost-success">{% translate "Enable" %}</button>
+            {% endif %}
+          </form>
+          <a href="{% url 'root:plan_edit' plan.code %}" class="btn btn-sm"><i class="ti ti-edit me-1"></i>{% translate "Edit" %}</a>
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <div class="col-12"><div class="card"><div class="empty-state"><i class="ti ti-package-off"></i>{% translate "No plans yet. Create the first one." %}</div></div></div>
+  {% endfor %}
+</div>
+{% endblock %}

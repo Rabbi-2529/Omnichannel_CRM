@@ -1,0 +1,5 @@
+# Load test only (loadtest/), in its own environment: Locust brings gevent, which must not mix
+# with the app's packages.
+#   python -m venv .venv-load && .venv-load/Scripts/pip install -r requirements/load.txt
+locust==2.48.0
+websocket-client==1.9.2

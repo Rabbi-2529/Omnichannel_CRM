@@ -1,0 +1,62 @@
+{% extends "layouts/app.html" %}
+{% load i18n %}
+{% block title %}{% translate "Match columns" %}{% endblock %}
+{% block pretitle %}<a href="{% url 'app:contact_imports' %}">{% translate "Import contacts" %}</a>{% endblock %}
+{% block page_title %}{{ record.original_name }}{% endblock %}
+{% block content %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  <div class="card mb-3">
+    <div class="card-body">
+      <div class="import-steps">
+        <div class="import-step done"><span><i class="ti ti-check"></i></span>{% translate "Upload" %}</div>
+        <div class="import-step active"><span>2</span>{% translate "Match columns" %}</div>
+        <div class="import-step"><span>3</span>{% translate "Import" %}</div>
+      </div>
+    </div>
+  </div>
+  {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+  <div class="row row-cards">
+    <div class="col-lg-7">
+      <div class="card">
+        <div class="card-header"><h3 class="card-title"><i class="ti ti-columns me-2 text-primary"></i>{% translate "Which detail is in each column?" %}</h3></div>
+        <div class="table-responsive">
+          <table class="table table-vcenter card-table">
+            <thead><tr><th>{% translate "Column in the file" %}</th><th>{% translate "Example values" %}</th><th style="width: 15rem">{% translate "Goes into" %}</th></tr></thead>
+            <tbody>
+              {% for col in form.columns %}
+                <tr>
+                  <td class="fw-medium">{{ col.field.label }}</td>
+                  <td class="small text-secondary">{% for v in col.sample %}<div class="text-truncate" style="max-width: 16rem">{{ v }}</div>{% empty %}—{% endfor %}</td>
+                  <td>{{ col.field }}{% for error in col.field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="card">
+        <div class="card-header"><h3 class="card-title"><i class="ti ti-settings me-2 text-primary"></i>{% translate "Choices" %}</h3></div>
+        <div class="card-body">
+          <div class="mb-3">
+            <div class="form-label">{{ form.duplicate_rule.label }}</div>
+            {% for radio in form.duplicate_rule %}
+              <label class="form-check">{{ radio.tag }}<span class="form-check-label">{{ radio.choice_label }}</span></label>
+            {% endfor %}
+          </div>
+          {% include "partials/field.html" with field=form.tags %}
+          {% include "partials/field.html" with field=form.owner %}
+          {% include "partials/field.html" with field=form.stage %}
+        </div>
+        <div class="card-footer d-flex gap-2">
+          <button type="submit" form="cancel-import" class="btn btn-link">{% translate "Cancel" %}</button>
+          <button type="submit" class="btn btn-primary ms-auto"><i class="ti ti-player-play me-1"></i>{% translate "Start the import" %}</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+<form id="cancel-import" method="post" action="{% url 'app:contact_import_cancel' record.public_id %}" hidden>{% csrf_token %}</form>
+{% endblock %}

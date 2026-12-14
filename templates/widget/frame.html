@@ -1,0 +1,61 @@
+{% load static %}<!doctype html>
+<html lang="{{ config.language }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>{{ widget.title }}</title>
+  <link rel="stylesheet" href="{% static 'widget/chat.css' %}">
+  <style>:root { --brand: {{ widget.color }}; }</style>
+</head>
+<body class="pos-{{ widget.position }}">
+  {{ config|json_script:"chat-config" }}
+  <section class="panel" id="panel" role="dialog" aria-labelledby="chat-title" hidden>
+    <header class="head">
+      <div class="head-text">
+        <div class="head-title" id="chat-title">{{ widget.title }}</div>
+        <div class="head-status" id="status"><span class="dot"></span><span id="status-text"></span></div>
+      </div>
+      <button type="button" class="icon-btn" id="close" aria-label="{{ config.t.close }}">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </header>
+    <div class="body" id="body">
+      <div class="greeting" id="greeting" hidden></div>
+      <div class="messages" id="messages" aria-live="polite"></div>
+      <div class="typing" id="typing" hidden><span class="dots"><i></i><i></i><i></i></span><span id="typing-text"></span></div>
+      <div class="closed-note" id="closed-note" hidden></div>
+    </div>
+    <form class="prechat" id="prechat" novalidate hidden>
+      <p class="prechat-intro"></p>
+      <div class="prechat-fields" id="prechat-fields"></div>
+      <label class="field"><span class="field-label" data-label="message"></span><textarea name="message" rows="3" required></textarea></label>
+      <div class="form-error" id="prechat-error" role="alert"></div>
+      <button type="submit" class="primary-btn" id="prechat-submit"></button>
+    </form>
+    <form class="composer" id="composer" novalidate>
+      <label class="icon-btn attach" id="attach-label">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 7l-6.5 6.5a1.5 1.5 0 0 0 3 3L18 10a3 3 0 0 0-6-6l-6.5 6.5a4.5 4.5 0 0 0 9 9L21 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <input type="file" id="file" hidden>
+      </label>
+      <textarea id="text" rows="1" maxlength="5000"></textarea>
+      <button type="submit" class="send-btn" id="send">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12l14-7-5 16-3-6-6-3z" fill="currentColor"/></svg>
+      </button>
+    </form>
+    <div class="form-error composer-error" id="composer-error" role="alert"></div>
+  </section>
+  <div class="launcher-area" id="launcher-area">
+    <button type="button" class="peek" id="peek" hidden></button>
+    <div class="launcher-row">
+      {% if widget.launcher_text %}<span class="launcher-label" id="launcher-label">{{ widget.launcher_text }}</span>{% endif %}
+      <button type="button" class="launcher" id="launcher" aria-expanded="false">
+        <svg class="icon-chat" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z" fill="currentColor"/></svg>
+        <svg class="icon-close" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        <span class="badge" id="badge" hidden></span>
+      </button>
+    </div>
+  </div>
+  <script src="{% static 'widget/chat.js' %}" defer></script>
+</body>
+</html>

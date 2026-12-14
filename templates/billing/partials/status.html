@@ -1,0 +1,43 @@
+{% load i18n billing %}
+<div class="card billing-status billing-status-{{ standing.status }}">
+  <div class="card-body">
+    <div class="row g-3 align-items-center">
+      <div class="col-md">
+        <div class="d-flex align-items-center gap-2 mb-1">
+          <span class="text-secondary small text-uppercase fw-medium">{% translate "Your plan" %}</span>
+          {% if standing.status == "trial" %}<span class="badge bg-yellow-lt">{% translate "Trial" %}</span>
+          {% elif standing.status == "active" %}<span class="badge bg-green-lt">{% translate "Active" %}</span>
+          {% elif standing.status == "grace" %}<span class="badge bg-orange-lt">{% translate "Ended: grace days" %}</span>
+          {% elif standing.status == "expired" %}<span class="badge bg-red-lt">{% translate "Expired" %}</span>
+          {% else %}<span class="badge bg-secondary-lt">{{ company.get_status_display }}</span>{% endif %}
+        </div>
+        <div class="billing-plan-name">{{ standing.plan.name }}</div>
+        <div class="text-secondary mt-1">
+          {% if standing.status == "expired" %}
+            {% translate "Ended" %} {{ standing.ends_text }}
+          {% elif standing.status == "grace" %}
+            {% blocktranslate trimmed with end=standing.ends_text grace=standing.grace_text %}Ended on {{ end }}. Your team can work until {{ grace }}.{% endblocktranslate %}
+          {% elif standing.ends_at %}
+            {% if standing.status == "trial" %}{% translate "Trial ends" %}{% else %}{% translate "Paid until" %}{% endif %}
+            <strong class="text-body">{{ standing.ends_text }}</strong>
+            {% if standing.days_left is not None %}· {% blocktranslate trimmed count n=standing.days_left %}{{ n }} day left{% plural %}{{ n }} days left{% endblocktranslate %}{% endif %}
+          {% else %}
+            {% translate "No end date" %}
+          {% endif %}
+        </div>
+      </div>
+      {% if open_invoice %}
+      <div class="col-md-auto">
+        <div class="billing-open-invoice">
+          <div class="small text-secondary">{% blocktranslate trimmed with number=open_invoice.number %}Invoice {{ number }} is waiting{% endblocktranslate %}</div>
+          <div class="d-flex align-items-center gap-3 mt-1">
+            <span class="fs-2 fw-bold">{{ open_invoice.amount|taka }}</span>
+            <a class="btn btn-primary" href="{% url 'app:billing_invoice' open_invoice.public_id %}"><i class="ti ti-credit-card me-1"></i>{% if open_invoice.amount %}{% translate "Pay now" %}{% else %}{% translate "Open" %}{% endif %}</a>
+          </div>
+          <div class="small text-secondary mt-1">{% translate "Due" %} {{ open_invoice.due_date|date:"j M Y" }}</div>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>

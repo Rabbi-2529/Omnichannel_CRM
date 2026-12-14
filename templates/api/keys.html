@@ -1,0 +1,103 @@
+{% extends "company_admin/_layout.html" %}
+{% load i18n %}
+{% block title %}{% translate "API keys" %}{% endblock %}
+{% block page_title %}{% translate "API keys" %}{% endblock %}
+{% block page_actions %}
+  <div class="btn-list">
+    <a href="{% url 'api:docs' %}" class="btn" target="_blank" rel="noopener"><i class="ti ti-book me-1"></i>{% translate "API docs" %}</a>
+    <button type="button" class="btn btn-primary" data-bs-toggle="collapse" data-bs-target="#new-key" aria-expanded="{% if open_form %}true{% else %}false{% endif %}" aria-controls="new-key"><i class="ti ti-plus me-1"></i>{% translate "New key" %}</button>
+  </div>
+{% endblock %}
+{% block settings %}
+{% if created %}
+  <div class="card card-api-new-key mb-4" role="status">
+    <div class="card-body">
+      <div class="d-flex align-items-start gap-3">
+        <span class="avatar bg-green-lt text-green"><i class="ti ti-key"></i></span>
+        <div class="flex-fill min-w-0">
+          <h3 class="card-title mb-1">{% blocktranslate with name=created.key.name %}Key “{{ name }}” is ready{% endblocktranslate %}</h3>
+          <p class="text-secondary mb-3">{% translate "Copy it now and keep it somewhere safe. For your safety it is shown only this once; we keep only a fingerprint of it." %}</p>
+          <div class="input-group">
+            <input type="text" class="form-control font-monospace" id="new-key-value" value="{{ created.secret }}" readonly aria-label="{% translate 'The new API key' %}" autocomplete="off" spellcheck="false">
+            <button type="button" class="btn btn-primary" data-copy="#new-key-value" data-copied="{% translate 'Copied' %}"><i class="ti ti-copy me-1"></i><span data-copy-label>{% translate "Copy" %}</span></button>
+          </div>
+          <div class="small text-secondary mt-2"><code>Authorization: Bearer ock_{{ created.key.prefix }}_…</code></div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endif %}
+
+<div class="collapse{% if open_form %} show{% endif %}" id="new-key">
+  <form method="post" class="card mb-4" novalidate>
+    {% csrf_token %}
+    <div class="card-header"><h3 class="card-title">{% translate "New API key" %}</h3></div>
+    <div class="card-body">
+      <div class="row">
+        <div class="col-md-8">{% include "partials/field.html" with field=form.name %}</div>
+        <div class="col-md-4">{% include "partials/field.html" with field=form.expires %}</div>
+      </div>
+      <fieldset>
+        <legend class="form-label required">{{ form.scopes.label }}</legend>
+        <div class="row g-3">
+          {% for group, items in scope_groups %}{% if items %}
+            <div class="col-sm-6 col-xl-3">
+              <div class="api-check-group">
+                <div class="api-check-group-title">{{ group }}</div>
+                {% for code, label in items %}
+                  <label class="form-check">
+                    <input class="form-check-input" type="checkbox" name="scopes" value="{{ code }}"{% if code in form.scopes.value %} checked{% endif %}>
+                    <span class="form-check-label">{{ label }}<code class="d-block small text-secondary">{{ code }}</code></span>
+                  </label>
+                {% endfor %}
+              </div>
+            </div>
+          {% endif %}{% endfor %}
+        </div>
+        {% for error in form.scopes.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+        <small class="form-hint mt-2">{% translate "Give a key only what its program needs. Deals and tickets show only when your plan has them." %}</small>
+      </fieldset>
+    </div>
+    <div class="card-footer d-flex">
+      <button type="button" class="btn btn-link" data-bs-toggle="collapse" data-bs-target="#new-key">{% translate "Cancel" %}</button>
+      <button type="submit" class="btn btn-primary ms-auto"><i class="ti ti-key me-1"></i>{% translate "Make the key" %}</button>
+    </div>
+  </form>
+</div>
+
+<div class="card" id="api-keys" data-rt-refresh="api.keys" data-rt-quiet>
+  <table class="table table-vcenter card-table" data-datatable data-order='[]' data-empty="{% translate 'No API keys yet. Make one to connect your own programs.' %}">
+    <thead><tr><th>{% translate "Name" %}</th><th>{% translate "What it may do" %}</th><th>{% translate "Last used" %}</th><th>{% translate "Status" %}</th><th data-orderable="false" data-class-name="w-1 text-end"></th></tr></thead>
+    <tbody>
+      {% for key in keys %}
+        <tr{% if not key.is_active %} class="text-secondary"{% endif %}>
+          <td>
+            <div class="fw-medium">{{ key.name }}</div>
+            <code class="small">{{ key.masked }}</code>
+            <div class="small text-secondary">{% blocktranslate with date=key.created_at|date:"j M Y" %}Made {{ date }}{% endblocktranslate %}{% if key.created_by %} · {{ key.created_by.full_name }}{% endif %}</div>
+          </td>
+          <td>
+            <div class="api-scope-list">{% for code, label in key.scope_rows %}<span class="badge bg-secondary-lt" title="{{ label }}">{{ code }}</span>{% endfor %}</div>
+          </td>
+          <td class="small" data-order="{{ key.last_used_at|date:'U'|default:'0' }}">
+            {% if key.last_used_at %}<time datetime="{{ key.last_used_at|date:'c' }}">{{ key.last_used_at|timesince }}</time> {% translate "ago" %}{% if key.last_used_ip %}<div class="text-secondary">{{ key.last_used_ip }}</div>{% endif %}{% else %}<span class="text-secondary">{% translate "Never" %}</span>{% endif %}
+          </td>
+          <td>
+            {% if key.revoked_at %}<span class="badge bg-red-lt">{% translate "Revoked" %}</span><div class="small text-secondary">{{ key.revoked_at|date:"j M Y" }}</div>
+            {% elif not key.is_active %}<span class="badge bg-orange-lt">{% translate "Expired" %}</span>
+            {% else %}<span class="badge bg-green-lt">{% translate "Active" %}</span>{% if key.expires_at %}<div class="small text-secondary">{% blocktranslate with date=key.expires_at|date:"j M Y" %}Until {{ date }}{% endblocktranslate %}</div>{% endif %}{% endif %}
+          </td>
+          <td>
+            {% if not key.revoked_at %}
+              <form method="post" action="{% url 'app:settings_api_revoke' key.public_id %}">{% csrf_token %}
+                <button class="btn btn-sm btn-ghost-danger" data-confirm="{% translate 'Revoke this key? Programs using it stop working at once.' %}"><i class="ti ti-ban me-1"></i>{% translate "Revoke" %}</button>
+              </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="small text-secondary mt-3"><i class="ti ti-info-circle me-1"></i>{% blocktranslate %}Each key may make a limited number of requests a minute. Anything a key does is recorded in the audit log with the key's name.{% endblocktranslate %}</p>
+{% endblock %}

@@ -1,0 +1,1 @@
+{% load i18n %}{% blocktranslate trimmed %}[System] {{ title }}{% endblocktranslate %}

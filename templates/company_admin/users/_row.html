@@ -1,0 +1,27 @@
+{% load i18n ui %}{# One row of the company users table. #}
+<div class="d-flex align-items-center gap-2">
+  <span class="avatar avatar-sm {{ obj|avatar_color }}"{% if obj.avatar %} style="background-image: url({{ obj.avatar.url }})"{% endif %}>{% if not obj.avatar %}{{ obj.initials }}{% endif %}</span>
+  <div class="min-w-0">
+    <div class="fw-medium text-truncate">{{ obj.full_name }}{% if obj.pk == user.pk %} <span class="text-secondary fw-normal small">({% translate "you" %})</span>{% endif %}</div>
+    <div class="small text-secondary text-truncate">{{ obj.email }}</div>
+  </div>
+</div>
+<!--cell-->{% if obj.is_owner %}<span class="badge bg-purple-lt"><i class="ti ti-crown me-1"></i>{% translate "Owner" %}</span>{% else %}{{ obj.role.display_name|default:"—" }}{% endif %}
+<!--cell-->{% for team in obj.teams.all %}<span class="badge bg-secondary-lt me-1">{{ team.name }}</span>{% empty %}<span class="text-secondary">—</span>{% endfor %}
+<!--cell-->{% if obj.status == "active" %}<span class="badge bg-green-lt">{{ obj.get_status_display }}</span>{% elif obj.status == "invited" %}<span class="badge bg-yellow-lt">{{ obj.get_status_display }}</span>{% else %}<span class="badge bg-secondary-lt">{{ obj.get_status_display }}</span>{% endif %}
+<!--cell--><span class="text-secondary small">{% if obj.last_seen_at %}{% blocktranslate with time=obj.last_seen_at|timesince %}{{ time }} ago{% endblocktranslate %}{% else %}—{% endif %}</span>
+<!--cell--><div class="btn-list flex-nowrap justify-content-end">
+  {% if obj.pk in manageable %}
+    <a href="{% url 'app:settings_user_edit' obj.public_id %}" class="btn btn-sm"><i class="ti ti-edit me-1"></i>{% translate "Edit" %}</a>
+    {% if obj.status == "invited" %}
+      <form method="post" action="{% url 'app:settings_user_access' obj.public_id %}">{% csrf_token %}
+        <button class="btn btn-sm btn-icon" title="{% translate 'Send a new invite link' %}" aria-label="{% translate 'Send a new invite link' %}"><i class="ti ti-mail-forward"></i></button>
+      </form>
+    {% elif obj.status == "inactive" %}
+      <form method="post" action="{% url 'app:settings_user_status' obj.public_id %}">{% csrf_token %}
+        <input type="hidden" name="action" value="activate">
+        <button class="btn btn-sm btn-ghost-success">{% translate "Activate" %}</button>
+      </form>
+    {% endif %}
+  {% endif %}
+</div>

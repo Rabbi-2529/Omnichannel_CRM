@@ -1,0 +1,19 @@
+{% extends "layouts/public.html" %}
+{% load i18n %}
+{% block title %}{% translate "Unsubscribe" %} · {{ company.name }}{% endblock %}
+{% block content %}
+{% if done %}
+  <div class="text-center py-3">
+    <div class="display-6 text-green mb-2"><i class="ti ti-circle-check"></i></div>
+    <h3>{% translate "You are unsubscribed" %}</h3>
+    <p class="text-secondary mb-0">{% blocktranslate trimmed with company=company.name %}{{ company }} will not send you more campaigns here. Replies to your own messages still reach you.{% endblocktranslate %}</p>
+  </div>
+{% else %}
+  <h3 class="text-center">{% translate "Stop getting these messages?" %}</h3>
+  <p class="text-center text-secondary">{% blocktranslate trimmed with company=company.name %}You will get no more campaigns from {{ company }} on this channel.{% endblocktranslate %}</p>
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger w-100"><i class="ti ti-bell-off me-1"></i>{% translate "Unsubscribe" %}</button>
+  </form>
+{% endif %}
+{% endblock %}

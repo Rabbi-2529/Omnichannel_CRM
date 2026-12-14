@@ -1,0 +1,128 @@
+{% extends "billing/_layout.html" %}
+{% load i18n billing %}
+{% block title %}{{ invoice.number }}{% endblock %}
+{% block page_title %}{% blocktranslate with number=invoice.number %}Invoice {{ number }}{% endblocktranslate %}{% endblock %}
+{% block page_actions %}
+  <div class="btn-list">
+    <a href="{% url 'app:settings_billing' %}" class="btn btn-ghost-secondary"><i class="ti ti-arrow-left me-1"></i>{% translate "Billing" %}</a>
+    <a href="{% url 'app:billing_invoice_pdf' invoice.public_id %}?print=1" target="_blank" rel="noopener" class="btn"><i class="ti ti-printer me-1"></i>{% translate "Print" %}</a>
+    <a href="{% url 'app:billing_invoice_pdf' invoice.public_id %}" class="btn"><i class="ti ti-download me-1"></i>{% translate "PDF" %}</a>
+  </div>
+{% endblock %}
+{% block billing %}
+<div id="invoice-live" class="d-grid gap-4" data-rt-refresh="billing.changed company.changed">
+  {% if result %}
+    {% if result.status == "succeeded" %}
+      <div class="alert alert-success d-flex gap-3" role="status">
+        <i class="ti ti-circle-check fs-1" aria-hidden="true"></i>
+        <div><h3 class="alert-title mb-1">{% translate "Payment received. Thank you!" %}</h3>
+          <div>{% blocktranslate trimmed with end=invoice.period_end|date:"j M Y" %}Your plan is paid until {{ end }}. Everyone in your team can work as usual.{% endblocktranslate %}</div></div>
+      </div>
+    {% elif result.status == "pending" %}
+      <div class="alert alert-info d-flex gap-3" role="status">
+        <span class="spinner-border spinner-border-sm mt-1" aria-hidden="true"></span>
+        <div><h3 class="alert-title mb-1">{% translate "Waiting for the payment to be confirmed" %}</h3>
+          <div>{% translate "This page updates by itself as soon as the gateway confirms it, usually within a few minutes." %}{% if result.error %} {{ result.error }}{% endif %}</div></div>
+      </div>
+    {% else %}
+      <div class="alert alert-danger d-flex gap-3" role="alert">
+        <i class="ti ti-circle-x fs-1" aria-hidden="true"></i>
+        <div><h3 class="alert-title mb-1">{% if result.status == "cancelled" %}{% translate "The payment was cancelled" %}{% else %}{% translate "The payment did not go through" %}{% endif %}</h3>
+          <div>{% if result.error %}{{ result.error }} {% endif %}{% translate "No money was taken for it. You can try again." %}</div></div>
+      </div>
+    {% endif %}
+  {% endif %}
+
+  <div class="row g-4">
+    <div class="col-xl-8">
+      <div class="card invoice-doc">
+        <div class="card-body">
+          <div class="d-flex flex-wrap justify-content-between gap-3 mb-4">
+            <div>
+              <div class="text-secondary small text-uppercase fw-medium">{% translate "Invoice" %}</div>
+              <div class="fs-2 fw-bold">{{ invoice.number }}</div>
+              <div class="mt-1">{% include "billing/partials/invoice_badge.html" %}</div>
+            </div>
+            <dl class="invoice-dates mb-0">
+              <dt>{% translate "Date" %}</dt><dd>{{ invoice.issued_at|date:"j M Y" }}</dd>
+              {% if invoice.status == "open" %}<dt>{% translate "Due" %}</dt><dd>{{ invoice.due_date|date:"j M Y" }}</dd>{% endif %}
+              {% if invoice.paid_at %}<dt>{% translate "Paid" %}</dt><dd>{{ invoice.paid_at|date:"j M Y" }}</dd>{% endif %}
+              {% if invoice.period_start %}<dt>{% translate "Period" %}</dt><dd>{{ invoice.period_start|date:"j M Y" }} – {{ invoice.period_end|date:"j M Y" }}</dd>{% endif %}
+            </dl>
+          </div>
+          <div class="mb-4">
+            <div class="text-secondary small text-uppercase fw-medium mb-1">{% translate "Bill to" %}</div>
+            <div class="fw-medium">{{ invoice.bill_to.name }}</div>
+            <div class="text-secondary small">{% if invoice.bill_to.contact %}{{ invoice.bill_to.contact }} · {% endif %}{{ invoice.bill_to.email }}{% if invoice.bill_to.phone %} · {{ invoice.bill_to.phone }}{% endif %}</div>
+          </div>
+          <table class="table table-vcenter mb-0">
+            <thead><tr><th>{% translate "Description" %}</th><th class="text-end">{% translate "Amount" %}</th></tr></thead>
+            <tbody>
+              {% for line in invoice.lines %}
+                <tr><td>{{ line|invoice_line }}</td><td class="text-end text-nowrap">{% if line.kind != "extra_days" %}{{ line.amount|taka }}{% endif %}</td></tr>
+              {% endfor %}
+            </tbody>
+            <tfoot>
+              <tr class="fw-bold"><td class="text-end">{% translate "Total" %}</td><td class="text-end fs-3 text-nowrap">{{ invoice.amount|taka }}</td></tr>
+            </tfoot>
+          </table>
+          {% if invoice.note %}<p class="text-secondary small mt-3 mb-0">{{ invoice.note }}</p>{% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-4">
+      {% if invoice.status == "open" %}
+        <div class="card">
+          <div class="card-header"><h3 class="card-title"><i class="ti ti-credit-card me-2 text-primary"></i>{% translate "Pay" %}</h3></div>
+          <div class="card-body d-grid gap-2">
+            {% if invoice.amount == 0 %}
+              <p class="text-secondary mb-2">{% translate "The unused time you already paid for covers this invoice." %}</p>
+              <form method="post" action="{% url 'app:billing_confirm' invoice.public_id %}">{% csrf_token %}
+                <button class="btn btn-primary w-100"><i class="ti ti-check me-1"></i>{% translate "Confirm the change" %}</button>
+              </form>
+            {% elif gateways %}
+              {% for gateway in gateways %}
+                <form method="post" action="{% url 'app:billing_pay' invoice.public_id %}">{% csrf_token %}
+                  <input type="hidden" name="gateway" value="{{ gateway.code }}">
+                  {% if gateway.code == "bkash" %}
+                    <button class="btn pay-btn pay-bkash w-100"><i class="ti ti-device-mobile me-1"></i>{% blocktranslate with amount=invoice.amount|taka %}Pay {{ amount }} with bKash{% endblocktranslate %}</button>
+                  {% else %}
+                    <button class="btn btn-primary pay-btn w-100"><i class="ti ti-credit-card me-1"></i>{% translate "Card, mobile or internet banking" %}</button>
+                    <div class="form-hint text-center mt-1">{% translate "Visa, Mastercard, Amex, Nagad, Rocket, bank accounts (SSLCommerz)" %}</div>
+                  {% endif %}
+                </form>
+              {% endfor %}
+              <p class="small text-secondary mb-0 mt-2"><i class="ti ti-lock me-1"></i>{% translate "You pay on the gateway's own secure page. We never see your card or PIN." %}</p>
+            {% else %}
+              <p class="mb-0">{% translate "Online payment is not set up yet. Pay by bank transfer or bKash and tell us; we record it and your plan starts at once." %}</p>
+            {% endif %}
+            {% if support_email or support_phone %}
+              <p class="small text-secondary mb-0">{% translate "Questions?" %} {% if support_email %}<a href="mailto:{{ support_email }}">{{ support_email }}</a>{% endif %}{% if support_email and support_phone %} · {% endif %}{{ support_phone }}</p>
+            {% endif %}
+          </div>
+          <div class="card-footer">
+            <form method="post" action="{% url 'app:billing_invoice_cancel' invoice.public_id %}">{% csrf_token %}
+              <button class="btn btn-ghost-danger btn-sm" data-confirm="{% translate 'Cancel this invoice?' %}"><i class="ti ti-x me-1"></i>{% translate "Cancel this invoice" %}</button>
+            </form>
+          </div>
+        </div>
+      {% endif %}
+      {% if payments %}
+        <div class="card{% if invoice.status == 'open' %} mt-4{% endif %}">
+          <div class="card-header"><h3 class="card-title">{% translate "Payments" %}</h3></div>
+          <div class="list-group list-group-flush">
+            {% for payment in payments %}
+              <div class="list-group-item">
+                <div class="d-flex justify-content-between gap-2"><span>{{ payment.get_gateway_display }}</span>{% include "billing/partials/payment_badge.html" %}</div>
+                <div class="small text-secondary">{{ payment.created_at|date:"j M Y, H:i" }} · {{ payment.amount|taka }}{% if payment.transaction_id %} · {{ payment.transaction_id }}{% endif %}</div>
+                {% if payment.error and payment.status != "succeeded" %}<div class="small text-danger">{{ payment.error }}</div>{% endif %}
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

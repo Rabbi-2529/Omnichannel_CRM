@@ -1,0 +1,4 @@
+{% load i18n %}{% autoescape off %}{% blocktranslate with name=full_name %}Hello {{ name }},{% endblocktranslate %}
+
+{% blocktranslate trimmed with brand=brand_name %}This is a test email from the root panel of {{ brand }}. Email sending works.{% endblocktranslate %}
+{% endautoescape %}

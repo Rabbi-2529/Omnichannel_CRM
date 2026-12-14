@@ -1,0 +1,11 @@
+{% extends "emails/base.html" %}
+{% load i18n %}
+{% block content %}
+<p style="font-size:16px">{{ question }}</p>
+{% if code %}<p style="color:#4b5563;margin:0 0 12px">{% translate "Ticket" %}: {{ code }}</p>{% endif %}
+<table role="presentation" cellspacing="0" cellpadding="0" style="margin:18px 0"><tr>
+  {% for n in "12345" %}<td style="padding:0 4px"><a href="{{ url }}?r={{ n }}" style="display:inline-block;width:44px;height:44px;line-height:44px;text-align:center;border-radius:22px;background:#f1f5f9;color:#111827;font-size:18px;font-weight:600;text-decoration:none">{{ n }}</a></td>{% endfor %}
+</tr></table>
+<p style="color:#6b7280;font-size:13px">{% translate "1 = bad, 5 = very good. You can add a comment on the next page." %}</p>
+<p style="color:#6b7280;font-size:13px">{{ company }}</p>
+{% endblock %}

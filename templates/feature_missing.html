@@ -1,0 +1,11 @@
+{% extends "layouts/app.html" %}
+{% load i18n %}
+{% block title %}{{ feature }}{% endblock %}
+{% block page_title %}{{ feature }}{% endblock %}
+{% block content %}
+<div class="empty">
+  <div class="empty-icon"><i class="ti ti-lock" style="font-size: 3rem"></i></div>
+  <p class="empty-title">{% blocktranslate %}{{ feature }} is not part of your plan{% endblocktranslate %}</p>
+  <p class="empty-subtitle text-secondary">{% translate "Ask the platform team to move your company to a plan that has it." %}</p>
+</div>
+{% endblock %}

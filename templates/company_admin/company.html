@@ -1,0 +1,65 @@
+{% extends "company_admin/_layout.html" %}
+{% load i18n ui %}
+{% block title %}{% translate "Company profile" %}{% endblock %}
+{% block page_title %}{% translate "Company profile" %}{% endblock %}
+{% block settings %}
+<form method="post" enctype="multipart/form-data" class="card" novalidate>
+  {% csrf_token %}
+  <div class="card-header">
+    <h3 class="card-title"><i class="ti ti-building me-2 text-primary"></i>{% translate "Company" %}</h3>
+  </div>
+  <div class="card-body">
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+    <div class="d-flex align-items-center gap-3 mb-4">
+      {% if company.logo %}
+        <span class="avatar avatar-lg" style="background-image: url({{ company.logo.url }})"></span>
+      {% else %}
+        <span class="avatar avatar-lg {{ company|avatar_color }}">{{ company.name|initials }}</span>
+      {% endif %}
+      <div class="flex-fill">{% include "partials/field.html" with field=form.logo wrap="mb-0" %}</div>
+    </div>
+    <div class="row">
+      <div class="col-md-7">{% include "partials/field.html" with field=form.name %}</div>
+      <div class="col-md-5">{% include "partials/field.html" with field=form.business_type %}</div>
+      <div class="col-md-6">{% include "partials/field.html" with field=form.email %}</div>
+      <div class="col-md-6">{% include "partials/field.html" with field=form.phone %}</div>
+      <div class="col-12">{% include "partials/field.html" with field=form.address %}</div>
+      <div class="col-md-4">{% include "partials/field.html" with field=form.country %}</div>
+      <div class="col-md-4">{% include "partials/field.html" with field=form.timezone %}</div>
+      <div class="col-md-4">{% include "partials/field.html" with field=form.language %}</div>
+    </div>
+    <hr class="my-3">
+    <h4 class="mb-3">{% translate "Rules for everyone" %}</h4>
+    <div class="row">
+      <div class="col-md-4">{% include "partials/field.html" with field=form.default_country_code %}</div>
+      <div class="col-md-8 pt-md-4">{% include "partials/field.html" with field=form.require_2fa switch=True %}</div>
+    </div>
+  </div>
+  <div class="card-footer d-flex">
+    <button type="submit" class="btn btn-primary ms-auto"><i class="ti ti-device-floppy me-1"></i>{% translate "Save" %}</button>
+  </div>
+</form>
+
+{% if owner_form %}
+<div class="card mt-4 border-danger-subtle">
+  <div class="card-header">
+    <h3 class="card-title"><i class="ti ti-crown me-2 text-danger"></i>{% translate "Transfer ownership" %}</h3>
+  </div>
+  <form method="post" action="{% url 'app:settings_transfer' %}" class="card-body" novalidate>
+    {% csrf_token %}
+    <p class="text-secondary">{% translate "The new owner gets every permission, including billing. You become an Admin. This cannot be undone by you." %}</p>
+    {% if owner_form.fields.new_owner.queryset.exists %}
+      <div class="row g-3 align-items-end">
+        <div class="col-md-6">{% include "partials/field.html" with field=owner_form.new_owner wrap="mb-0" %}</div>
+        <div class="col-md-4">{% include "partials/field.html" with field=owner_form.password wrap="mb-0" %}</div>
+        <div class="col-md-2">
+          <button type="submit" class="btn btn-outline-danger w-100" data-confirm="{% translate 'Hand the company to this person? You become an Admin.' %}">{% translate "Transfer" %}</button>
+        </div>
+      </div>
+    {% else %}
+      <div class="text-secondary small"><i class="ti ti-info-circle me-1"></i>{% translate "Add another active user first." %}</div>
+    {% endif %}
+  </form>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "layouts/root.html" %}
+{% load i18n %}
+{% block title %}{% translate "Root roles" %}{% endblock %}
+{% block pretitle %}{% translate "Root panel" %}{% endblock %}
+{% block page_title %}{% translate "Root roles" %}{% endblock %}
+{% block page_actions %}
+  <a href="{% url 'root:role_create' %}" class="btn btn-primary"><i class="ti ti-plus me-1"></i>{% translate "New root role" %}</a>
+{% endblock %}
+{% block content %}
+{% include "root/staff/_tabs.html" %}
+<div id="role-grid" class="row row-cards" data-rt-refresh="root.staff.changed">
+  {% for role in roles %}
+    <div class="col-md-6">
+      <div class="card h-100">
+        <div class="card-header">
+          <h3 class="card-title">{{ role.display_name }}</h3>
+          <div class="card-actions d-flex gap-2 align-items-center">
+            {% if role.is_system %}<span class="badge bg-secondary-lt">{% translate "System" %}</span>{% endif %}
+            <span class="badge bg-primary-lt">{% blocktranslate count n=role.user_count %}{{ n }} person{% plural %}{{ n }} people{% endblocktranslate %}</span>
+          </div>
+        </div>
+        <div class="card-body">
+          {% if role.key == "super_admin" %}
+            <div class="text-secondary"><i class="ti ti-crown me-1 text-yellow"></i>{% translate "Every root permission, always." %}</div>
+          {% else %}
+            <div class="d-flex flex-wrap gap-1">
+              {% for perm in role.permissions.all %}<span class="badge bg-azure-lt">{{ perm.label }}</span>{% empty %}<span class="text-secondary small">{% translate "No permissions" %}</span>{% endfor %}
+            </div>
+          {% endif %}
+        </div>
+        {% if role.key != "super_admin" %}
+          <div class="card-footer d-flex gap-2">
+            {% if not role.is_system and not role.user_count %}
+              <form method="post" action="{% url 'root:role_delete' role.public_id %}">{% csrf_token %}
+                <button class="btn btn-sm btn-ghost-danger" data-confirm="{% translate 'Delete this role?' %}"><i class="ti ti-trash me-1"></i>{% translate "Delete" %}</button>
+              </form>
+            {% endif %}
+            <a href="{% url 'root:role_edit' role.public_id %}" class="btn btn-sm ms-auto"><i class="ti ti-edit me-1"></i>{% translate "Edit" %}</a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,102 @@
+{% extends "layouts/app.html" %}
+{% load i18n %}
+{% block title %}{% translate "Tickets" %}{% endblock %}
+{% block pretitle %}{% translate "Helpdesk" %}{% endblock %}
+{% block page_title %}{% translate "Tickets" %}{% endblock %}
+{% block page_actions %}
+  <a href="{% url 'app:ticket_create' %}" class="btn btn-primary"><i class="ti ti-plus me-1"></i>{% translate "New ticket" %}</a>
+{% endblock %}
+{% block content %}
+<div id="ticket-counts" data-rt-refresh="tickets.changed" data-rt-quiet class="row row-cards mb-3">
+  <div class="col-6 col-lg-3"><div class="card stat-card"><div class="card-body">
+    <span class="stat-icon bg-primary-lt text-primary"><i class="ti ti-user-check"></i></span>
+    <div><div class="stat-label">{% translate "Open for me" %}</div><div class="stat-value">{{ counts.mine }}</div></div>
+  </div></div></div>
+  <div class="col-6 col-lg-3"><div class="card stat-card"><div class="card-body">
+    <span class="stat-icon bg-yellow-lt text-yellow"><i class="ti ti-user-question"></i></span>
+    <div><div class="stat-label">{% translate "Nobody's yet" %}</div><div class="stat-value">{{ counts.unassigned }}</div></div>
+  </div></div></div>
+  <div class="col-6 col-lg-3"><div class="card stat-card"><div class="card-body">
+    <span class="stat-icon bg-red-lt text-red"><i class="ti ti-alarm"></i></span>
+    <div><div class="stat-label">{% translate "SLA missed" %}</div><div class="stat-value{% if counts.breached %} text-danger{% endif %}">{{ counts.breached }}</div></div>
+  </div></div></div>
+  <div class="col-6 col-lg-3"><div class="card stat-card"><div class="card-body">
+    <span class="stat-icon bg-green-lt text-green"><i class="ti ti-star"></i></span>
+    <div><div class="stat-label">{% translate "Rating, 30 days" %}</div><div class="stat-value">{% if counts.csat.n %}{{ counts.csat.avg|floatformat:1 }} <span class="small text-secondary fw-normal">/ 5 · {{ counts.csat.n }}</span>{% else %}—{% endif %}</div></div>
+  </div></div></div>
+</div>
+<div class="card">
+  <form id="ticket-filters" autocomplete="off">
+    <input type="hidden" name="view" value="{{ filters.view|default:'mine' }}">
+    <input type="hidden" name="status" value="{{ filters.status|default:'open' }}">
+    <div class="card-header flex-wrap gap-2">
+      <ul class="nav nav-pills" aria-label="{% translate 'Whose' %}">
+        {% for value, label in views %}
+          <li class="nav-item"><a href="?view={{ value }}" class="nav-link{% if filters.view|default:'mine' == value %} active{% endif %}" data-filter-name="view" data-filter-value="{{ value }}">{{ label }}</a></li>
+        {% endfor %}
+      </ul>
+      <ul class="nav nav-pills ms-auto" aria-label="{% translate 'Status' %}">
+        {% for value, label in status_tabs %}
+          <li class="nav-item"><a href="?status={{ value }}" class="nav-link{% if filters.status|default:'open' == value %} active{% endif %}" data-filter-name="status" data-filter-value="{{ value }}">{{ label }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+    <div class="card-body border-bottom">
+      <div class="row g-2">
+        <div class="col-md">
+          <div class="input-icon">
+            <span class="input-icon-addon"><i class="ti ti-search"></i></span>
+            <input type="search" id="ticket-search" class="form-control" value="{{ filters.q }}" placeholder="{% translate 'Number, subject or contact' %}" aria-label="{% translate 'Search' %}">
+          </div>
+        </div>
+        <div class="col-md-2">
+          <select name="priority" class="form-select" aria-label="{% translate 'Priority' %}">
+            <option value="">{% translate "Any priority" %}</option>
+            {% for value, label in priorities %}<option value="{{ value }}"{% if filters.priority == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>
+        </div>
+        {% if categories %}
+        <div class="col-md-2">
+          <select name="category" class="form-select" aria-label="{% translate 'Category' %}">
+            <option value="">{% translate "Any category" %}</option>
+            {% for c in categories %}<option value="{{ c.public_id }}">{{ c.name }}</option>{% endfor %}
+          </select>
+        </div>
+        {% endif %}
+        {% if teams %}
+        <div class="col-md-2">
+          <select name="team" class="form-select" aria-label="{% translate 'Team' %}">
+            <option value="">{% translate "Any team" %}</option>
+            {% for t in teams %}<option value="{{ t.public_id }}">{{ t.name }}</option>{% endfor %}
+          </select>
+        </div>
+        {% endif %}
+        {% if people %}
+        <div class="col-md-2">
+          <select name="person" class="form-select" aria-label="{% translate 'Who handles it' %}">
+            <option value="">{% translate "Anyone" %}</option>
+            {% for p in people %}<option value="{{ p.public_id }}">{{ p.full_name }}</option>{% endfor %}
+          </select>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </form>
+  <table class="table table-vcenter card-table" data-datatable data-source="{% url 'app:tickets' %}"
+         data-filters="#ticket-filters" data-search="#ticket-search" data-order='[[0, "desc"]]'
+         data-rt-reload="tickets.changed" data-empty="{% translate 'No tickets here.' %}">
+    <thead>
+      <tr>
+        <th data-priority="1">#</th>
+        <th data-priority="1">{% translate "Subject" %}</th>
+        <th>{% translate "Contact" %}</th>
+        <th data-priority="2">{% translate "Priority" %}</th>
+        <th data-priority="2">{% translate "Status" %}</th>
+        <th>{% translate "Who handles it" %}</th>
+        <th>{% translate "Solve by" %}</th>
+        <th data-orderable="false" data-class-name="w-1 text-end"></th>
+      </tr>
+    </thead>
+  </table>
+</div>
+{% endblock %}

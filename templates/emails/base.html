@@ -1,0 +1,15 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
+<body style="margin:0;padding:0;background:#f6f8fb;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#182433">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6f8fb;padding:24px 0">
+    <tr><td align="center">
+      <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background:#ffffff;border-radius:8px;border:1px solid #e6e8eb">
+        <tr><td style="padding:20px 28px;border-bottom:1px solid #e6e8eb;font-weight:700;font-size:18px">{% if brand_logo_url %}<img src="{{ brand_logo_url }}" alt="{{ brand_name }}" height="32" style="height:32px;max-width:200px;vertical-align:middle;border:0{% if not brand_logo_has_name %};margin-right:10px{% endif %}">{% endif %}{% if not brand_logo_has_name %}<span style="vertical-align:middle">{{ brand_name }}</span>{% endif %}</td></tr>
+        <tr><td style="padding:28px;font-size:15px;line-height:1.6">{% block content %}{% endblock %}</td></tr>
+      </table>
+      <p style="color:#6b7280;font-size:12px;margin-top:16px">{{ brand_name }} · {{ site_url }}</p>
+    </td></tr>
+  </table>
+</body>
+</html>

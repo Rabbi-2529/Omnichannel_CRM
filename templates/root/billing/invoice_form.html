@@ -1,0 +1,41 @@
+{% extends "layouts/root.html" %}
+{% load i18n ui billing %}
+{% block title %}{% translate "Make an invoice" %}{% endblock %}
+{% block pretitle %}<a href="{% url 'root:company_detail' c.public_id %}">{{ c.name }}</a>{% endblock %}
+{% block page_title %}{% translate "Make an invoice" %}{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-7">
+    <form method="post" class="card" novalidate>
+      {% csrf_token %}
+      <div class="card-body">
+        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+        {% for field in form %}
+          <div class="mb-3">
+            <label class="form-label{% if field.field.required %} required{% endif %}" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field|bs }}
+            {% if field.help_text %}<div class="form-hint">{{ field.help_text }}</div>{% endif %}
+            {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+          </div>
+        {% endfor %}
+        {% if open_invoice %}<div class="alert alert-info py-2 mb-0">{% blocktranslate trimmed with number=open_invoice.number %}Invoice {{ number }} is not paid yet; the new one replaces it.{% endblocktranslate %}</div>{% endif %}
+      </div>
+      <div class="card-footer d-flex gap-2">
+        <a href="{% url 'root:company_detail' c.public_id %}" class="btn btn-ghost-secondary">{% translate "Back" %}</a>
+        <button class="btn btn-primary ms-auto"><i class="ti ti-file-plus me-1"></i>{% translate "Make the invoice" %}</button>
+      </div>
+    </form>
+  </div>
+  <div class="col-lg-5">
+    <div class="card">
+      <div class="card-body">
+        <div class="text-secondary small text-uppercase fw-medium mb-1">{% translate "Now" %}</div>
+        <div class="fs-3 fw-bold">{{ standing.plan.name }}</div>
+        <div class="text-secondary">{{ c.get_status_display }}{% if standing.ends_text %} · {% translate "until" %} {{ standing.ends_text }}{% endif %}</div>
+        <hr>
+        <p class="small text-secondary mb-0">{% translate "Same plan while paid: the new period starts when the current one ends. Another plan: it starts when paid, and the unused part of what was paid is taken off. The company sees and pays the invoice under Settings → Billing." %}</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,6 @@
+{% load i18n inbox rbac campaigns %}{# One row of the opt-out list. #}
+<a href="{% url 'app:contact_detail' obj.contact.public_id %}" class="text-reset">{{ obj.contact.full_name }}</a><div class="small text-secondary font-monospace">{{ obj.address }}</div>
+<!--cell--><i class="ti {{ obj.channel_type|channel_icon }} text-{{ obj.channel_type|channel_color }} me-1"></i>{{ obj.channel_type|channel_label }}
+<!--cell-->{{ obj.get_reason_display }}{% if obj.campaign %}<div class="small text-secondary">{{ obj.campaign.name }}</div>{% elif obj.by %}<div class="small text-secondary">{{ obj.by.full_name }}</div>{% endif %}
+<!--cell-->{{ obj.created_at|date:"j M Y, H:i" }}
+<!--cell-->{% if user|can:"campaigns.send" %}<form method="post" action="{% url 'app:campaign_optout_delete' obj.public_id %}">{% csrf_token %}<button class="btn btn-sm" data-confirm="{% translate 'Only allow again if the customer asked for it. Continue?' %}">{% translate "Allow again" %}</button></form>{% endif %}

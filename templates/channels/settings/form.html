@@ -1,0 +1,25 @@
+{% extends "company_admin/_layout.html" %}
+{% load i18n %}
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block settings %}
+<form method="post" class="card" novalidate autocomplete="off">
+  {% csrf_token %}
+  <div class="card-header">
+    <span class="channel-icon bg-{{ color }} me-3"><i class="ti {{ icon }}"></i></span>
+    <div><h3 class="card-title">{{ type_label }}</h3><div class="text-secondary small">{{ hint }}</div></div>
+  </div>
+  <div class="card-body">
+    {% include "channels/settings/_fields.html" %}
+    {% if channel_type == "whatsapp" or channel_type == "messenger" or channel_type == "instagram" %}
+      <div class="alert alert-info mb-0"><i class="ti ti-info-circle me-1"></i>{% translate "After saving, set the webhook in your Meta app to the address shown on the next page." %}</div>
+    {% elif channel_type == "telegram" %}
+      <div class="alert alert-info mb-0"><i class="ti ti-info-circle me-1"></i>{% translate "Saving connects the bot: messages to it arrive in the inbox at once." %}</div>
+    {% endif %}
+  </div>
+  <div class="card-footer d-flex">
+    <a href="{% url 'app:settings_channel_add' %}" class="btn btn-link">{% translate "Back" %}</a>
+    <button type="submit" class="btn btn-primary ms-auto"><i class="ti ti-plug-connected me-1"></i>{% if channel_type == "webchat" %}{% translate "Create" %}{% else %}{% translate "Connect and check" %}{% endif %}</button>
+  </div>
+</form>
+{% endblock %}

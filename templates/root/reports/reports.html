@@ -1,0 +1,53 @@
+{% extends "layouts/root.html" %}
+{% load i18n static reports %}
+{% block title %}{% translate "Reports" %}{% endblock %}
+{% block pretitle %}{% translate "Platform" %}{% endblock %}
+{% block page_title %}{% translate "Reports" %}{% endblock %}
+{% block page_actions %}
+  <a class="btn" href="?export=xlsx"><i class="ti ti-file-spreadsheet me-1"></i>{% translate "Excel" %}</a>
+{% endblock %}
+{% block content %}
+<div class="report-body">
+  <div class="row row-cards mb-3">
+    {% for item in report.tiles %}
+    <div class="col-6 col-md-4 col-xl-2">{% include "reports/partials/tile.html" %}</div>
+    {% endfor %}
+  </div>
+  <div class="row row-cards mb-3">
+    {% for chart in report.charts %}
+    <div class="col-lg-6">{% include "reports/partials/chart.html" %}</div>
+    {% endfor %}
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">{% translate "Usage this month" %}</h3>
+      <div class="card-actions" style="width: 16rem">
+        <div class="input-icon">
+          <span class="input-icon-addon"><i class="ti ti-search"></i></span>
+          <input type="search" id="usage-search" class="form-control form-control-sm" placeholder="{% translate 'Company or plan' %}" aria-label="{% translate 'Search' %}">
+        </div>
+      </div>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-vcenter card-table" data-datatable data-source="{% url 'root:reports' %}" data-search="#usage-search"
+             data-order='[[5, "desc"]]' data-empty="{% translate 'No company matches.' %}">
+        <thead>
+          <tr>
+            <th data-priority="1">{% translate "Company" %}</th>
+            <th>{% translate "Status" %}</th>
+            <th class="text-end">{% translate "Users" %}</th>
+            <th class="text-end">{% translate "Channels" %}</th>
+            <th class="text-end">{% translate "Contacts" %}</th>
+            <th>{% translate "Messages this month" %}</th>
+            <th>{% translate "Last message" %}</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="card-footer text-secondary small">{% translate "Messages: sent and received in conversations, plus campaign messages sent. Internal notes do not count." %}</div>
+  </div>
+</div>
+{{ viz_i18n|json_script:"viz-i18n" }}
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/charts.js' %}" defer></script>{% endblock %}

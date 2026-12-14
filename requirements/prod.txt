@@ -1,0 +1,15 @@
+-r base.txt
+
+# Gunicorn with Uvicorn workers serves HTTP and WebSocket (ASGI)
+gunicorn==27.0.1
+uvicorn[standard]==0.56.0
+sentry-sdk==3.1.0
+
+# PDF reports (Phase 9) are made by WeasyPrint when it is installed; it needs Pango on the server
+# (apt install libpango-1.0-0 libpangoft2-1.0-0). Without it, "PDF" opens a print-ready page.
+# weasyprint
+
+# Production: Gunicorn with Uvicorn workers (the worker class moved out of uvicorn itself)
+uvicorn-worker==0.4.0
+# Celery monitor (deploy/systemd/crm-flower.service), on 127.0.0.1 only
+flower==2.2.0

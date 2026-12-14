@@ -1,0 +1,8 @@
+{% extends "emails/base.html" %}
+{% load i18n %}
+{% block content %}
+<p>{% blocktranslate with name=full_name %}Hello {{ name }},{% endblocktranslate %}</p>
+<p>{% blocktranslate trimmed with company=company_name brand=brand_name %}You have an account for {{ company }} on {{ brand }}. Open this link to choose your password:{% endblocktranslate %}</p>
+{% translate "Choose my password" as label %}{% include "emails/_button.html" with url=invite_url label=label %}
+<p>{% blocktranslate trimmed %}The link works for {{ hours }} hours and only once.{% endblocktranslate %}</p>
+{% endblock %}

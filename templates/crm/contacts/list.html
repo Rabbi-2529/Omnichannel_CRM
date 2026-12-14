@@ -1,0 +1,201 @@
+{% extends "layouts/app.html" %}
+{% load i18n rbac crm %}
+{% block title %}{% translate "Contacts" %}{% endblock %}
+{% block pretitle %}{% translate "CRM" %}{% endblock %}
+{% block page_title %}{% translate "Contacts" %}{% endblock %}
+{% block page_actions %}
+  <div class="btn-list">
+    {% if duplicates %}
+      <a href="{% url 'app:contacts_duplicates' %}" class="btn btn-outline-warning"><i class="ti ti-copy me-1"></i>{% translate "Duplicates" %} <span class="badge bg-warning text-warning-fg ms-1">{{ duplicates }}</span></a>
+    {% endif %}
+    {% if user|can:"contacts.import" %}
+      <a href="{% url 'app:contact_imports' %}" class="btn"><i class="ti ti-file-import me-1"></i>{% translate "Import" %}</a>
+    {% endif %}
+    {% if user|can:"contacts.export" %}
+      <div class="dropdown">
+        <button class="btn dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false"><i class="ti ti-file-export me-1"></i>{% translate "Export" %}</button>
+        <div class="dropdown-menu dropdown-menu-end">
+          <a class="dropdown-item" href="{% url 'app:contacts_export' %}" data-export="csv" data-filters="#contact-filters"><i class="ti ti-file-type-csv me-2"></i>CSV</a>
+          <a class="dropdown-item" href="{% url 'app:contacts_export' %}?format=xlsx" data-export="xlsx" data-filters="#contact-filters"><i class="ti ti-file-spreadsheet me-2"></i>Excel (.xlsx)</a>
+          <div class="dropdown-divider"></div>
+          <span class="dropdown-item-text small text-secondary">{% translate "The contacts that match the filters." %}</span>
+        </div>
+      </div>
+    {% endif %}
+    {% if user|can:"contacts.create" %}
+      <a href="{% url 'app:contact_create' %}" class="btn btn-primary"><i class="ti ti-user-plus me-1"></i>{% translate "New contact" %}</a>
+    {% endif %}
+  </div>
+{% endblock %}
+{% block content %}
+<div class="card">
+  <form id="contact-filters" autocomplete="off">
+    <input type="hidden" name="stage" value="{{ filters.stage }}">
+    {% if active_segment %}<input type="hidden" name="segment" value="{{ active_segment.public_id }}">{% endif %}
+    <div class="card-header flex-wrap gap-3 border-0 pb-0">
+      <ul class="nav nav-pills status-pills" id="contact-stage-tabs" data-rt-refresh="crm.contacts.changed">
+        <li class="nav-item"><a class="nav-link{% if not filters.stage %} active{% endif %}" href="?" data-filter-name="stage" data-filter-value="">{% translate "All" %} <span class="badge ms-1">{{ total }}</span></a></li>
+        {% for value, label in stages %}
+          <li class="nav-item"><a class="nav-link{% if filters.stage == value %} active{% endif %}" href="?stage={{ value }}" data-filter-name="stage" data-filter-value="{{ value }}">{{ label }} <span class="badge ms-1">{{ stage_counts|get_item:value|default:0 }}</span></a></li>
+        {% endfor %}
+      </ul>
+      <div class="ms-auto dropdown">
+        <button type="button" class="btn btn-sm dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+          <i class="ti ti-bookmark me-1"></i>{% if active_segment %}{{ active_segment.name }}{% else %}{% translate "Saved views" %}{% endif %}
+        </button>
+        <div class="dropdown-menu dropdown-menu-end" style="min-width: 16rem">
+          <a class="dropdown-item" href="{% url 'app:contacts' %}"><i class="ti ti-list me-2"></i>{% translate "All contacts" %}</a>
+          {% for segment in segments %}
+            <div class="dropdown-item d-flex align-items-center gap-2{% if active_segment.pk == segment.pk %} active{% endif %}">
+              <a href="?segment={{ segment.public_id }}" class="flex-fill text-reset text-decoration-none text-truncate"><i class="ti ti-bookmark me-2"></i>{{ segment.name }}</a>
+              {% if not segment.is_shared %}<i class="ti ti-lock text-secondary" title="{% translate 'Only you' %}"></i>{% endif %}
+            </div>
+          {% empty %}
+            <span class="dropdown-item-text small text-secondary">{% translate "No saved views yet." %}</span>
+          {% endfor %}
+          <div class="dropdown-divider"></div>
+          <a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#save-view"><i class="ti ti-device-floppy me-2"></i>{% translate "Save the current filters…" %}</a>
+          {% if active_segment and active_segment.created_by_id == user.pk or active_segment and user|can:"contacts.delete" %}
+            <button type="submit" form="segment-delete" class="dropdown-item text-danger" data-confirm="{% translate 'Delete this saved view?' %}"><i class="ti ti-trash me-2"></i>{% translate "Delete this view" %}</button>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    <div class="card-body border-bottom">
+      <div class="row g-2">
+        <div class="col-lg-4">
+          <div class="input-icon">
+            <span class="input-icon-addon"><i class="ti ti-search"></i></span>
+            <input type="search" name="q" id="contact-search" value="{{ filters.q }}" class="form-control" placeholder="{% translate 'Name, mobile or email' %}" aria-label="{% translate 'Search' %}">
+          </div>
+        </div>
+        <div class="col-sm-6 col-lg-2">
+          <select name="owner" class="form-select" aria-label="{% translate 'Owner' %}">
+            <option value="">{% translate "Any owner" %}</option>
+            <option value="me"{% if filters.owner == "me" %} selected{% endif %}>{% translate "Mine" %}</option>
+            <option value="none"{% if filters.owner == "none" %} selected{% endif %}>{% translate "No owner" %}</option>
+            {% for person in people %}<option value="{{ person.public_id }}"{% if filters.owner == person.public_id|stringformat:"s" %} selected{% endif %}>{{ person.full_name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-sm-6 col-lg-2">
+          <select name="tag" class="form-select" aria-label="{% translate 'Tag' %}">
+            <option value="">{% translate "Any tag" %}</option>
+            {% for tag in tags %}<option value="{{ tag.public_id }}"{% if filters.tag == tag.public_id|stringformat:"s" %} selected{% endif %}>{{ tag.name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-sm-6 col-lg-2">
+          <select name="account" class="form-select" aria-label="{% translate 'Account' %}" data-ajax-url="{% url 'app:account_lookup' %}" data-placeholder="{% translate 'Any account' %}">
+            <option value="">{% translate "Any account" %}</option>
+            {% if filter_account %}<option value="{{ filter_account.public_id }}" selected>{{ filter_account.name }}</option>{% endif %}
+          </select>
+        </div>
+        <div class="col-sm-6 col-lg-2">
+          <button class="btn w-100" type="button" data-bs-toggle="collapse" data-bs-target="#more-filters" aria-expanded="{% if filters.source or filters.created_from or filters.created_to %}true{% else %}false{% endif %}"><i class="ti ti-adjustments-horizontal me-1"></i>{% translate "More" %}</button>
+        </div>
+      </div>
+      <div class="collapse{% if filters.source or filters.created_from or filters.created_to %} show{% endif %}" id="more-filters">
+        <div class="row g-2 mt-0">
+          <div class="col-md-4">
+            <select name="source" class="form-select" aria-label="{% translate 'Source' %}">
+              <option value="">{% translate "Any source" %}</option>
+              {% for value, label in sources %}<option value="{{ value }}"{% if filters.source == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="col-md-4">
+            <div class="input-group"><span class="input-group-text">{% translate "Added from" %}</span><input type="date" name="created_from" value="{{ filters.created_from }}" class="form-control"></div>
+          </div>
+          <div class="col-md-4">
+            <div class="input-group"><span class="input-group-text">{% translate "to" %}</span><input type="date" name="created_to" value="{{ filters.created_to }}" class="form-control"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </form>
+
+  {% if user|can:"contacts.edit" or user|can:"contacts.delete" %}
+  <form id="bulk-form" method="post" action="{% url 'app:contacts_bulk' %}" class="bulk-bar border-bottom" hidden data-table="#contact-table" data-filters="#contact-filters">
+    {% csrf_token %}
+    <input type="hidden" name="ids" value="">
+    <input type="hidden" name="select_all" value="">
+    <input type="hidden" name="filters" value="">
+    <input type="hidden" name="next" value="">
+    <input type="hidden" name="action" value="">
+    <div class="d-flex flex-wrap align-items-center gap-2 px-3 py-2">
+      <span class="fw-medium"><span data-bulk-count>0</span> {% translate "selected" %}</span>
+      <button type="button" class="btn btn-sm btn-link px-1" data-bulk-all hidden>{% translate "Select all" %} <span data-bulk-total></span></button>
+      <span class="vr mx-1"></span>
+      {% if user|can:"contacts.edit" %}
+        <select name="tags" class="form-select form-select-sm" multiple data-placeholder="{% translate 'Tags' %}" style="width: 12rem" aria-label="{% translate 'Tags' %}">
+          {% for tag in tags %}<option value="{{ tag.public_id }}">{{ tag.name }}</option>{% endfor %}
+        </select>
+        <button type="button" class="btn btn-sm" data-bulk-action="tag"><i class="ti ti-tag me-1"></i>{% translate "Add tags" %}</button>
+        <button type="button" class="btn btn-sm" data-bulk-action="untag"><i class="ti ti-tag-off me-1"></i>{% translate "Remove tags" %}</button>
+        <div class="dropdown">
+          <button type="button" class="btn btn-sm dropdown-toggle" data-bs-toggle="dropdown"><i class="ti ti-user-check me-1"></i>{% translate "Owner" %}</button>
+          <div class="dropdown-menu" style="max-height: 18rem; overflow:auto">
+            <button type="button" class="dropdown-item" data-bulk-action="owner" data-bulk-value="none">{% translate "Nobody" %}</button>
+            {% for person in people %}<button type="button" class="dropdown-item" data-bulk-action="owner" data-bulk-value="{{ person.public_id }}">{{ person.full_name }}</button>{% endfor %}
+          </div>
+        </div>
+        <div class="dropdown">
+          <button type="button" class="btn btn-sm dropdown-toggle" data-bs-toggle="dropdown"><i class="ti ti-stairs me-1"></i>{% translate "Stage" %}</button>
+          <div class="dropdown-menu">
+            {% for value, label in stages %}<button type="button" class="dropdown-item" data-bulk-action="stage" data-bulk-value="{{ value }}"><span class="badge bg-{{ value|stage_color }} me-2"></span>{{ label }}</button>{% endfor %}
+          </div>
+        </div>
+        <input type="hidden" name="owner" value="">
+        <input type="hidden" name="stage" value="">
+      {% endif %}
+      {% if user|can:"contacts.delete" %}
+        <button type="button" class="btn btn-sm btn-ghost-danger ms-auto" data-bulk-action="delete" data-confirm="{% translate 'Delete the selected contacts?' %}"><i class="ti ti-trash me-1"></i>{% translate "Delete" %}</button>
+      {% endif %}
+    </div>
+  </form>
+  {% endif %}
+
+  <table id="contact-table" class="table table-vcenter card-table" data-datatable data-source="{% url 'app:contacts' %}"
+         data-filters="#contact-filters" data-search="#contact-search" data-order='[[6, "desc"]]' data-selectable
+         data-rt-reload="crm.contacts.changed" data-empty="{% translate 'No contact matches.' %}">
+    <thead>
+      <tr>
+        <th data-orderable="false" data-class-name="w-1" data-priority="1"><input type="checkbox" class="form-check-input m-0 dt-select-all" aria-label="{% translate 'Select every contact on this page' %}"></th>
+        <th data-priority="1">{% translate "Name" %}</th>
+        <th data-priority="3">{% translate "Mobile" %}</th>
+        <th>{% translate "Account" %}</th>
+        <th>{% translate "Owner" %}</th>
+        <th data-priority="2">{% translate "Stage" %}</th>
+        <th>{% translate "Added" %}</th>
+      </tr>
+    </thead>
+  </table>
+</div>
+
+<form id="segment-delete" method="post" action="{% if active_segment %}{% url 'app:segment_delete' active_segment.public_id %}{% endif %}" hidden>{% csrf_token %}</form>
+
+<div class="modal fade" id="save-view" tabindex="-1" aria-labelledby="save-view-title" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content" method="post" action="{% url 'app:segment_save' %}" data-copy-filters="#contact-filters">
+      {% csrf_token %}
+      <div class="modal-header">
+        <h5 class="modal-title" id="save-view-title">{% translate "Save the current filters" %}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% translate 'Close' %}"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label required" for="view-name">{% translate "Name of the view" %}</label>
+          <input type="text" name="name" id="view-name" class="form-control" maxlength="100" required placeholder="{% translate 'For example: Dhaka customers' %}">
+        </div>
+        <label class="form-check form-switch">
+          <input type="checkbox" class="form-check-input" name="is_shared" checked>
+          <span class="form-check-label">{% translate "Everyone in the company can use it" %}</span>
+        </label>
+        <div data-copy-target></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-link" data-bs-dismiss="modal">{% translate "Cancel" %}</button>
+        <button type="submit" class="btn btn-primary"><i class="ti ti-device-floppy me-1"></i>{% translate "Save view" %}</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

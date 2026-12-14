@@ -1,0 +1,25 @@
+{% extends "layouts/root.html" %}
+{% load i18n %}
+{% block title %}{% translate "Root staff" %}{% endblock %}
+{% block pretitle %}{% translate "Root panel" %}{% endblock %}
+{% block page_title %}{% translate "Root staff" %}{% endblock %}
+{% block page_actions %}
+  <a href="{% url 'root:staff_add' %}" class="btn btn-primary"><i class="ti ti-user-plus me-1"></i>{% translate "Add root staff" %}</a>
+{% endblock %}
+{% block content %}
+{% include "root/staff/_tabs.html" %}
+<div class="card">
+  <table class="table table-vcenter card-table" data-datatable data-source="{% url 'root:staff' %}"
+         data-order='[[0, "asc"]]' data-rt-reload="root.staff.changed">
+    <thead>
+      <tr>
+        <th data-priority="1">{% translate "Name" %}</th>
+        <th>{% translate "Root role" %}</th>
+        <th data-priority="2">{% translate "Status" %}</th>
+        <th>{% translate "Last seen" %}</th>
+        <th data-orderable="false" data-class-name="text-end" data-priority="3"></th>
+      </tr>
+    </thead>
+  </table>
+</div>
+{% endblock %}

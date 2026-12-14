@@ -1,0 +1,38 @@
+{% extends "layouts/public.html" %}
+{% load i18n %}
+{% block title %}{% translate "How did we do?" %} · {{ company.name }}{% endblock %}
+{% block content %}
+{% if thanks %}
+  <div class="text-center py-3">
+    <div class="display-6 text-yellow mb-2" aria-hidden="true">{% for n in "12345" %}{% if forloop.counter <= survey.rating %}★{% else %}☆{% endif %}{% endfor %}</div>
+    <h3>{% translate "Thank you!" %}</h3>
+    <p class="text-secondary mb-0">{% translate "Your answer helps us help you better." %}</p>
+  </div>
+{% else %}
+  <h3 class="text-center mb-1">{% translate "How did we do?" %}</h3>
+  <p class="text-center text-secondary">
+    {% if survey.ticket %}{% blocktranslate with code=survey.ticket.code subject=survey.ticket.subject %}About {{ code }}: {{ subject }}{% endblocktranslate %}
+    {% elif survey.agent %}{% blocktranslate with name=survey.agent.get_short_name %}You talked with {{ name }}.{% endblocktranslate %}{% endif %}
+  </p>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <fieldset class="csat-scale mb-3">
+      <legend class="visually-hidden">{% translate "Your rating, 1 (bad) to 5 (great)" %}</legend>
+      {% for radio in form.rating %}
+        <label class="csat-option">
+          {{ radio.tag }}
+          <span class="csat-face" aria-hidden="true">{% cycle "😞" "🙁" "😐" "🙂" "😍" %}</span>
+          <span class="csat-num">{{ radio.choice_label }}</span>
+        </label>
+      {% endfor %}
+      <div class="d-flex justify-content-between small text-secondary px-1 mt-1"><span>{% translate "Bad" %}</span><span>{% translate "Great" %}</span></div>
+      {% for error in form.rating.errors %}<div class="invalid-feedback d-block text-center">{{ error }}</div>{% endfor %}
+    </fieldset>
+    <div class="mb-3">
+      <label class="form-label" for="{{ form.comment.id_for_label }}">{% translate "Anything to add? (optional)" %}</label>
+      <textarea name="comment" id="{{ form.comment.id_for_label }}" rows="3" maxlength="2000" class="form-control">{{ form.comment.value|default:"" }}</textarea>
+    </div>
+    <button type="submit" class="btn btn-primary w-100">{% translate "Send" %}</button>
+  </form>
+{% endif %}
+{% endblock %}

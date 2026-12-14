@@ -1,0 +1,67 @@
+{% load i18n %}
+{% if start_channels %}
+<div class="modal modal-blur fade" id="new-conversation" tabindex="-1" aria-hidden="true" aria-labelledby="new-conversation-title">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <form method="post" action="{% url 'app:inbox_start' %}" class="modal-content"
+          x-data="{ type: '{{ start_channels.0.type }}', templates: [], chosen: null, values: [],
+                    load(channel) { this.templates = []; this.chosen = null; if (this.type !== 'whatsapp') return;
+                      fetch('{% url 'app:inbox_templates' %}?channel=' + channel, {credentials: 'same-origin'}).then(r => r.json()).then(d => { this.templates = d.results; }); },
+                    pick(id) { this.chosen = this.templates.find(t => t.id === id) || null; this.values = this.chosen ? Array(this.chosen.variables).fill('') : []; },
+                    preview() { if (!this.chosen) return ''; return this.chosen.body.replace(/\{\{\s*(\d+)\s*\}\}/g, (m, n) => this.values[n - 1] || m); } }"
+          x-init="load($refs.channel.value)">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <div class="modal-header">
+        <h5 class="modal-title" id="new-conversation-title"><i class="ti ti-pencil-plus me-2 text-primary"></i>{% translate "New conversation" %}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% translate 'Close' %}"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label required" for="new-contact">{% translate "To" %}</label>
+          {% if preset_contact %}
+            <input type="hidden" name="contact" value="{{ preset_contact.public_id }}">
+            <div class="form-control-plaintext fw-medium" id="new-contact">{{ preset_contact.full_name }}{% if preset_contact.mobile %} · {{ preset_contact.mobile }}{% endif %}{% if preset_contact.email %} · {{ preset_contact.email }}{% endif %}</div>
+          {% else %}
+            <select id="new-contact" name="contact" class="form-select" required data-ajax-url="{% url 'app:contact_lookup' %}" data-placeholder="{% translate 'Search a contact' %}"><option value=""></option></select>
+          {% endif %}
+        </div>
+        <div class="mb-3">
+          <label class="form-label required" for="new-channel">{% translate "Channel" %}</label>
+          <select id="new-channel" name="channel" class="form-select" x-ref="channel" required
+                  @change="type = $event.target.selectedOptions[0].dataset.type; load($event.target.value)">
+            {% for c in start_channels %}<option value="{{ c.public_id }}" data-type="{{ c.type }}">{{ c.get_type_display }}: {{ c.name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="mb-3" x-show="type === 'email'" x-cloak>
+          <label class="form-label" for="new-subject">{% translate "Subject" %}</label>
+          <input id="new-subject" name="subject" class="form-control" maxlength="255">
+        </div>
+        <template x-if="type === 'whatsapp'">
+          <div>
+            <div class="mb-3">
+              <label class="form-label required">{% translate "Template" %}</label>
+              <select name="template" class="form-select" data-no-select2 @change="pick($event.target.value)" required>
+                <option value="">{% translate "Choose a template" %}</option>
+                <template x-for="t in templates" :key="t.id"><option :value="t.id" x-text="t.text"></option></template>
+              </select>
+              <small class="form-hint" x-show="!templates.length">{% translate "WhatsApp lets a business write first only with an approved template." %}</small>
+            </div>
+            <template x-for="(v, i) in values" :key="i">
+              <input name="variables" class="form-control mb-2" x-model="values[i]" :placeholder="'{% templatetag openvariable %}' + (i + 1) + '{% templatetag closevariable %}'" required>
+            </template>
+            <div class="composer-template-preview" x-show="chosen" x-text="preview()"></div>
+          </div>
+        </template>
+        <div x-show="type !== 'whatsapp'">
+          <label class="form-label required" for="new-body">{% translate "Message" %}</label>
+          <textarea id="new-body" name="body" rows="4" class="form-control" :required="type !== 'whatsapp'"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-link" data-bs-dismiss="modal">{% translate "Cancel" %}</button>
+        <button type="submit" class="btn btn-primary ms-auto"><i class="ti ti-send me-1"></i>{% translate "Send" %}</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}

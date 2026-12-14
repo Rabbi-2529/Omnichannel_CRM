@@ -1,0 +1,9 @@
+{% extends "emails/base.html" %}
+{% load i18n %}
+{% block content %}
+<p>{% blocktranslate with name=full_name %}Hello {{ name }},{% endblocktranslate %}</p>
+<p style="font-size:17px;font-weight:600;margin:16px 0 6px">{{ title }}</p>
+<p style="color:#4b5563;margin:0 0 12px">{% translate "From" %}: {{ who }}{% if page %}<br>{% translate "Page" %}: {{ page }}{% endif %}</p>
+<p style="white-space:pre-line">{{ body }}</p>
+{% translate "Open the report" as label %}{% include "emails/_button.html" with url=link label=label %}
+{% endblock %}

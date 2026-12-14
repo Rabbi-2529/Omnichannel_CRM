@@ -1,0 +1,169 @@
+{% extends "layouts/app.html" %}
+{% load i18n inbox campaigns rbac %}
+{% block title %}{{ campaign.name }}{% endblock %}
+{% block pretitle %}<a href="{% url 'app:campaigns' %}">{% translate "Campaigns" %}</a>{% endblock %}
+{% block page_title %}
+  <span class="d-inline-flex align-items-center gap-2 flex-wrap">
+    <i class="ti {{ campaign.channel_type|channel_icon }} text-{{ campaign.channel_type|channel_color }}"></i>{{ campaign.name }}
+    <span class="badge bg-{{ campaign.status|campaign_color }}-lt fs-5">{{ campaign.get_status_display }}</span>
+  </span>
+{% endblock %}
+{% block page_actions %}
+  <div class="btn-list">
+    {% if campaign.is_editable %}
+      <a href="{% url 'app:campaign_edit' campaign.public_id %}" class="btn"><i class="ti ti-edit me-1"></i>{% translate "Edit" %}</a>
+    {% endif %}
+    {% if user|can:"campaigns.send" %}
+      {% if campaign.is_active %}
+        <form method="post" action="{% url 'app:campaign_action' campaign.public_id %}">{% csrf_token %}<input type="hidden" name="action" value="pause">
+          <button class="btn btn-warning"><i class="ti ti-player-pause me-1"></i>{% translate "Pause" %}</button></form>
+      {% elif campaign.status == "paused" %}
+        <form method="post" action="{% url 'app:campaign_action' campaign.public_id %}">{% csrf_token %}<input type="hidden" name="action" value="resume">
+          <button class="btn btn-primary"><i class="ti ti-player-play me-1"></i>{% translate "Go on" %}</button></form>
+      {% elif campaign.status == "scheduled" %}
+        <form method="post" action="{% url 'app:campaign_action' campaign.public_id %}">{% csrf_token %}<input type="hidden" name="action" value="unschedule">
+          <button class="btn"><i class="ti ti-clock-off me-1"></i>{% translate "Do not send yet" %}</button></form>
+      {% endif %}
+      {% if campaign.is_active or campaign.status == "paused" %}
+        <form method="post" action="{% url 'app:campaign_action' campaign.public_id %}">{% csrf_token %}<input type="hidden" name="action" value="cancel">
+          <button class="btn btn-ghost-danger" data-confirm="{% translate 'Stop this campaign for good? Messages already sent stay sent.' %}"><i class="ti ti-player-stop me-1"></i>{% translate "Cancel" %}</button></form>
+      {% endif %}
+    {% endif %}
+    <form method="post" action="{% url 'app:campaign_copy' campaign.public_id %}">{% csrf_token %}
+      <button class="btn" title="{% translate 'Make a copy to send again' %}"><i class="ti ti-copy me-1"></i>{% translate "Copy" %}</button></form>
+    {% if not campaign.is_active and campaign.status != "paused" %}
+      <form method="post" action="{% url 'app:campaign_delete' campaign.public_id %}">{% csrf_token %}
+        <button class="btn btn-icon btn-ghost-danger" data-confirm="{% translate 'Delete this campaign and its report?' %}" title="{% translate 'Delete' %}" aria-label="{% translate 'Delete' %}"><i class="ti ti-trash"></i></button></form>
+    {% endif %}
+  </div>
+{% endblock %}
+{% block content %}
+{% if campaign.is_editable %}
+  {% if problem %}<div class="alert alert-warning"><i class="ti ti-alert-triangle me-1"></i>{{ problem }}</div>{% endif %}
+  {% if campaign.status == "scheduled" %}<div class="alert alert-info"><i class="ti ti-clock me-1"></i>{% blocktranslate with at=campaign.scheduled_at|date:"j M Y, H:i" %}It goes out by itself on {{ at }}.{% endblocktranslate %}</div>{% endif %}
+  <div class="row row-cards">
+    <div class="col-lg-7">
+      <div class="card mb-3">
+        <div class="card-header"><h3 class="card-title"><i class="ti ti-eye me-2 text-primary"></i>{% translate "Preview" %}</h3>
+          <div class="card-actions small text-secondary">{% if sample %}{% blocktranslate with name=sample.full_name %}as {{ name }} gets it{% endblocktranslate %}{% endif %}</div>
+        </div>
+        <div class="card-body">
+          {% if campaign.channel_type == "sms" %}
+            <div class="campaign-phone"><div class="campaign-bubble">{{ preview|linebreaksbr }}</div></div>
+            {% if parts %}<div class="text-center small text-secondary mt-2">{% blocktranslate count n=parts.parts with length=parts.length %}{{ length }} characters · {{ n }} SMS each{% plural %}{{ length }} characters · {{ n }} SMS each{% endblocktranslate %}{% if parts.encoding == "unicode" %} · Unicode{% endif %}</div>{% endif %}
+          {% elif campaign.channel_type == "email" %}
+            <div class="mb-2"><span class="text-secondary">{% translate "Subject" %}:</span> <strong>{{ campaign.subject }}</strong></div>
+            <iframe class="campaign-email" sandbox="" srcdoc="{{ email_html }}" title="{% translate 'Email preview' %}"></iframe>
+          {% else %}
+            <div class="mb-2"><span class="text-secondary">{% translate "Template" %}:</span> <strong>{{ campaign.template.name }}</strong> <span class="badge bg-secondary-lt">{{ campaign.template.language }}</span></div>
+            <div class="campaign-phone wa"><div class="campaign-bubble">{{ preview|linebreaksbr }}</div></div>
+            {% if template_values %}
+              <ol class="small mt-2 mb-0">{% for v in template_values %}<li><code>{{ v }}</code></li>{% endfor %}</ol>
+            {% endif %}
+          {% endif %}
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3 class="card-title"><i class="ti ti-test-pipe me-2 text-primary"></i>{% translate "Test send" %}</h3></div>
+        <div class="card-body">
+          <form method="post" action="{% url 'app:campaign_test' campaign.public_id %}" class="row g-2" novalidate>
+            {% csrf_token %}
+            <div class="col"><input type="text" name="address" value="{{ test_form.address.value|default:'' }}" maxlength="255" class="form-control" required
+              placeholder="{% if campaign.channel_type == 'email' %}name@example.com{% else %}01XXXXXXXXX{% endif %}" aria-label="{% translate 'Send a test to' %}"></div>
+            <div class="col-auto"><button class="btn"><i class="ti ti-send me-1"></i>{% translate "Send test" %}</button></div>
+          </form>
+          <div class="small text-secondary mt-2">{% translate "One message to you, filled in as for the first contact. It does not count in the report." %}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="card mb-3">
+        <div class="card-header"><h3 class="card-title"><i class="ti ti-users me-2 text-primary"></i>{% translate "Who gets it" %}</h3></div>
+        <div class="card-body">
+          <div class="text-secondary small mb-2">
+            {% if campaign.audience == "segment" %}{% blocktranslate with name=campaign.segment.name %}Contacts of the saved view “{{ name }}”{% endblocktranslate %}
+            {% elif campaign.audience == "tag" %}{% blocktranslate with name=campaign.tag.name %}Contacts tagged “{{ name }}”{% endblocktranslate %}
+            {% else %}{% translate "Every contact" %}{% endif %}
+          </div>
+          <div class="display-6 fw-bold">{{ estimate.reachable }}</div>
+          <div class="text-secondary mb-3">{% translate "will get it now" %}</div>
+          <dl class="detail-list mb-0 small">
+            <dt>{% translate "In the audience" %}</dt><dd>{{ estimate.total }}</dd>
+            <dt><i class="ti ti-bell-off text-red"></i>{% translate "Said no" %}</dt><dd>{{ estimate.opted_out }}</dd>
+            <dt><i class="ti ti-address-book-off text-orange"></i>{% if campaign.channel_type == "email" %}{% translate "No email" %}{% else %}{% translate "No mobile" %}{% endif %}</dt><dd>{{ estimate.no_address }}</dd>
+            {% if estimate.duplicates %}
+            <dt title="{% translate "Same number or email as another contact" %}"><i class="ti ti-copy text-secondary"></i>{% if campaign.channel_type == "email" %}{% translate "Same email" %}{% else %}{% translate "Same number" %}{% endif %}</dt><dd>{{ estimate.duplicates }}</dd>
+            {% endif %}
+            <dt>{% translate "Speed" %}</dt><dd>{% blocktranslate with n=campaign.rate_per_minute %}{{ n }} a minute{% endblocktranslate %}</dd>
+          </dl>
+        </div>
+      </div>
+      {% if user|can:"campaigns.send" %}
+      <div class="card">
+        <div class="card-header"><h3 class="card-title"><i class="ti ti-rocket me-2 text-primary"></i>{% translate "Send" %}</h3></div>
+        <form method="post" action="{% url 'app:campaign_launch' campaign.public_id %}" class="card-body" novalidate
+              x-data="{ when: '{% if campaign.status == 'scheduled' %}later{% else %}now{% endif %}' }">
+          {% csrf_token %}
+          <div class="form-selectgroup form-selectgroup-boxes w-100 mb-3">
+            <label class="form-selectgroup-item flex-fill"><input type="radio" name="when" value="now" class="form-selectgroup-input" x-model="when">
+              <span class="form-selectgroup-label d-flex align-items-center p-3"><i class="ti ti-bolt me-2"></i>{% translate "Now" %}</span></label>
+            <label class="form-selectgroup-item flex-fill"><input type="radio" name="when" value="later" class="form-selectgroup-input" x-model="when">
+              <span class="form-selectgroup-label d-flex align-items-center p-3"><i class="ti ti-calendar-time me-2"></i>{% translate "Later" %}</span></label>
+          </div>
+          <div class="mb-3" x-show="when === 'later'" x-cloak>
+            <label class="form-label" for="launch-at">{% translate "Send at" %}</label>
+            <input type="datetime-local" id="launch-at" name="scheduled_at" class="form-control" value="{{ campaign.scheduled_at|date:'Y-m-d\TH:i' }}">
+          </div>
+          <button class="btn btn-primary w-100" {% if problem or not estimate.reachable %}disabled{% endif %}
+                  data-confirm="{% blocktranslate count n=estimate.reachable %}Send to {{ n }} contact?{% plural %}Send to {{ n }} contacts?{% endblocktranslate %}">
+            <i class="ti ti-send me-1"></i><span x-text="when === 'later' ? '{% translate "Schedule" %}' : '{% translate "Send now" %}'">{% translate "Send now" %}</span>
+          </button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+{% else %}
+  <div id="campaign-report" data-rt-refresh="campaigns.changed" data-rt-match="{{ campaign.public_id }}" data-rt-quiet>
+    {% if campaign.error %}<div class="alert alert-danger"><i class="ti ti-alert-triangle me-1"></i>{{ campaign.error }}</div>{% endif %}
+    <div class="card mb-3">
+      <div class="card-body">
+        <div class="d-flex align-items-center mb-2">
+          <div class="fw-medium">{% if campaign.status == "preparing" %}{% translate "Finding the contacts…" %}{% else %}{% blocktranslate with done=campaign.done_count total=campaign.to_send %}{{ done }} of {{ total }} done{% endblocktranslate %}{% endif %}</div>
+          <div class="ms-auto small text-secondary">
+            {% if campaign.started_at %}{% blocktranslate with at=campaign.started_at|date:"j M, H:i" %}Started {{ at }}{% endblocktranslate %}{% endif %}
+            {% if campaign.finished_at %} · {% blocktranslate with at=campaign.finished_at|date:"j M, H:i" %}finished {{ at }}{% endblocktranslate %}{% endif %}
+          </div>
+        </div>
+        <div class="progress progress-lg"><div class="progress-bar{% if campaign.is_active %} progress-bar-striped progress-bar-animated{% endif %}" style="width: {{ campaign.progress }}%" role="progressbar" aria-valuenow="{{ campaign.progress }}" aria-valuemin="0" aria-valuemax="100" aria-label="{% translate 'Progress' %}"></div></div>
+      </div>
+    </div>
+    <div class="row row-cards mb-3">
+      {% with to_send=campaign.to_send %}
+      <div class="col-6 col-md-4 col-xl-2"><div class="card stat-card"><div class="card-body"><div><div class="stat-label">{% translate "Contacts" %}</div><div class="stat-value">{{ campaign.recipients_count }}</div></div></div></div></div>
+      <div class="col-6 col-md-4 col-xl-2"><div class="card stat-card"><div class="card-body"><div><div class="stat-label">{% translate "Sent" %}</div><div class="stat-value text-blue">{{ campaign.sent_count }}</div><div class="small text-secondary">{{ campaign.sent_count|percent:to_send }}%</div></div></div></div></div>
+      <div class="col-6 col-md-4 col-xl-2"><div class="card stat-card"><div class="card-body"><div><div class="stat-label">{% translate "Delivered" %}</div><div class="stat-value text-green">{{ campaign.delivered_count }}</div><div class="small text-secondary">{{ campaign.delivered_count|percent:campaign.sent_count }}%{% if campaign.channel_type == "whatsapp" %} · {% blocktranslate with n=campaign.read_count %}{{ n }} read{% endblocktranslate %}{% endif %}</div></div></div></div></div>
+      <div class="col-6 col-md-4 col-xl-2"><div class="card stat-card"><div class="card-body"><div><div class="stat-label">{% translate "Not sent" %}</div><div class="stat-value text-red">{{ campaign.failed_count }}</div></div></div></div></div>
+      <div class="col-6 col-md-4 col-xl-2"><div class="card stat-card"><div class="card-body"><div><div class="stat-label" title="{% translate 'Said no before, or no address' %}">{% translate "Skipped" %}</div><div class="stat-value text-orange">{{ campaign.skipped_count }}</div></div></div></div></div>
+      <div class="col-6 col-md-4 col-xl-2"><div class="card stat-card"><div class="card-body"><div><div class="stat-label">{% translate "Replies · opt-outs" %}</div><div class="stat-value">{{ campaign.replied_count }} <span class="text-secondary fw-normal">· {{ campaign.optout_count }}</span></div></div></div></div></div>
+      {% endwith %}
+    </div>
+  </div>
+  <div class="card">
+    <form id="recipient-filters" class="card-header" autocomplete="off">
+      <input type="hidden" name="status" value="">
+      <ul class="nav nav-pills">
+        <li class="nav-item"><a href="#" class="nav-link active" data-filter-name="status" data-filter-value="">{% translate "All" %}</a></li>
+        {% for value, label in statuses %}<li class="nav-item"><a href="#" class="nav-link" data-filter-name="status" data-filter-value="{{ value }}">{{ label }}</a></li>{% endfor %}
+        <li class="nav-item"><a href="#" class="nav-link" data-filter-name="status" data-filter-value="replied">{% translate "Replied" %}</a></li>
+      </ul>
+      <div class="ms-auto"><input type="search" id="recipient-search" class="form-control form-control-sm" placeholder="{% translate 'Name or number' %}" aria-label="{% translate 'Search' %}"></div>
+    </form>
+    <table class="table table-vcenter card-table" data-datatable data-source="{% url 'app:campaign_recipients' campaign.public_id %}"
+           data-filters="#recipient-filters" data-search="#recipient-search" data-order='[[0, "asc"]]'
+           data-rt-reload="campaigns.changed" data-empty="{% translate 'Nobody here.' %}">
+      <thead><tr><th>{% translate "Contact" %}</th><th>{% translate "Sent to" %}</th><th>{% translate "Status" %}</th><th>{% translate "Sent" %}</th><th>{% translate "Replied" %}</th></tr></thead>
+    </table>
+  </div>
+{% endif %}
+{% endblock %}

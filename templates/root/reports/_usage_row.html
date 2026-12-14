@@ -1,0 +1,15 @@
+{% load i18n reports %}{# One row of the usage table; cells are separated by the cell marker. #}
+<a href="{% url 'root:company_detail' obj.public_id %}" class="fw-semibold text-reset">{{ obj.name }}</a>
+<div class="small text-secondary">{{ obj.plan.name }}</div>
+<!--cell--><span class="badge status-badge-{{ obj.status }}">{{ obj.get_status_display }}</span>
+<!--cell--><div class="text-end tabular">{{ obj.users_n|cell }} <span class="text-secondary">/ {{ obj|limit_of:"max_users"|cell }}</span></div>
+<!--cell--><div class="text-end tabular">{{ obj.channels_n|cell }} <span class="text-secondary">/ {{ obj|limit_of:"max_channels"|cell }}</span></div>
+<!--cell--><div class="text-end tabular">{{ obj.contacts_n|cell }} <span class="text-secondary">/ {{ obj|limit_of:"max_contacts"|cell }}</span></div>
+<!--cell-->{% with limit=obj|limit_of:"monthly_messages" %}{% with used=obj.messages_n %}
+<div class="d-flex align-items-center gap-2" style="min-width: 11rem">
+  <div class="progress progress-sm flex-fill" role="progressbar" aria-label="{% translate 'Messages this month' %}" aria-valuenow="{{ used }}" aria-valuemax="{{ limit }}">
+    <div class="progress-bar{% if limit and used >= limit %} bg-red{% endif %}" style="width: {% if limit %}{% widthratio used limit 100 as pct %}{% if used >= limit %}100{% else %}{{ pct }}{% endif %}{% else %}0{% endif %}%"></div>
+  </div>
+  <span class="tabular small text-nowrap">{{ used|cell }} / {{ limit|cell }}</span>
+</div>{% endwith %}{% endwith %}
+<!--cell-->{% if obj.last_message_at %}<span title="{{ obj.last_message_at|date:'d M Y, H:i' }}">{{ obj.last_message_at|timesince }}</span>{% else %}<span class="text-secondary">{% translate "Never" %}</span>{% endif %}

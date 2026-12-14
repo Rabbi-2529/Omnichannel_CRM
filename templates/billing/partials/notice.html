@@ -1,0 +1,6 @@
+{% load i18n %}
+<div class="alert alert-{{ notice.level }} billing-notice d-flex align-items-center gap-3 mb-3" role="status">
+  <i class="ti {{ notice.icon }} fs-2" aria-hidden="true"></i>
+  <div class="flex-fill">{{ notice.text }}</div>
+  <a href="{{ notice.url }}" class="btn btn-sm btn-{{ notice.level }}">{{ notice.action }}</a>
+</div>

@@ -1,0 +1,39 @@
+{% extends "company_admin/_layout.html" %}
+{% load i18n %}
+{% block title %}{% translate "Canned replies" %}{% endblock %}
+{% block page_title %}{% translate "Canned replies" %}{% endblock %}
+{% block page_actions %}
+  <a href="{% url 'app:settings_canned_create' %}" class="btn btn-primary"><i class="ti ti-plus me-1"></i>{% translate "New reply" %}</a>
+{% endblock %}
+{% block settings %}
+<div class="alert alert-info"><i class="ti ti-bulb me-1"></i>{% blocktranslate %}In the reply box type <kbd>/</kbd> and the shortcut. In the text, {name} is the customer's name, {first_name} the first name, {agent} yours.{% endblocktranslate %}</div>
+<div class="card" id="canned-list" data-rt-refresh="inbox.canned">
+  <table class="table table-vcenter card-table" data-datatable data-order='[[0, "asc"]]' data-empty="{% translate 'No canned replies yet.' %}">
+    <thead><tr><th>{% translate "Shortcut" %}</th><th>{% translate "Reply" %}</th><th>{% translate "Who sees it" %}</th><th data-orderable="false" data-class-name="w-1 text-end"></th></tr></thead>
+    <tbody>
+      {% for r in replies %}
+        <tr>
+          <td><code>/{{ r.shortcut }}</code><div class="small text-secondary">{{ r.title }}</div></td>
+          <td class="small text-secondary" style="max-width: 26rem">{{ r.body|truncatechars:140 }}</td>
+          <td class="small">
+            {% if not r.is_shared %}<span class="badge bg-secondary-lt"><i class="ti ti-lock me-1"></i>{% translate "Only me" %}</span>
+            {% elif r.team %}<span class="badge bg-azure-lt"><i class="ti ti-users-group me-1"></i>{{ r.team.name }}</span>
+            {% else %}<span class="badge bg-green-lt"><i class="ti ti-world me-1"></i>{% translate "Everyone" %}</span>{% endif %}
+            {% if r.created_by %}<div class="text-secondary mt-1">{{ r.created_by.full_name }}</div>{% endif %}
+          </td>
+          <td>
+            {% if can_manage or r.created_by_id == user.pk %}
+              <div class="btn-list flex-nowrap justify-content-end">
+                <a href="{% url 'app:settings_canned_edit' r.public_id %}" class="btn btn-sm"><i class="ti ti-edit me-1"></i>{% translate "Edit" %}</a>
+                <form method="post" action="{% url 'app:settings_canned_delete' r.public_id %}">{% csrf_token %}
+                  <button class="btn btn-sm btn-icon btn-ghost-danger" data-confirm="{% translate 'Delete this canned reply?' %}" title="{% translate 'Delete' %}" aria-label="{% translate 'Delete' %}"><i class="ti ti-trash"></i></button>
+                </form>
+              </div>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

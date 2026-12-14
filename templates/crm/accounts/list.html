@@ -1,0 +1,33 @@
+{% extends "layouts/app.html" %}
+{% load i18n rbac %}
+{% block title %}{% translate "Accounts" %}{% endblock %}
+{% block pretitle %}{% translate "CRM" %}{% endblock %}
+{% block page_title %}{% translate "Accounts" %}{% endblock %}
+{% block page_actions %}
+  {% if user|can:"contacts.create" %}
+    <a href="{% url 'app:account_create' %}" class="btn btn-primary"><i class="ti ti-plus me-1"></i>{% translate "New account" %}</a>
+  {% endif %}
+{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-body border-bottom">
+    <div class="input-icon">
+      <span class="input-icon-addon"><i class="ti ti-search"></i></span>
+      <input type="search" id="account-search" class="form-control" placeholder="{% translate 'Name, industry, email or phone' %}" aria-label="{% translate 'Search' %}">
+    </div>
+  </div>
+  <table class="table table-vcenter card-table" data-datatable data-source="{% url 'app:accounts' %}"
+         data-search="#account-search" data-order='[[0, "asc"]]'
+         data-rt-reload="crm.accounts.changed crm.contacts.changed" data-empty="{% translate 'No accounts yet.' %}">
+    <thead>
+      <tr>
+        <th data-priority="1">{% translate "Account" %}</th>
+        <th>{% translate "Industry" %}</th>
+        <th data-priority="2">{% translate "Contacts" %}</th>
+        <th>{% translate "Owner" %}</th>
+        <th>{% translate "Added" %}</th>
+      </tr>
+    </thead>
+  </table>
+</div>
+{% endblock %}

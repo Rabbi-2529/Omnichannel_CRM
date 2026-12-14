@@ -1,0 +1,42 @@
+{% load i18n %}
+{% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+<div class="row">
+  <div class="col-md-6">{% include "partials/field.html" with field=form.name %}</div>
+  <div class="col-md-6">{% include "partials/field.html" with field=form.default_team %}</div>
+</div>
+{% if channel_type == "email" %}
+  <div class="row">
+    <div class="col-md-6">{% include "partials/field.html" with field=form.from_email %}</div>
+    <div class="col-md-6">{% include "partials/field.html" with field=form.from_name %}</div>
+  </div>
+  <fieldset class="form-fieldset">
+    <legend class="fs-5 fw-semibold">{% translate "Receiving (IMAP)" %}</legend>
+    <div class="row">
+      <div class="col-md-6">{% include "partials/field.html" with field=form.imap_host %}</div>
+      <div class="col-md-3">{% include "partials/field.html" with field=form.imap_port %}</div>
+      <div class="col-md-3">{% include "partials/field.html" with field=form.imap_security %}</div>
+      <div class="col-md-6">{% include "partials/field.html" with field=form.imap_username %}</div>
+      <div class="col-md-6">{% include "partials/field.html" with field=form.imap_password %}</div>
+      <div class="col-md-6">{% include "partials/field.html" with field=form.folder %}</div>
+    </div>
+  </fieldset>
+  <fieldset class="form-fieldset">
+    <legend class="fs-5 fw-semibold">{% translate "Sending (SMTP)" %}</legend>
+    <div class="row">
+      <div class="col-md-6">{% include "partials/field.html" with field=form.smtp_host %}</div>
+      <div class="col-md-3">{% include "partials/field.html" with field=form.smtp_port %}</div>
+      <div class="col-md-3">{% include "partials/field.html" with field=form.smtp_security %}</div>
+      <div class="col-md-6">{% include "partials/field.html" with field=form.smtp_username %}</div>
+      <div class="col-md-6">{% include "partials/field.html" with field=form.smtp_password %}</div>
+    </div>
+  </fieldset>
+  {% include "partials/field.html" with field=form.signature %}
+{% else %}
+  <div class="row">
+    {% for field in form %}
+      {% if field.name != "name" and field.name != "default_team" %}
+        <div class="{% if field.field.widget.input_type == 'checkbox' %}col-12{% else %}col-md-6{% endif %}">{% include "partials/field.html" with field=field switch=True %}</div>
+      {% endif %}
+    {% endfor %}
+  </div>
+{% endif %}

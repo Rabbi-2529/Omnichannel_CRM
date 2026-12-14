@@ -1,0 +1,25 @@
+{% load i18n %}<div class="modal-header">
+  <h5 class="modal-title" id="delivery-modal-title"><code>{{ delivery.event }}</code></h5>
+  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% translate 'Close' %}"></button>
+</div>
+<div class="modal-body">
+  <dl class="row mb-3 small">
+    <dt class="col-sm-3">{% translate "Result" %}</dt><dd class="col-sm-9">{% include "api/partials/delivery_badge.html" %}{% if delivery.error %} <span class="text-secondary">{{ delivery.error }}</span>{% endif %}</dd>
+    <dt class="col-sm-3">{% translate "Event ID" %}</dt><dd class="col-sm-9"><code>{{ delivery.event_id }}</code></dd>
+    <dt class="col-sm-3">{% translate "Made" %}</dt><dd class="col-sm-9">{{ delivery.created_at|date:"j M Y, H:i:s" }}</dd>
+    <dt class="col-sm-3">{% translate "Tries" %}</dt><dd class="col-sm-9">{{ delivery.attempts }}{% if delivery.last_attempt_at %} · {% translate "last" %} {{ delivery.last_attempt_at|time:"H:i:s" }}{% endif %}{% if delivery.duration_ms is not None %} · {{ delivery.duration_ms }} ms{% endif %}</dd>
+    {% if delivery.next_retry_at %}<dt class="col-sm-3">{% translate "Next try" %}</dt><dd class="col-sm-9">{{ delivery.next_retry_at|date:"j M Y, H:i:s" }}</dd>{% endif %}
+  </dl>
+  <div class="form-label">{% translate "What we sent" %}</div>
+  <pre class="api-code mb-3">{{ body }}</pre>
+  <div class="form-label">{% translate "What your endpoint answered" %}{% if delivery.response_code %} <span class="badge bg-secondary-lt">{{ delivery.response_code }}</span>{% endif %}</div>
+  {% if delivery.response_body %}<pre class="api-code mb-0">{{ answer }}</pre>{% else %}<div class="text-secondary small">{% translate "Nothing (or no answer)." %}</div>{% endif %}
+</div>
+<div class="modal-footer">
+  <button type="button" class="btn btn-link" data-bs-dismiss="modal">{% translate "Close" %}</button>
+  {% if delivery.status != "sending" and delivery.status != "pending" %}
+    <form method="post" action="{% url 'app:settings_webhook_resend' delivery.public_id %}" class="ms-auto">{% csrf_token %}
+      <button class="btn btn-primary"><i class="ti ti-repeat me-1"></i>{% translate "Send again" %}</button>
+    </form>
+  {% endif %}
+</div>

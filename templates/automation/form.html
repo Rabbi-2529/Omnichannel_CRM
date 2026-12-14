@@ -1,0 +1,202 @@
+{% extends "layouts/app.html" %}
+{% load i18n %}
+{% block title %}{{ title }}{% endblock %}
+{% block pretitle %}<a href="{% url 'app:automation' %}">{% translate "Automation" %}</a>{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block content %}
+{{ schema|json_script:"rule-schema" }}
+{{ form.builder_conditions|json_script:"rule-conditions" }}
+{{ form.builder_actions|json_script:"rule-actions" }}
+<form method="post" novalidate x-data="ruleBuilder()" x-init="start()">
+  {% csrf_token %}
+  <input type="hidden" name="conditions_json" :value="json(conditions)">
+  <input type="hidden" name="actions_json" :value="json(actions)">
+  {% if form.non_field_errors %}<div class="alert alert-danger">{% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}</div>{% endif %}
+
+  <div class="card mb-3">
+    <div class="card-body">
+      <div class="row">
+        <div class="col-md-6">{% include "partials/field.html" with field=form.name %}</div>
+        <div class="col-md-6">
+          <div class="mb-3">
+            <label class="form-label required" for="rule-trigger"><i class="ti ti-bolt text-yellow me-1"></i>{{ form.trigger.label }}</label>
+            <select id="rule-trigger" name="trigger" class="form-select" data-no-select2 x-model="trigger">
+              {% for value, label in form.fields.trigger.choices %}<option value="{{ value }}"{% if form.trigger.value == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="col-md-4" x-show="trigger === 'conversation_idle'" x-cloak>{% include "partials/field.html" with field=form.idle_minutes %}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-header">
+      <h3 class="card-title"><i class="ti ti-filter me-2 text-primary"></i>{% translate "If" %}</h3>
+      <div class="card-actions d-flex align-items-center gap-2" x-show="conditions.length > 1">
+        <select name="match" class="form-select form-select-sm" data-no-select2 aria-label="{{ form.match.label }}">
+          {% for value, label in form.fields.match.choices %}<option value="{{ value }}"{% if form.match.value == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+        <span class="small text-secondary text-nowrap">{% translate "must be true" %}</span>
+      </div>
+    </div>
+    <div class="list-group list-group-flush">
+      <template x-for="(c, index) in conditions" :key="c.key">
+        <div class="list-group-item" :class="!fits('fields', c.field) && 'bg-red-lt'">
+          <div class="row g-2 align-items-center">
+            <div class="col-md-4">
+              <select class="form-select" data-no-select2 x-model="c.field" @change="fieldChanged(c)" aria-label="{% translate 'What' %}">
+                <template x-for="[name, f] in list('fields')" :key="name"><option :value="name" x-text="f.label" :selected="name === c.field"></option></template>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <select class="form-select" data-no-select2 x-model="c.op" aria-label="{% translate 'How' %}">
+                <template x-for="[value, label] in field(c).ops" :key="value"><option :value="value" x-text="label" :selected="value === c.op"></option></template>
+              </select>
+            </div>
+            <div class="col">
+              <template x-if="field(c).type === 'choice'">
+                <select class="form-select" data-no-select2 x-model="c.value" aria-label="{% translate 'Value' %}">
+                  <template x-for="[value, label] in field(c).choices" :key="value"><option :value="value" x-text="label" :selected="value === c.value"></option></template>
+                </select>
+              </template>
+              <template x-if="field(c).type === 'number'">
+                <input type="number" class="form-control" x-model="c.value" step="any" aria-label="{% translate 'Value' %}">
+              </template>
+              <template x-if="field(c).type === 'text'">
+                <input type="text" class="form-control" x-model="c.value" maxlength="500" aria-label="{% translate 'Value' %}"
+                       :placeholder="c.op === 'any_word' ? '{% translate "price, cost, how much" %}' : ''">
+              </template>
+            </div>
+            <div class="col-auto">
+              <button type="button" class="btn btn-icon btn-ghost-danger" @click="conditions.splice(index, 1)" title="{% translate 'Remove' %}" aria-label="{% translate 'Remove' %}"><i class="ti ti-x"></i></button>
+            </div>
+          </div>
+          <div class="small text-danger mt-1" x-show="!fits('fields', c.field)">{% translate "This condition does not fit the “When” above." %}</div>
+        </div>
+      </template>
+      <div class="list-group-item text-secondary small" x-show="!conditions.length">{% translate "No conditions: the rule runs every time." %}</div>
+    </div>
+    <div class="card-footer"><button type="button" class="btn btn-sm" @click="addCondition()"><i class="ti ti-plus me-1"></i>{% translate "Add a condition" %}</button></div>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-header"><h3 class="card-title"><i class="ti ti-player-play me-2 text-green"></i>{% translate "Then" %}</h3></div>
+    <div class="list-group list-group-flush">
+      <template x-for="(a, index) in actions" :key="a.key">
+        <div class="list-group-item" :class="!fits('actions', a.type) && 'bg-red-lt'">
+          <div class="row g-2 align-items-start">
+            <div class="col-md-4">
+              <select class="form-select" data-no-select2 x-model="a.type" @change="actionChanged(a)" aria-label="{% translate 'Action' %}">
+                <template x-for="[name, spec] in list('actions')" :key="name"><option :value="name" x-text="spec.label" :selected="name === a.type"></option></template>
+              </select>
+            </div>
+            <div class="col">
+              <div class="row g-2">
+                <template x-for="param in action(a).params" :key="param">
+                  <div :class="schema.params[param].type === 'textarea' ? 'col-12' : 'col-md-6'">
+                    <template x-if="schema.params[param].type === 'choice'">
+                      <select class="form-select" data-no-select2 x-model="a[param]" :aria-label="schema.params[param].label">
+                        <template x-for="[value, label] in schema.params[param].choices" :key="value"><option :value="value" x-text="label" :selected="value === a[param]"></option></template>
+                      </select>
+                    </template>
+                    <template x-if="schema.params[param].type === 'textarea'">
+                      <textarea class="form-control" rows="2" x-model="a[param]" maxlength="2000" :placeholder="schema.params[param].label" :aria-label="schema.params[param].label"></textarea>
+                    </template>
+                    <template x-if="schema.params[param].type === 'url'">
+                      <input type="url" class="form-control font-monospace" x-model="a[param]" maxlength="500" placeholder="https://" :aria-label="schema.params[param].label">
+                    </template>
+                  </div>
+                </template>
+                <div class="col-12 small text-secondary" x-show="a.type === 'reply' || a.type === 'notify'">{% translate "{name} and {first_name} are filled in." %}</div>
+                <div class="col-12 small text-secondary" x-show="a.type === 'webhook'">{% blocktranslate trimmed %}We POST JSON about the event. The X-Signature header (sha256 HMAC of the body with this rule's secret) proves it came from us.{% endblocktranslate %}{% if rule %} <span class="font-monospace">{{ rule.secret }}</span>{% endif %}</div>
+              </div>
+            </div>
+            <div class="col-auto">
+              <button type="button" class="btn btn-icon btn-ghost-danger" @click="actions.splice(index, 1)" title="{% translate 'Remove' %}" aria-label="{% translate 'Remove' %}"><i class="ti ti-x"></i></button>
+            </div>
+          </div>
+          <div class="small text-danger mt-1" x-show="!fits('actions', a.type)">{% translate "This action does not fit the “When” above." %}</div>
+        </div>
+      </template>
+      <div class="list-group-item text-secondary small" x-show="!actions.length">{% translate "Add what the rule should do." %}</div>
+    </div>
+    <div class="card-footer"><button type="button" class="btn btn-sm" @click="addAction()"><i class="ti ti-plus me-1"></i>{% translate "Add an action" %}</button></div>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-body">
+      {% include "partials/field.html" with field=form.is_active switch=True %}
+      {% include "partials/field.html" with field=form.stop_after switch=True wrap="mb-0" %}
+    </div>
+    <div class="card-footer d-flex">
+      <a href="{% url 'app:automation' %}" class="btn btn-link">{% translate "Cancel" %}</a>
+      <button type="submit" class="btn btn-primary ms-auto"><i class="ti ti-device-floppy me-1"></i>{% translate "Save" %}</button>
+    </div>
+  </div>
+</form>
+
+{% if logs %}
+  <div class="card">
+    <div class="card-header"><h3 class="card-title"><i class="ti ti-history me-2 text-primary"></i>{% translate "Last runs" %}</h3></div>
+    <div class="list-group list-group-flush">
+      {% for log in logs %}{% include "automation/_log_item.html" %}{% endfor %}
+    </div>
+  </div>
+{% endif %}
+
+<script nonce="{{ csp_nonce }}">
+  function ruleBuilder() {
+    var read = function (id) { return JSON.parse(document.getElementById(id).textContent); };
+    var schema = read("rule-schema");
+    var next = 0;
+    return {
+      schema: schema, trigger: "", conditions: [], actions: [],
+      start: function () {
+        this.trigger = this.$root.querySelector("[name=trigger]").value;
+        this.conditions = read("rule-conditions").map(function (c) { return Object.assign({ key: ++next }, c); });
+        this.actions = read("rule-actions").map(function (a) { return Object.assign({ key: ++next }, a); });
+      },
+      json: function (rows) {
+        return JSON.stringify(rows.map(function (row) { var copy = Object.assign({}, row); delete copy.key; return copy; }));
+      },
+      fits: function (kind, name) {
+        var spec = schema[kind][name];
+        return !!spec && spec.triggers.indexOf(this.trigger) !== -1;
+      },
+      list: function (kind) {
+        var self = this;
+        return Object.entries(schema[kind]).filter(function (entry) { return entry[1].triggers.indexOf(self.trigger) !== -1; });
+      },
+      field: function (c) { return schema.fields[c.field] || { ops: [], choices: [], type: "text" }; },
+      action: function (a) { return schema.actions[a.type] || { params: [] }; },
+      fieldChanged: function (c) {
+        var f = this.field(c);
+        c.op = f.ops.length ? f.ops[0][0] : "";
+        c.value = f.type === "choice" && f.choices.length ? f.choices[0][0] : "";
+      },
+      addCondition: function () {
+        var first = this.list("fields")[0];
+        if (!first) return;
+        var c = { key: ++next, field: first[0], op: "", value: "" };
+        this.fieldChanged(c);
+        this.conditions.push(c);
+      },
+      actionChanged: function (a) {
+        Object.keys(a).forEach(function (name) { if (name !== "key" && name !== "type") delete a[name]; });
+        this.action(a).params.forEach(function (param) {
+          var p = schema.params[param];
+          a[param] = p.type === "choice" && p.choices.length && !p.optional ? p.choices[0][0] : "";
+        });
+      },
+      addAction: function () {
+        var first = this.list("actions")[0];
+        if (!first) return;
+        var a = { key: ++next, type: first[0] };
+        this.actionChanged(a);
+        this.actions.push(a);
+      },
+    };
+  }
+</script>
+{% endblock %}

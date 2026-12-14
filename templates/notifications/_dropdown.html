@@ -1,0 +1,27 @@
+{% load i18n %}
+<div class="card">
+  <div class="card-header d-flex align-items-center">
+    <h3 class="card-title">{% translate "Notifications" %}</h3>
+    {% if unread %}
+      <button class="btn btn-sm btn-link ms-auto" hx-post="{% url 'notifications:read_all' %}" hx-swap="none"
+              data-mark-all-read>{% translate "Mark all read" %}</button>
+    {% endif %}
+  </div>
+  <div class="list-group list-group-flush list-group-hoverable notif-list">
+    {% for n in items %}
+      <form method="post" action="{% url 'notifications:open' n.public_id %}" class="list-group-item p-0">
+        {% csrf_token %}
+        <button type="submit" class="notif-item">
+          <span class="status-dot {% if n.read_at %}status-secondary{% else %}status-dot-animated status-red{% endif %} mt-2"></span>
+          <span class="notif-text">
+            <span class="d-block text-truncate{% if not n.read_at %} fw-bold{% endif %}">{{ n.title }}</span>
+            {% if n.body %}<span class="d-block text-secondary small notif-body">{{ n.body }}</span>{% endif %}
+            <span class="d-block text-secondary small">{{ n.created_at|timesince }}</span>
+          </span>
+        </button>
+      </form>
+    {% empty %}
+      <div class="list-group-item text-secondary text-center py-4">{% translate "No notifications yet." %}</div>
+    {% endfor %}
+  </div>
+</div>

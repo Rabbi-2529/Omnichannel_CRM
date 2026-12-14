@@ -1,0 +1,230 @@
+{% extends "layouts/app.html" %}
+{% load i18n ui rbac crm inbox sales tickets %}
+{% block title %}{{ contact.full_name }}{% endblock %}
+{% block pretitle %}<a href="{% url 'app:contacts' %}">{% translate "Contacts" %}</a>{% endblock %}
+{% block page_title %}
+  <span class="d-inline-flex align-items-center gap-2 flex-wrap">
+    <span class="avatar {{ contact|avatar_color }}">{{ contact.initials }}</span>
+    {{ contact.full_name }}
+    <span class="badge bg-{{ contact.lifecycle_stage|stage_color }}-lt fs-5">{{ contact.get_lifecycle_stage_display }}</span>
+  </span>
+{% endblock %}
+{% block page_actions %}
+  <div class="btn-list">
+    {% if start_channels %}
+      <button class="btn" data-bs-toggle="modal" data-bs-target="#new-conversation"><i class="ti ti-send me-1"></i>{% translate "Send message" %}</button>
+    {% endif %}
+    {% if user|can:"tasks.manage" %}
+      <button class="btn" data-bs-toggle="modal" data-bs-target="#add-task"><i class="ti ti-checkbox me-1"></i>{% translate "Add task" %}</button>
+    {% endif %}
+    {% if user|can:"contacts.edit" %}
+      <a href="{% url 'app:contact_edit' contact.public_id %}" class="btn btn-primary"><i class="ti ti-edit me-1"></i>{% translate "Edit" %}</a>
+    {% endif %}
+    {% if user|can:"contacts.delete" %}
+      <form method="post" action="{% url 'app:contact_delete' contact.public_id %}">{% csrf_token %}
+        <button class="btn btn-icon btn-ghost-danger" data-confirm="{% translate 'Delete this contact? It leaves every list; its history is kept.' %}" title="{% translate 'Delete' %}" aria-label="{% translate 'Delete' %}"><i class="ti ti-trash"></i></button>
+      </form>
+    {% endif %}
+  </div>
+{% endblock %}
+{% block content %}
+<div class="row row-cards">
+  <div class="col-lg-4">
+    {% if conversations %}
+      <div class="card mb-3" id="contact-conversations" data-rt-refresh="inbox.conversation" data-rt-quiet>
+        <div class="card-header"><h3 class="card-title"><i class="ti ti-messages me-2 text-primary"></i>{% translate "Conversations" %}</h3></div>
+        <div class="list-group list-group-flush">
+          {% for c in conversations %}
+            <a href="{% url 'app:inbox_conversation' c.public_id %}" class="list-group-item list-group-item-action d-flex align-items-center gap-2">
+              <i class="ti {{ c.channel_account.type|channel_icon }} text-{{ c.channel_account.type|channel_color }}"></i>
+              <span class="flex-fill min-w-0">
+                <span class="d-block text-truncate small">{{ c.last_message_preview|default:c.channel_account.name }}</span>
+                <span class="d-block small text-secondary">{{ c.channel_account.name }} · {{ c.get_status_display }}{% if c.assigned_to %} · {{ c.assigned_to.get_short_name }}{% endif %}</span>
+              </span>
+              <span class="small text-secondary">{{ c.last_message_at|short_time }}</span>
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+    <div id="contact-info" data-rt-refresh="crm.contacts.changed" data-rt-match="{{ contact.public_id }}">
+      <div class="card mb-3">
+        <div class="card-body">
+          <dl class="detail-list mb-0">
+            <dt><i class="ti ti-phone"></i>{% translate "Mobile" %}</dt>
+            <dd>{% if contact.mobile %}<a href="tel:{{ contact.mobile }}" class="font-monospace">{{ contact.mobile }}</a>{% if "sms" in contact.opted_out %} <span class="badge bg-red-lt">{% translate "No SMS" %}</span>{% endif %}{% else %}—{% endif %}</dd>
+            <dt><i class="ti ti-mail"></i>{% translate "Email" %}</dt>
+            <dd>{% if contact.email %}<a href="mailto:{{ contact.email }}">{{ contact.email }}</a>{% else %}—{% endif %}</dd>
+            <dt><i class="ti ti-building-store"></i>{% translate "Account" %}</dt>
+            <dd>{% if contact.account %}<a href="{% url 'app:account_detail' contact.account.public_id %}">{{ contact.account.name }}</a>{% else %}—{% endif %}</dd>
+            <dt><i class="ti ti-user-check"></i>{% translate "Owner" %}</dt>
+            <dd>{{ contact.owner.full_name|default:"—" }}</dd>
+            <dt><i class="ti ti-arrow-big-down-lines"></i>{% translate "Source" %}</dt>
+            <dd>{{ contact.get_source_display }}</dd>
+            <dt><i class="ti ti-language"></i>{% translate "Language" %}</dt>
+            <dd>{{ contact.get_language_display|default:"—" }}</dd>
+            <dt><i class="ti ti-calendar-plus"></i>{% translate "Added" %}</dt>
+            <dd>{{ contact.created_at|date:"d M Y H:i" }}</dd>
+            <dt><i class="ti ti-message-circle"></i>{% translate "Last contacted" %}</dt>
+            <dd>{% if contact.last_contacted_at %}<span title="{{ contact.last_contacted_at|date:'d M Y H:i' }}">{{ contact.last_contacted_at|ago }}</span>{% else %}—{% endif %}</dd>
+          </dl>
+          <div class="mt-3 d-flex flex-wrap gap-1">
+            {% for tag in tags %}<span class="badge bg-{{ tag.color }}-lt"><i class="ti ti-tag me-1"></i>{{ tag.name }}</span>{% empty %}<span class="small text-secondary">{% translate "No tags" %}</span>{% endfor %}
+          </div>
+        </div>
+      </div>
+
+      {% if deals is not None %}
+      <div class="card mb-3" id="contact-deals" data-rt-refresh="deals.changed" data-rt-quiet>
+        <div class="card-header">
+          <h3 class="card-title"><i class="ti ti-briefcase me-2 text-primary"></i>{% translate "Deals" %}</h3>
+          <div class="card-actions"><a href="{% url 'app:deal_create' %}?contact={{ contact.public_id }}" class="btn btn-sm" title="{% translate 'New deal' %}" aria-label="{% translate 'New deal' %}"><i class="ti ti-plus"></i></a></div>
+        </div>
+        <div class="list-group list-group-flush">
+          {% for d in deals %}
+            <a href="{% url 'app:deal_detail' d.public_id %}" class="list-group-item list-group-item-action d-flex align-items-center gap-2">
+              <span class="flex-fill min-w-0"><span class="d-block text-truncate">{{ d.title }}</span><span class="d-block small text-secondary">{{ d.value|money:d.currency }}</span></span>
+              <span class="badge bg-{{ d.stage.kind|stage_kind_color }}-lt">{{ d.stage.name }}</span>
+            </a>
+          {% empty %}<div class="list-group-item small text-secondary">{% translate "No deals." %}</div>{% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if tickets is not None %}
+      <div class="card mb-3" id="contact-tickets" data-rt-refresh="tickets.changed" data-rt-quiet>
+        <div class="card-header">
+          <h3 class="card-title"><i class="ti ti-ticket me-2 text-primary"></i>{% translate "Tickets" %}</h3>
+          <div class="card-actions"><a href="{% url 'app:ticket_create' %}?contact={{ contact.public_id }}" class="btn btn-sm" title="{% translate 'New ticket' %}" aria-label="{% translate 'New ticket' %}"><i class="ti ti-plus"></i></a></div>
+        </div>
+        <div class="list-group list-group-flush">
+          {% for t in tickets %}
+            <a href="{% url 'app:ticket_detail' t.public_id %}" class="list-group-item list-group-item-action d-flex align-items-center gap-2">
+              <span class="font-monospace small">{{ t.code }}</span>
+              <span class="flex-fill text-truncate">{{ t.subject }}</span>
+              <span class="badge bg-{{ t.status|ticket_status_color }}-lt">{{ t.get_status_display }}</span>
+            </a>
+          {% empty %}<div class="list-group-item small text-secondary">{% translate "No tickets." %}</div>{% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if optouts %}
+      <div class="card mb-3">
+        <div class="card-header"><h3 class="card-title"><i class="ti ti-speakerphone me-2 text-primary"></i>{% translate "Campaigns" %}</h3></div>
+        <div class="list-group list-group-flush">
+          {% for o in optouts %}
+            <div class="list-group-item d-flex align-items-center gap-2">
+              <span class="flex-fill">{{ o.label }}</span>
+              {% if o.out %}<span class="badge bg-red-lt"><i class="ti ti-bell-off me-1"></i>{% translate "Said no" %}</span>{% else %}<span class="badge bg-green-lt">{% translate "Allowed" %}</span>{% endif %}
+              {% if user|can:"contacts.edit" %}
+                <form method="post" action="{% url 'app:contact_optout' contact.public_id %}">{% csrf_token %}
+                  <input type="hidden" name="channel" value="{{ o.channel }}">
+                  {% if o.out %}
+                    <input type="hidden" name="allow" value="1">
+                    <button class="btn btn-sm btn-ghost-secondary" data-confirm="{% translate 'Only allow again if the customer asked for it. Continue?' %}">{% translate "Allow" %}</button>
+                  {% else %}
+                    <button class="btn btn-sm btn-ghost-danger">{% translate "Stop" %}</button>
+                  {% endif %}
+                </form>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if custom %}
+      <div class="card mb-3">
+        <div class="card-header"><h3 class="card-title"><i class="ti ti-forms me-2 text-primary"></i>{% translate "More details" %}</h3></div>
+        <div class="card-body">
+          <dl class="detail-list mb-0">
+            {% for item in custom %}<dt>{{ item.field.label }}</dt><dd>{{ item.value|field_value }}</dd>{% endfor %}
+          </dl>
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title"><i class="ti ti-fingerprint me-2 text-primary"></i>{% translate "Channel identities" %}</h3>
+          {% if user|can:"contacts.edit" %}<div class="card-actions"><button class="btn btn-sm" data-bs-toggle="collapse" data-bs-target="#identity-form" aria-expanded="false"><i class="ti ti-plus"></i></button></div>{% endif %}
+        </div>
+        <div class="list-group list-group-flush">
+          {% for identity in identities %}
+            <div class="list-group-item d-flex align-items-center gap-2">
+              <span class="badge bg-secondary-lt">{{ identity.get_channel_type_display }}</span>
+              <span class="text-truncate flex-fill font-monospace small">{{ identity.external_id }}</span>
+              {% if user|can:"contacts.edit" %}
+                <form method="post" action="{% url 'app:identity_delete' identity.public_id %}">{% csrf_token %}
+                  <button class="btn btn-sm btn-icon btn-ghost-secondary" data-confirm="{% translate 'Remove this identity?' %}" aria-label="{% translate 'Remove' %}"><i class="ti ti-x"></i></button>
+                </form>
+              {% endif %}
+            </div>
+          {% empty %}
+            <div class="list-group-item small text-secondary">{% translate "Messages from channels link here by themselves (from phase 5)." %}</div>
+          {% endfor %}
+        </div>
+        {% if user|can:"contacts.edit" %}
+        <form method="post" action="{% url 'app:contact_identity_add' contact.public_id %}" class="collapse card-body border-top" id="identity-form" novalidate>
+          {% csrf_token %}
+          {% include "partials/field.html" with field=identity_form.channel_type %}
+          {% include "partials/field.html" with field=identity_form.external_id %}
+          {% include "partials/field.html" with field=identity_form.display_name %}
+          <button class="btn btn-primary btn-sm">{% translate "Add" %}</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    {% if user|can:"contacts.edit" %}{% url 'app:contact_activity_add' contact.public_id as composer_action %}{% include "crm/_composer.html" with form=activity_form action=composer_action %}{% endif %}
+    <div class="card">
+      <div class="card-header">
+        <ul class="nav nav-tabs card-header-tabs" role="tablist">
+          <li class="nav-item" role="presentation"><a href="#tab-timeline" class="nav-link active" data-bs-toggle="tab" role="tab" aria-selected="true"><i class="ti ti-timeline me-1"></i>{% translate "Timeline" %}</a></li>
+          <li class="nav-item" role="presentation"><a href="#tab-tasks" class="nav-link" data-bs-toggle="tab" role="tab" aria-selected="false"><i class="ti ti-checkbox me-1"></i>{% translate "Tasks" %} {% if open_tasks %}<span class="badge bg-primary-lt ms-1">{{ open_tasks|length }}</span>{% endif %}</a></li>
+        </ul>
+      </div>
+      <div class="tab-content">
+        <div class="tab-pane active show card-body" id="tab-timeline" role="tabpanel">
+          <div id="contact-timeline" data-rt-refresh="crm.timeline.changed" data-rt-match="{{ contact.public_id }}">
+            <ul class="crm-timeline">
+              {% for a in activities %}{% include "crm/_activity.html" with perms_delete=perms_delete %}{% empty %}<li class="text-secondary">{% translate "Nothing yet." %}</li>{% endfor %}
+            </ul>
+          </div>
+        </div>
+        <div class="tab-pane" id="tab-tasks" role="tabpanel">
+          <div id="contact-tasks" data-rt-refresh="crm.timeline.changed" data-rt-match="{{ contact.public_id }}">
+            {% include "crm/tasks/_list.html" with tasks=tasks next=request.path %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if user|can:"tasks.manage" %}
+<div class="modal fade" id="add-task" tabindex="-1" aria-labelledby="add-task-title" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <form class="modal-content" method="post" action="{% url 'app:task_create' %}" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.path }}">
+      <div class="modal-header">
+        <h5 class="modal-title" id="add-task-title">{% translate "New task" %}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% translate 'Close' %}"></button>
+      </div>
+      <div class="modal-body">
+        {% include "crm/tasks/_fields.html" with form=task_form %}
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-link" data-bs-dismiss="modal">{% translate "Cancel" %}</button>
+        <button type="submit" class="btn btn-primary"><i class="ti ti-device-floppy me-1"></i>{% translate "Save" %}</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+{% if start_channels %}{% include "inbox/_new_modal.html" with preset_contact=contact %}{% endif %}
+{% endblock %}

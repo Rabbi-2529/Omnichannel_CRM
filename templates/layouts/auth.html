@@ -1,0 +1,55 @@
+{% extends "layouts/base.html" %}
+{% load static i18n %}
+{% block body_class %}auth-body{% endblock %}
+{% block body %}
+<div class="auth-shell">
+  <aside class="auth-brand" aria-hidden="true">
+    <div class="auth-brand-inner">
+      <a href="{% url 'home' %}" class="auth-logo" tabindex="-1">
+        {% include "partials/brand_mark.html" with size="lg" %}
+        {% if not brand_logo_has_name %}<span>{{ brand_name }}</span>{% endif %}
+      </a>
+
+      <div class="auth-pitch">
+        <h1>{% translate "Every conversation, one inbox." %}</h1>
+        <p>{% translate "Website chat, WhatsApp, Messenger, Instagram, Telegram, SMS and email for your whole team, live." %}</p>
+        <div class="auth-channels">
+          <span title="Website chat"><i class="ti ti-message-circle"></i></span>
+          <span title="WhatsApp"><i class="ti ti-brand-whatsapp"></i></span>
+          <span title="Messenger"><i class="ti ti-brand-messenger"></i></span>
+          <span title="Instagram"><i class="ti ti-brand-instagram"></i></span>
+          <span title="Telegram"><i class="ti ti-brand-telegram"></i></span>
+          <span title="SMS"><i class="ti ti-message-2"></i></span>
+          <span title="Email"><i class="ti ti-mail"></i></span>
+        </div>
+      </div>
+
+      <ul class="auth-points">
+        <li><i class="ti ti-bolt"></i>{% translate "New messages appear the moment they arrive" %}</li>
+        <li><i class="ti ti-lock"></i>{% translate "Each company's data stays private" %}</li>
+        <li><i class="ti ti-language"></i>{% translate "Works in English and Bangla" %}</li>
+      </ul>
+
+      <div class="auth-foot">© {% now "Y" %} {{ brand_name }}</div>
+    </div>
+  </aside>
+
+  <main class="auth-main">
+    <div class="auth-topbar">
+      <a href="{% url 'home' %}" class="auth-logo auth-logo-mobile">
+        {% include "partials/brand_mark.html" %}{% if not brand_logo_has_name %}<span>{{ brand_name }}</span>{% endif %}
+      </a>
+      <div class="d-flex align-items-center gap-2 ms-auto">
+        {% include "partials/language_switch.html" with style="segmented" %}
+        <button type="button" class="topbar-btn" data-theme-toggle title="{% translate 'Light or dark' %}" aria-label="{% translate 'Light or dark' %}">
+          <i class="ti ti-moon show-in-light"></i><i class="ti ti-sun show-in-dark"></i>
+        </button>
+      </div>
+    </div>
+    <div class="auth-content">
+      {% include "partials/messages.html" %}
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+</div>
+{% endblock %}

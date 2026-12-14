@@ -1,0 +1,33 @@
+[Unit]
+Description=CRM Celery worker: bulk queues (campaigns, imports, exports, backups)
+PartOf=crm.target
+After=network-online.target postgresql.service redis-server.service
+Wants=network-online.target
+
+[Service]
+User=crm
+Group=crm
+WorkingDirectory=/srv/crm/app
+EnvironmentFile=/etc/crm/crm.env
+Restart=always
+RestartSec=3
+# Hardening: the code is read-only to the service; it writes only its data and logs.
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+ReadWritePaths=/srv/crm/data /var/log/crm
+ExecStart=/srv/crm/app/.venv/bin/celery -A config worker -l info -n bulk@%%H \
+    -Q campaigns,imports --concurrency ${WORKER_BULK_CONCURRENCY} --max-tasks-per-child 200
+KillMode=mixed
+# Backups and exports can run for a while; they are acknowledged late and start again if cut.
+TimeoutStopSec=300
+
+[Install]
+WantedBy=multi-user.target

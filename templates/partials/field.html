@@ -1,0 +1,14 @@
+{% load ui %}{# One form field: {% include "partials/field.html" with field=form.name %} #}
+<div class="mb-3{% if wrap %} {{ wrap }}{% endif %}">
+  {% if field.field.widget.input_type == "checkbox" %}
+    <label class="form-check{% if switch %} form-switch{% endif %}">
+      {{ field|bs }}
+      <span class="form-check-label">{{ field.label }}</span>
+    </label>
+  {% else %}
+    <label class="form-label{% if field.field.required %} required{% endif %}" for="{{ field.id_for_label }}">{{ field.label }}</label>
+    {{ field|bs }}
+  {% endif %}
+  {% if field.help_text %}<small class="form-hint">{{ field.help_text|safe }}</small>{% endif %}
+  {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+</div>

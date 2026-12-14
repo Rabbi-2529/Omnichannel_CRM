@@ -1,0 +1,13 @@
+{% extends "layouts/auth.html" %}
+{% load i18n %}
+{% block title %}{% translate "Invitation link" %}{% endblock %}
+{% block content %}
+<div class="card card-md">
+  <div class="card-body text-center">
+    <div class="mb-3"><i class="ti ti-link-off text-secondary" style="font-size: 3rem"></i></div>
+    <h2 class="h2 mb-2">{% translate "This invitation link does not work" %}</h2>
+    <p class="text-secondary">{% translate "It was used already, it has expired, or a newer link was sent. Ask your administrator to send a new invitation." %}</p>
+    <a href="{% url 'accounts:login' %}" class="btn btn-primary">{% translate "Go to log in" %}</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% load i18n ui %}
+<div class="list-group-item member-row" data-presence-user="{{ member.pk }}" data-availability="{{ member.availability }}" data-presence-state="offline">
+  <div class="d-flex align-items-center gap-3">
+    <span class="avatar {{ member|avatar_color }}"{% if member.avatar %} style="background-image: url({{ member.avatar.url }})"{% endif %}>
+      {% if not member.avatar %}{{ member.initials }}{% endif %}
+      <span class="badge presence-dot bg-secondary"></span>
+    </span>
+    <div class="flex-fill min-w-0">
+      <div class="member-name text-truncate">{{ member.full_name }}{% if member.pk == user.pk %} <span class="text-secondary fw-normal small">({% translate "you" %})</span>{% endif %}</div>
+      <div class="text-secondary small text-truncate">
+        {% if member.is_owner %}{% translate "Owner" %}{% else %}{{ member.role.display_name|default:"" }}{% endif %}
+      </div>
+    </div>
+    <span class="presence-pill presence-label text-secondary"
+          data-label-online="{% translate 'Online' %}" data-label-away="{% translate 'Away' %}"
+          data-label-offline="{% translate 'Offline' %}">{% translate "Offline" %}</span>
+  </div>
+</div>

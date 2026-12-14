@@ -1,0 +1,49 @@
+{% extends "layouts/root.html" %}
+{% load i18n %}
+{% block title %}{% translate "Plan and limits" %} · {{ c.name }}{% endblock %}
+{% block pretitle %}<a href="{% url 'root:company_detail' c.public_id %}">{{ c.name }}</a>{% endblock %}
+{% block page_title %}{% translate "Plan and limits" %}{% endblock %}
+{% block content %}
+{{ plan_limits|json_script:"plan-limits" }}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <form method="post" class="card" novalidate
+          x-data="{ plans: JSON.parse(document.getElementById('plan-limits').textContent), plan: '{{ form.plan.value }}' }">
+      {% csrf_token %}
+      <div class="card-header">
+        <span class="stat-icon stat-icon-sm bg-purple-lt text-purple me-3"><i class="ti ti-package"></i></span>
+        <div>
+          <h3 class="card-title">{% translate "Plan and limits" %}</h3>
+          <div class="small text-secondary">{% translate "A new plan or limit counts at once. Leave a limit empty to use the plan's." %}</div>
+        </div>
+      </div>
+      <div class="card-body">
+        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+        <div @change="plan = $event.target.value">{% include "partials/field.html" with field=form.plan %}</div>
+        <div class="table-responsive">
+          <table class="table table-vcenter">
+            <thead><tr><th>{% translate "Limit" %}</th><th>{% translate "Plan's limit" %}</th><th style="width: 40%">{% translate "This company" %}</th></tr></thead>
+            <tbody>
+              {% for field in limit_form_fields %}
+                <tr>
+                  <td class="fw-medium">{{ field.label }}</td>
+                  <td class="text-secondary" x-text="(plans[plan] || {})['{{ field.name|slice:'6:' }}']"></td>
+                  <td>
+                    <input type="number" name="{{ field.html_name }}" id="{{ field.id_for_label }}" min="0" class="form-control{% if field.errors %} is-invalid{% endif %}"
+                           value="{{ field.value|default_if_none:'' }}" :placeholder="(plans[plan] || {})['{{ field.name|slice:'6:' }}']" aria-label="{{ field.label }}">
+                    {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card-footer d-flex">
+        <a href="{% url 'root:company_detail' c.public_id %}" class="btn btn-link">{% translate "Cancel" %}</a>
+        <button type="submit" class="btn btn-primary ms-auto"><i class="ti ti-device-floppy me-1"></i>{% translate "Save" %}</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

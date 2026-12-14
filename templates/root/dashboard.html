@@ -1,0 +1,138 @@
+{% extends "layouts/root.html" %}
+{% load i18n rbac ui %}
+{% block title %}{% translate "Root dashboard" %}{% endblock %}
+{% block pretitle %}{% translate "Overview" %}{% endblock %}
+{% block page_title %}{% translate "Dashboard" %}{% endblock %}
+{% block content %}
+<div class="row row-deck row-cards">
+
+  <div class="col-12">
+    <div class="card hero">
+      <div class="card-body">
+        <div class="row align-items-center g-4">
+          <div class="col-lg">
+            <div class="hero-eyebrow"><i class="ti ti-shield-lock"></i> {% translate "Root panel" %}</div>
+            <div class="hero-title">{% blocktranslate trimmed with name=user.get_short_name %}Welcome back, {{ name }}{% endblocktranslate %}</div>
+            <p class="hero-text">{% blocktranslate trimmed with brand=brand_name %}Every company on {{ brand }} at a glance.{% endblocktranslate %}</p>
+            <div class="hero-chips">
+              <span class="hero-chip"><i class="ti ti-bolt"></i>
+                <span class="rt-text" data-rt-state-text data-label-online="{% translate 'Live' %}"
+                      data-label-connecting="{% translate 'Connecting…' %}"
+                      data-label-reconnecting="{% translate 'Reconnecting…' %}">{% translate "Connecting…" %}</span>
+              </span>
+              <span class="hero-chip"><i class="ti ti-refresh"></i>{% translate "Numbers update by themselves" %}</span>
+            </div>
+          </div>
+          <div class="col-lg-auto d-flex flex-wrap gap-2">
+            {% if user|can:"root.companies.create" %}
+              <a href="{% url 'root:company_create' %}" class="btn btn-hero"><i class="ti ti-plus me-1"></i>{% translate "Create company" %}</a>
+            {% endif %}
+            <button type="button" class="btn btn-hero-ghost" data-bs-toggle="offcanvas" data-bs-target="#appearance-panel">
+              <i class="ti ti-palette me-1"></i>{% translate "Customize look" %}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12">
+    <div id="root-stats" class="row row-cards" data-rt-refresh="root.companies.changed">
+      <div class="col-sm-6 col-xl-3">
+        <a href="{% url 'root:companies' %}" class="card stat-card card-link card-link-lift text-reset h-100"><div class="card-body">
+          <span class="stat-icon bg-primary-lt text-primary"><i class="ti ti-building"></i></span>
+          <div class="min-w-0">
+            <div class="stat-label">{% translate "Companies" %}</div>
+            <div class="stat-value">{{ companies_total }}</div>
+            <div class="stat-meta">{% blocktranslate trimmed count n=company_users %}{{ n }} company user{% plural %}{{ n }} company users{% endblocktranslate %}</div>
+          </div>
+        </div></a>
+      </div>
+      {% for label, count, value in by_status %}
+        {% if value == "trial" or value == "active" or value == "suspended" %}
+          <div class="col-sm-6 col-xl-3">
+            <a href="{% url 'root:companies' %}?status={{ value }}" class="card stat-card card-link card-link-lift text-reset h-100"><div class="card-body">
+              {% if value == "trial" %}<span class="stat-icon bg-yellow-lt text-yellow"><i class="ti ti-hourglass"></i></span>
+              {% elif value == "active" %}<span class="stat-icon bg-green-lt text-green"><i class="ti ti-circle-check"></i></span>
+              {% else %}<span class="stat-icon bg-red-lt text-red"><i class="ti ti-ban"></i></span>{% endif %}
+              <div class="min-w-0">
+                <div class="stat-label">{{ label }}</div>
+                <div class="stat-value">{{ count }}</div>
+                {% if value == "suspended" %}<div class="stat-meta">{% blocktranslate trimmed with expired=expired_count closed=closed_count %}{{ expired }} expired · {{ closed }} closed{% endblocktranslate %}</div>{% endif %}
+              </div>
+            </div></a>
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="card" id="root-newest" data-rt-refresh="root.companies.changed">
+      <div class="card-header">
+        <h3 class="card-title">{% translate "Newest companies" %}</h3>
+        <div class="card-actions"><a href="{% url 'root:companies' %}" class="small">{% translate "See all" %}</a></div>
+      </div>
+      <div class="list-group list-group-flush">
+        {% for c in recent_companies %}
+          <a href="{% url 'root:company_detail' c.public_id %}" class="list-group-item list-group-item-action company-row">
+            <span class="avatar {{ c|avatar_color }}">{{ c.name|initials }}</span>
+            <div class="flex-fill min-w-0">
+              <div class="fw-semibold text-truncate">{{ c.name }}</div>
+              <div class="text-secondary small">{{ c.plan.name }} · {{ c.created_at|date:"d M Y" }}</div>
+            </div>
+            <span class="badge status-badge-{{ c.status }}">{{ c.get_status_display }}</span>
+          </a>
+        {% empty %}
+          <div class="empty-state">
+            <i class="ti ti-building-plus"></i>
+            {% translate "No companies yet." %}
+            {% if user|can:"root.companies.create" %}<div class="mt-2"><a href="{% url 'root:company_create' %}" class="btn btn-primary btn-sm">{% translate "Create the first one" %}</a></div>{% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="row row-cards">
+      <div class="col-12">
+        <div class="card" id="root-ending" data-rt-refresh="root.companies.changed">
+          <div class="card-header"><h3 class="card-title">{% translate "Ending in the next 7 days" %}</h3></div>
+          <div class="card-body pb-0 pt-2"><div class="stat-label">{% translate "Trials" %}</div></div>
+          <div class="list-group list-group-flush">
+            {% for s in trials_ending %}
+              {% include "root/_ending_row.html" %}
+            {% empty %}
+              <div class="list-group-item small text-secondary"><i class="ti ti-check me-1"></i>{% translate "No trial ends this week." %}</div>
+            {% endfor %}
+          </div>
+          <div class="card-body pb-0 pt-3"><div class="stat-label">{% translate "Paid subscriptions" %}</div></div>
+          <div class="list-group list-group-flush">
+            {% for s in expiring %}
+              {% include "root/_ending_row.html" %}
+            {% empty %}
+              <div class="list-group-item small text-secondary"><i class="ti ti-check me-1"></i>{% translate "No subscription ends this week." %}</div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">{% translate "Root team" %}</h3>
+            <div class="card-actions">
+              <span class="badge bg-green-lt"><span class="status-dot status-green status-dot-animated me-1"></span><span data-online-count>0</span> {% translate "online now" %}</span>
+            </div>
+          </div>
+          <div class="list-group list-group-flush">
+            {% for member in root_team %}
+              {% include "partials/presence_row.html" with member=member %}
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

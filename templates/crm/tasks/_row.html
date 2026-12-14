@@ -1,0 +1,12 @@
+{% load i18n crm %}{# One row of the task table. #}
+<form method="post" action="{% url 'app:task_toggle' obj.public_id %}" data-task-toggle>{% csrf_token %}
+  <input type="hidden" name="done" value="{% if obj.status == 'done' %}0{% else %}1{% endif %}">
+  <button class="task-check{% if obj.status == 'done' %} checked{% endif %}" aria-label="{% if obj.status == 'done' %}{% translate 'Open again' %}{% else %}{% translate 'Mark as done' %}{% endif %}"><i class="ti ti-check"></i></button>
+</form>
+<!--cell--><a href="{% url 'app:task_detail' obj.public_id %}" class="fw-medium text-reset{% if obj.status == 'done' %} text-decoration-line-through text-secondary{% endif %}">{{ obj.title }}</a>
+{% if obj.description %}<div class="small text-secondary text-truncate" style="max-width: 28rem">{{ obj.description }}</div>{% endif %}
+<!--cell-->{% if obj.contact %}<a href="{% url 'app:contact_detail' obj.contact.public_id %}" class="text-reset">{{ obj.contact.full_name }}</a>{% elif obj.account %}<a href="{% url 'app:account_detail' obj.account.public_id %}" class="text-reset">{{ obj.account.name }}</a>{% else %}<span class="text-secondary">—</span>{% endif %}
+<!--cell-->{{ obj.assigned_to.full_name|default:"—" }}
+<!--cell-->{% if obj.due_at %}<span class="{% if obj.is_overdue %}text-danger fw-medium{% endif %}">{{ obj.due_at|date:"d M Y H:i" }}</span>{% else %}<span class="text-secondary">—</span>{% endif %}
+<!--cell--><span class="badge bg-{{ obj.priority|priority_color }}-lt">{{ obj.get_priority_display }}</span>
+<!--cell--><a href="{% url 'app:task_detail' obj.public_id %}" class="btn btn-sm"><i class="ti ti-edit me-1"></i>{% translate "Open" %}</a>

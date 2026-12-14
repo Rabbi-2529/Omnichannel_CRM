@@ -1,0 +1,37 @@
+{% extends "layouts/root.html" %}
+{% load i18n humanize %}
+{% block title %}{% translate "Fix list" %}{% endblock %}
+{% block pretitle %}{% translate "Pilot" %}{% endblock %}
+{% block page_title %}{% translate "Fix list" %}{% endblock %}
+{% block content %}
+<div id="fix-list" data-rt-refresh="root.feedback.changed" data-rt-quiet>
+  <div class="row row-cards mb-3">
+    <div class="col-sm-4"><div class="card card-sm"><div class="card-body d-flex align-items-center gap-3"><span class="avatar bg-blue-lt"><i class="ti ti-inbox"></i></span><div><div class="h2 mb-0">{{ counts.open }}</div><div class="text-secondary small">{% translate "Open" %}</div></div></div></div></div>
+    <div class="col-sm-4"><div class="card card-sm"><div class="card-body d-flex align-items-center gap-3"><span class="avatar {% if counts.blocking %}bg-red text-white{% else %}bg-green-lt{% endif %}"><i class="ti ti-alert-octagon"></i></span><div><div class="h2 mb-0">{{ counts.blocking }}</div><div class="text-secondary small">{% translate "Blocking, open" %}</div></div></div></div></div>
+    <div class="col-sm-4"><div class="card card-sm"><div class="card-body d-flex align-items-center gap-3"><span class="avatar bg-green-lt"><i class="ti ti-check"></i></span><div><div class="h2 mb-0">{{ counts.fixed_week }}</div><div class="text-secondary small">{% translate "Fixed in the last 7 days" %}</div></div></div></div></div>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <ul class="nav nav-pills card-header-pills">
+        {% for f in filters %}
+          <li class="nav-item"><a class="nav-link{% if f == shown %} active{% endif %}" href="?status={{ f }}">{% if f == "open" %}{% translate "Open" %}{% elif f == "new" %}{% translate "New" %}{% elif f == "planned" %}{% translate "Being fixed" %}{% elif f == "fixed" %}{% translate "Fixed" %}{% elif f == "closed" %}{% translate "Closed, no change" %}{% else %}{% translate "All" %}{% endif %}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+    <table class="table table-vcenter card-table" data-datatable data-order='[]' data-empty="{% translate 'Nothing here.' %}">
+      <thead><tr><th>{% translate "Reported" %}</th><th>{% translate "Company" %}</th><th>{% translate "Kind" %}</th><th>{% translate "What happened" %}</th><th>{% translate "Status" %}</th></tr></thead>
+      <tbody>
+        {% for r in reports %}
+          <tr>
+            <td class="text-nowrap" data-order="{{ r.created_at|date:'U' }}">{{ r.created_at|date:"j M, H:i" }}<div class="small text-secondary">{{ r.created_at|naturaltime }}</div></td>
+            <td><a href="{% url 'root:company_detail' r.company.public_id %}" class="text-reset">{{ r.company.name }}</a><div class="small text-secondary">{{ r.reported_by.full_name|default:"—" }}</div></td>
+            <td>{% include "ops/_report_badges.html" %}</td>
+            <td class="report-cell"><a href="{% url 'root:feedback_detail' r.public_id %}" class="text-reset fw-medium">{{ r.text|truncatechars:120 }}</a>{% if r.page %}<div class="small text-secondary font-monospace text-truncate">{{ r.page }}</div>{% endif %}</td>
+            <td>{% include "ops/_report_status.html" %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

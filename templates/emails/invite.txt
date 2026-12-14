@@ -1,0 +1,8 @@
+{% load i18n %}{% autoescape off %}{% blocktranslate with name=full_name %}Hello {{ name }},{% endblocktranslate %}
+
+{% blocktranslate trimmed with company=company_name brand=brand_name %}You have an account for {{ company }} on {{ brand }}. Open this link to choose your password:{% endblocktranslate %}
+
+{{ invite_url }}
+
+{% blocktranslate trimmed %}The link works for {{ hours }} hours and only once.{% endblocktranslate %}
+{% endautoescape %}

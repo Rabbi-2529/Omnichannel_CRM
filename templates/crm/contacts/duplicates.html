@@ -1,0 +1,44 @@
+{% extends "layouts/app.html" %}
+{% load i18n crm %}
+{% block title %}{% translate "Duplicates" %}{% endblock %}
+{% block pretitle %}<a href="{% url 'app:contacts' %}">{% translate "Contacts" %}</a>{% endblock %}
+{% block page_title %}{% translate "Duplicates" %}{% endblock %}
+{% block content %}
+<div id="duplicate-groups" data-rt-refresh="crm.contacts.changed">
+  {% if not groups %}
+    <div class="empty">
+      <div class="empty-icon"><i class="ti ti-circle-check text-green" style="font-size: 3rem"></i></div>
+      <p class="empty-title">{% translate "No duplicates" %}</p>
+      <p class="empty-subtitle text-secondary">{% translate "No two contacts share a mobile number or an email." %}</p>
+    </div>
+  {% else %}
+    <p class="text-secondary">{% translate "Contacts that share a mobile number or an email. Merge them to keep one contact with the history of all." %}</p>
+    <div class="row row-cards">
+      {% for group in groups %}
+        <div class="col-md-6 col-xl-4">
+          <div class="card h-100">
+            <div class="card-header">
+              <div class="min-w-0">
+                <div class="small text-secondary">{% if group.field == "mobile" %}<i class="ti ti-phone me-1"></i>{% translate "Same mobile" %}{% else %}<i class="ti ti-mail me-1"></i>{% translate "Same email" %}{% endif %}</div>
+                <div class="fw-medium font-monospace text-truncate">{{ group.value }}</div>
+              </div>
+              <span class="badge bg-warning-lt ms-auto">{{ group.count }}</span>
+            </div>
+            <div class="list-group list-group-flush">
+              {% for c in group.contacts %}
+                <a href="{% url 'app:contact_detail' c.public_id %}" class="list-group-item list-group-item-action">
+                  <div class="fw-medium">{{ c.full_name }}</div>
+                  <div class="small text-secondary">{{ c.created_at|date:"d M Y" }} · <span class="badge bg-{{ c.lifecycle_stage|stage_color }}-lt">{{ c.get_lifecycle_stage_display }}</span>{% if c.owner %} · {{ c.owner.full_name }}{% endif %}</div>
+                </a>
+              {% endfor %}
+            </div>
+            <div class="card-footer">
+              <a href="{% url 'app:contacts_merge' %}?ids={% for c in group.contacts %}{{ c.public_id }}{% if not forloop.last %},{% endif %}{% endfor %}" class="btn btn-primary btn-sm w-100"><i class="ti ti-arrows-join me-1"></i>{% translate "Merge" %}</a>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

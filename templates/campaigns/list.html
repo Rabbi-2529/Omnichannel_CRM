@@ -1,0 +1,50 @@
+{% extends "layouts/app.html" %}
+{% load i18n inbox campaigns rbac %}
+{% block title %}{% translate "Campaigns" %}{% endblock %}
+{% block pretitle %}{% translate "Marketing" %}{% endblock %}
+{% block page_title %}{% translate "Campaigns" %}{% endblock %}
+{% block page_actions %}
+  <div class="btn-list">
+    <a href="{% url 'app:campaign_optouts' %}" class="btn"><i class="ti ti-bell-off me-1"></i>{% translate "Opt-outs" %}</a>
+    {% if has_channels %}<a href="{% url 'app:campaign_create' %}" class="btn btn-primary"><i class="ti ti-plus me-1"></i>{% translate "New campaign" %}</a>{% endif %}
+  </div>
+{% endblock %}
+{% block content %}
+{% if not has_channels %}
+  <div class="alert alert-info"><i class="ti ti-plug me-1"></i>{% translate "Campaigns go out through an SMS, WhatsApp or email channel. Connect one first in Settings → Channels." %}</div>
+{% endif %}
+<div class="card" id="campaign-list" data-rt-refresh="campaigns.changed" data-rt-quiet>
+  <table class="table table-vcenter card-table" data-datatable data-order='[[4, "desc"]]' data-empty="{% translate 'No campaigns yet.' %}">
+    <thead>
+      <tr>
+        <th>{% translate "Campaign" %}</th>
+        <th>{% translate "Status" %}</th>
+        <th class="text-end">{% translate "Sent" %}</th>
+        <th class="text-end">{% translate "Replies" %}</th>
+        <th>{% translate "When" %}</th>
+        <th data-orderable="false" class="w-1"></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in campaigns %}
+        <tr>
+          <td>
+            <a href="{% url 'app:campaign_detail' c.public_id %}" class="fw-medium text-reset"><i class="ti {{ c.channel_account.type|channel_icon }} text-{{ c.channel_account.type|channel_color }} me-1"></i>{{ c.name }}</a>
+            <div class="small text-secondary">{{ c.channel_account.name }}{% if c.created_by %} · {{ c.created_by.full_name }}{% endif %}</div>
+          </td>
+          <td>
+            <span class="badge bg-{{ c.status|campaign_color }}-lt">{{ c.get_status_display }}</span>
+            {% if c.is_active or c.status == "paused" %}<div class="progress progress-sm mt-1" style="width: 6rem"><div class="progress-bar" style="width: {{ c.progress }}%" role="progressbar" aria-valuenow="{{ c.progress }}" aria-valuemin="0" aria-valuemax="100"></div></div>{% endif %}
+          </td>
+          <td class="text-end" data-order="{{ c.sent_count }}">{% if c.recipients_count %}{{ c.sent_count }} <span class="text-secondary small">/ {{ c.to_send }}</span>{% else %}—{% endif %}</td>
+          <td class="text-end">{{ c.replied_count|default:"—" }}</td>
+          <td data-order="{{ c.started_at|default:c.scheduled_at|default:c.created_at|date:'U' }}">
+            {% if c.started_at %}{{ c.started_at|date:"j M Y, H:i" }}{% elif c.scheduled_at %}<i class="ti ti-clock me-1 text-purple"></i>{{ c.scheduled_at|date:"j M Y, H:i" }}{% else %}<span class="text-secondary">{{ c.created_at|date:"j M Y" }}</span>{% endif %}
+          </td>
+          <td><a href="{% url 'app:campaign_detail' c.public_id %}" class="btn btn-sm"><i class="ti ti-eye me-1"></i>{% translate "Open" %}</a></td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

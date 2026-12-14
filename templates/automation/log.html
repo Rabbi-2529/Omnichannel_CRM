@@ -1,0 +1,14 @@
+{% extends "layouts/app.html" %}
+{% load i18n %}
+{% block title %}{% translate "What ran" %}{% endblock %}
+{% block pretitle %}<a href="{% url 'app:automation' %}">{% translate "Automation" %}</a>{% endblock %}
+{% block page_title %}{% translate "What ran" %}{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-header"><input type="search" id="log-search" class="form-control" placeholder="{% translate 'Rule name' %}" aria-label="{% translate 'Search' %}"></div>
+  <table class="table table-vcenter card-table" data-datatable data-source="{% url 'app:automation_log' %}" data-search="#log-search"
+         data-order='[[0, "desc"]]' data-empty="{% translate 'No rule has run yet.' %}">
+    <thead><tr><th>{% translate "When" %}</th><th>{% translate "Rule" %}</th><th>{% translate "Because" %}</th><th>{% translate "About" %}</th><th>{% translate "Result" %}</th></tr></thead>
+  </table>
+</div>
+{% endblock %}

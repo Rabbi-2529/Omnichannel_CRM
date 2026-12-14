@@ -1,0 +1,41 @@
+{% extends "company_admin/_layout.html" %}
+{% load i18n %}
+{% block title %}{% translate "Webhooks" %}{% endblock %}
+{% block page_title %}{% translate "Webhooks" %}{% endblock %}
+{% block page_actions %}
+  <div class="btn-list">
+    <a href="{% url 'api:docs' %}#webhooks" class="btn" target="_blank" rel="noopener"><i class="ti ti-book me-1"></i>{% translate "How webhooks work" %}</a>
+    {% if can_add %}<a href="{% url 'app:settings_webhook_create' %}" class="btn btn-primary"><i class="ti ti-plus me-1"></i>{% translate "New webhook" %}</a>{% endif %}
+  </div>
+{% endblock %}
+{% block settings %}
+<div class="alert alert-info"><i class="ti ti-bulb me-1"></i>{% blocktranslate %}A webhook tells your own system the moment something happens here (a message arrives, a deal is won, …). We POST signed JSON to your address and try again if it does not answer.{% endblocktranslate %}</div>
+<div class="card" id="webhook-list" data-rt-refresh="api.webhook" data-rt-quiet>
+  <table class="table table-vcenter card-table" data-datatable data-order='[]' data-empty="{% translate 'No webhooks yet.' %}">
+    <thead><tr><th>{% translate "Address" %}</th><th>{% translate "Events" %}</th><th>{% translate "Last 24 hours" %}</th><th>{% translate "Status" %}</th><th data-orderable="false" data-class-name="w-1 text-end"></th></tr></thead>
+    <tbody>
+      {% for endpoint in endpoints %}
+        <tr>
+          <td class="api-url-cell">
+            <a href="{% url 'app:settings_webhook' endpoint.public_id %}" class="fw-medium text-reset text-break">{{ endpoint.url }}</a>
+            {% if endpoint.description %}<div class="small text-secondary">{{ endpoint.description }}</div>{% endif %}
+          </td>
+          <td class="small">{% blocktranslate count counter=endpoint.events|length %}{{ counter }} event{% plural %}{{ counter }} events{% endblocktranslate %}</td>
+          <td class="small text-nowrap">
+            <span class="text-green" title="{% translate 'Delivered' %}"><i class="ti ti-circle-check"></i> {{ endpoint.day.ok }}</span>
+            <span class="text-red ms-2" title="{% translate 'Failed' %}"><i class="ti ti-circle-x"></i> {{ endpoint.day.failed }}</span>
+            {% if endpoint.day.waiting %}<span class="text-azure ms-2" title="{% translate 'Waiting or trying again' %}"><i class="ti ti-clock"></i> {{ endpoint.day.waiting }}</span>{% endif %}
+          </td>
+          <td>
+            {% if endpoint.is_active %}<span class="badge bg-green-lt">{% translate "On" %}</span>
+            {% elif endpoint.disabled_reason %}<span class="badge bg-red-lt" title="{{ endpoint.disabled_reason }}">{% translate "Turned off: failing" %}</span>
+            {% else %}<span class="badge bg-secondary-lt">{% translate "Off" %}</span>{% endif %}
+          </td>
+          <td><a href="{% url 'app:settings_webhook' endpoint.public_id %}" class="btn btn-sm"><i class="ti ti-list-details me-1"></i>{% translate "Open" %}</a></td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if not can_add %}<p class="small text-secondary mt-3">{% blocktranslate %}A company can have {{ max_endpoints }} webhooks; delete one to add another.{% endblocktranslate %}</p>{% endif %}
+{% endblock %}

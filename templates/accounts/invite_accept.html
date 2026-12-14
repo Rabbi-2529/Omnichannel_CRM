@@ -1,0 +1,24 @@
+{% extends "layouts/auth.html" %}
+{% load i18n %}
+{% block title %}{% translate "Welcome" %}{% endblock %}
+{% block content %}
+<div class="card card-md">
+  <div class="card-body">
+    <h2 class="h2 text-center mb-2">{% blocktranslate trimmed with name=invited_user.full_name %}Welcome, {{ name }}{% endblocktranslate %}</h2>
+    <p class="text-secondary text-center mb-4">
+      {% if invited_user.company %}
+        {% blocktranslate trimmed with company=invited_user.company.name email=invited_user.email %}
+          You are invited to {{ company }}. Choose a password for {{ email }}.
+        {% endblocktranslate %}
+      {% else %}
+        {% blocktranslate trimmed with email=invited_user.email %}Choose a password for {{ email }}.{% endblocktranslate %}
+      {% endif %}
+    </p>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% include "partials/form_fields.html" %}
+      <button type="submit" class="btn btn-primary w-100">{% translate "Set password and start" %}</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends "company_admin/_layout.html" %}
+{% load i18n %}
+{% block title %}{% translate "Helpdesk" %}{% endblock %}
+{% block page_title %}{% translate "Helpdesk" %}{% endblock %}
+{% block settings %}
+<form method="post" class="card mb-3" novalidate>
+  {% csrf_token %}
+  <div class="card-header"><h3 class="card-title"><i class="ti ti-settings me-2 text-primary"></i>{% translate "Tickets and ratings" %}</h3></div>
+  <div class="card-body">
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+    <div class="row">
+      <div class="col-md-4">{% include "partials/field.html" with field=form.ticket_prefix %}</div>
+      <div class="col-md-8">{% include "partials/field.html" with field=form.csat_question %}</div>
+      <div class="col-12">
+        {% include "partials/field.html" with field=form.csat_on_tickets switch=True %}
+        {% include "partials/field.html" with field=form.csat_on_conversations switch=True %}
+        <div class="small text-secondary">{% translate "The rating link goes on the channel of the conversation (or by email when the ticket has none). One per conversation in 12 hours." %}</div>
+      </div>
+    </div>
+  </div>
+  <div class="card-footer text-end"><button type="submit" class="btn btn-primary"><i class="ti ti-device-floppy me-1"></i>{% translate "Save" %}</button></div>
+</form>
+
+<div class="card mb-3" id="helpdesk-categories" data-rt-refresh="tickets.settings">
+  <div class="card-header">
+    <h3 class="card-title"><i class="ti ti-category me-2 text-primary"></i>{% translate "Categories" %}</h3>
+    <div class="card-actions"><a href="{% url 'app:settings_category_create' %}" class="btn btn-sm btn-primary"><i class="ti ti-plus me-1"></i>{% translate "New category" %}</a></div>
+  </div>
+  {% if categories %}
+    <div class="table-responsive">
+      <table class="table table-vcenter card-table">
+        <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Team" %}</th><th>{% translate "SLA policy" %}</th><th>{% translate "Tickets" %}</th><th class="w-1"></th></tr></thead>
+        <tbody>
+          {% for c in categories %}
+            <tr>
+              <td><span class="fw-medium">{{ c.name }}</span>{% if not c.is_active %} <span class="badge bg-secondary-lt">{% translate "Hidden" %}</span>{% endif %}</td>
+              <td>{{ c.team.name|default:"—" }}</td>
+              <td>{{ c.sla_policy.name|default:_("Default") }}</td>
+              <td>{{ c.ticket_count }}</td>
+              <td>
+                <div class="btn-list flex-nowrap">
+                  <a href="{% url 'app:settings_category' c.public_id %}" class="btn btn-sm"><i class="ti ti-edit me-1"></i>{% translate "Edit" %}</a>
+                  <form method="post" action="{% url 'app:settings_category_delete' c.public_id %}">{% csrf_token %}
+                    <button class="btn btn-sm btn-icon btn-ghost-danger" data-confirm="{% translate 'Delete this category? Its tickets keep no category.' %}" title="{% translate 'Delete' %}" aria-label="{% translate 'Delete' %}"><i class="ti ti-trash"></i></button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="card-body text-secondary">{% translate "No categories yet. Add some (for example Billing, Delivery, Technical) to sort tickets and send them to the right team." %}</div>
+  {% endif %}
+</div>
+
+<div class="card" id="helpdesk-sla" data-rt-refresh="tickets.settings">
+  <div class="card-header">
+    <h3 class="card-title"><i class="ti ti-clock-hour-4 me-2 text-primary"></i>{% translate "SLA policies" %}</h3>
+    <div class="card-actions"><a href="{% url 'app:settings_sla_create' %}" class="btn btn-sm btn-primary"><i class="ti ti-plus me-1"></i>{% translate "New policy" %}</a></div>
+  </div>
+  <div class="card-body pb-0"><p class="text-secondary small">{% blocktranslate trimmed %}How fast tickets must get a first answer and be solved, per priority. With “business hours only”, the clock stops outside the <a href="{{ hours_url }}">business hours</a> and on holidays. While a ticket waits for the customer the solve clock is paused. People get a warning 15 minutes before and an alert when a time is missed.{% endblocktranslate %}</p></div>
+  <div class="list-group list-group-flush">
+    {% for p in policies %}
+      <div class="list-group-item d-flex align-items-center gap-3">
+        <div class="flex-fill">
+          <div class="fw-medium">{{ p.name }}{% if p.is_default %} <span class="badge bg-primary-lt ms-1">{% translate "Default" %}</span>{% endif %}</div>
+          <div class="small text-secondary">{% if p.business_hours_only %}{% translate "Business hours only" %}{% else %}{% translate "Around the clock" %}{% endif %} · {% for row in p.summary %}{{ row.label }} {{ row.first }} / {{ row.resolve }}{% if not forloop.last %} · {% endif %}{% endfor %}</div>
+        </div>
+        <a href="{% url 'app:settings_sla' p.public_id %}" class="btn btn-sm"><i class="ti ti-edit me-1"></i>{% translate "Edit" %}</a>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

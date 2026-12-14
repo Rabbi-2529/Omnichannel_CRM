@@ -1,0 +1,23 @@
+{% extends "company_admin/_layout.html" %}
+{% load i18n %}
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block settings %}
+<form method="post" class="card" novalidate>
+  {% csrf_token %}
+  <div class="card-body">
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+    <div class="row">
+      <div class="col-md-5">{% include "partials/field.html" with field=form.shortcut %}</div>
+      <div class="col-md-7">{% include "partials/field.html" with field=form.title %}</div>
+      <div class="col-12">{% include "partials/field.html" with field=form.body %}</div>
+      {% if form.is_shared %}<div class="col-md-6">{% include "partials/field.html" with field=form.is_shared switch=True %}</div>{% endif %}
+      {% if form.team %}<div class="col-md-6">{% include "partials/field.html" with field=form.team %}</div>{% endif %}
+    </div>
+  </div>
+  <div class="card-footer d-flex">
+    <a href="{% url 'app:settings_canned' %}" class="btn btn-link">{% translate "Cancel" %}</a>
+    <button type="submit" class="btn btn-primary ms-auto"><i class="ti ti-device-floppy me-1"></i>{% translate "Save" %}</button>
+  </div>
+</form>
+{% endblock %}

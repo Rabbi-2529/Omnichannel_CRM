@@ -1,0 +1,37 @@
+{% load i18n billing %}
+<div id="billing-quote" class="billing-quote" aria-live="polite">
+  {% if offer %}
+    <table class="table table-sm mb-2">
+      <tbody>
+        {% for line in offer.lines %}
+          <tr>
+            <td>{{ line|invoice_line }}</td>
+            <td class="text-end text-nowrap">{% if line.kind != "extra_days" %}{{ line.amount|taka }}{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr class="fw-bold">
+          <td>{% translate "To pay" %}</td>
+          <td class="text-end text-nowrap fs-3">{{ offer.amount|taka }}</td>
+        </tr>
+      </tfoot>
+    </table>
+    <p class="small text-secondary mb-2">
+      <i class="ti ti-calendar me-1"></i>
+      {% if offer.kind == "renewal" %}
+        {% blocktranslate trimmed with date=offer.starts_at|date:"j M Y" %}Starts on {{ date }}, when the period you have paid for ends. Nothing changes until then.{% endblocktranslate %}
+      {% elif offer.kind == "change" %}
+        {% translate "Starts as soon as it is paid. The unused part of what you paid is taken off the price." %}
+      {% else %}
+        {% translate "Starts as soon as it is paid." %}
+      {% endif %}
+    </p>
+    {% if offer.warnings %}
+      <div class="alert alert-warning py-2 mb-2">
+        <div class="fw-medium mb-1"><i class="ti ti-alert-triangle me-1"></i>{% translate "On this plan:" %}</div>
+        <ul class="mb-0 ps-3 small">{% for warning in offer.warnings %}<li>{{ warning }}</li>{% endfor %}</ul>
+      </div>
+    {% endif %}
+  {% endif %}
+</div>

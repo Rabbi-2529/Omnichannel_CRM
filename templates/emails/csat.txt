@@ -1,0 +1,7 @@
+{% load i18n %}{% autoescape off %}{{ question }}
+
+{% translate "Choose 1 (bad) to 5 (very good) on this page:" %}
+{{ url }}
+
+{{ company }}
+{% endautoescape %}

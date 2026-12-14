@@ -1,0 +1,34 @@
+{% extends "company_admin/_layout.html" %}
+{% load i18n %}
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block settings %}
+<form method="post" class="card" novalidate x-data="{ color: '{{ form.color.value|default:'blue' }}', name: '{{ form.name.value|default:''|escapejs }}' }">
+  {% csrf_token %}
+  <div class="card-body">
+    <div class="row">
+      <div class="col-md-6">{% include "partials/field.html" with field=form.name %}</div>
+      <div class="col-md-6">
+        <div class="mb-3">
+          <div class="form-label">{{ form.color.label }}</div>
+          <div class="row g-2">
+            {% for value, label in form.fields.color.choices %}
+              <div class="col-auto">
+                <label class="form-colorinput" title="{{ label }}">
+                  <input name="color" type="radio" value="{{ value }}" class="form-colorinput-input" x-model="color"{% if form.color.value == value %} checked{% endif %}>
+                  <span class="form-colorinput-color bg-{{ value }}"></span>
+                </label>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="small text-secondary">{% translate "Looks like" %}: <span class="badge fs-5" :class="'bg-' + color + '-lt'"><i class="ti ti-tag me-1"></i><span x-text="name || '…'"></span></span></div>
+  </div>
+  <div class="card-footer d-flex">
+    <a href="{% url 'app:settings_tags' %}" class="btn btn-link">{% translate "Cancel" %}</a>
+    <button type="submit" class="btn btn-primary ms-auto"><i class="ti ti-device-floppy me-1"></i>{% translate "Save" %}</button>
+  </div>
+</form>
+{% endblock %}

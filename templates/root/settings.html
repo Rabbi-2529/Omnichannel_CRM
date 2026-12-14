@@ -1,0 +1,153 @@
+{% extends "layouts/root.html" %}
+{% load i18n %}
+{% block title %}{% translate "Settings" %}{% endblock %}
+{% block pretitle %}{% translate "Root panel" %}{% endblock %}
+{% block page_title %}{% translate "Platform settings" %}{% endblock %}
+{% block content %}
+<form method="post" enctype="multipart/form-data" novalidate autocomplete="off">
+  {% csrf_token %}
+  {% if form.errors %}<div class="alert alert-danger d-flex gap-2"><i class="ti ti-alert-circle mt-1"></i><div>{% translate "Please fix the marked fields." %}</div></div>{% endif %}
+  <div class="row row-cards">
+    <div class="col-lg-6">
+      <div class="card">
+        <div class="card-header">
+          <span class="stat-icon stat-icon-sm bg-primary-lt text-primary me-3"><i class="ti ti-palette"></i></span>
+          <h3 class="card-title">{% translate "Branding" %}</h3>
+        </div>
+        <div class="card-body">
+          {% include "partials/field.html" with field=form.brand_name %}
+          <div class="brand-preview mb-3" aria-label="{% translate 'Preview' %}">
+            <div class="brand-preview-bar">
+              {% include "partials/brand_mark.html" %}
+              {% if not brand_logo_has_name %}<span class="brand-name">{{ brand_name }}</span>{% endif %}
+            </div>
+            <div class="brand-preview-tab" title="{% translate 'Browser tab icon' %}">
+              <img src="{{ brand_favicon_url }}" alt="" width="16" height="16"><span>{{ brand_name }}</span>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-7">
+              {% include "partials/field.html" with field=form.logo %}
+              {% if row.logo %}{% include "partials/field.html" with field=form.remove_logo %}{% endif %}
+              {% include "partials/field.html" with field=form.logo_has_name switch=True %}
+            </div>
+            <div class="col-md-5">
+              {% include "partials/field.html" with field=form.favicon %}
+              {% if row.favicon %}{% include "partials/field.html" with field=form.remove_favicon %}{% endif %}
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-6">{% include "partials/field.html" with field=form.support_email %}</div>
+            <div class="col-md-6">{% include "partials/field.html" with field=form.support_phone %}</div>
+          </div>
+        </div>
+      </div>
+      <div class="card mt-3">
+        <div class="card-header">
+          <span class="stat-icon stat-icon-sm bg-orange-lt text-orange me-3"><i class="ti ti-building-cog"></i></span>
+          <h3 class="card-title">{% translate "Companies" %}</h3>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6">{% include "partials/field.html" with field=form.default_trial_days %}</div>
+            <div class="col-md-6">{% include "partials/field.html" with field=form.closed_retention_days %}</div>
+          </div>
+        </div>
+      </div>
+      <div class="card mt-3">
+        <div class="card-header">
+          <span class="stat-icon stat-icon-sm bg-green-lt text-green me-3"><i class="ti ti-message-2"></i></span>
+          <div>
+            <h3 class="card-title">{% translate "Default SMS API" %}</h3>
+            <div class="small text-secondary">{% translate "Used by the platform itself. Each company can add its own SMS channel later." %}</div>
+          </div>
+        </div>
+        <div class="card-body">
+          {% include "partials/field.html" with field=form.sms_api_url %}
+          <div class="row">
+            <div class="col-md-7">
+              {% include "partials/field.html" with field=form.sms_api_key %}
+              {% if row.sms_api_key %}{% include "partials/field.html" with field=form.clear_sms_api_key %}{% endif %}
+            </div>
+            <div class="col-md-5">{% include "partials/field.html" with field=form.sms_sender_id %}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="card">
+        <div class="card-header">
+          <span class="stat-icon stat-icon-sm bg-azure-lt text-azure me-3"><i class="ti ti-mail-cog"></i></span>
+          <div>
+            <h3 class="card-title">{% translate "Email (SMTP)" %}</h3>
+            <div class="small text-secondary">{% translate "Welcome, invite and password emails go out through this server." %}</div>
+          </div>
+          <div class="card-actions">
+            {% if row.smtp_host %}<span class="badge bg-green-lt">{% translate "Own SMTP" %}</span>{% else %}<span class="badge bg-secondary-lt">{% translate "Server setting" %}</span>{% endif %}
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-8">{% include "partials/field.html" with field=form.smtp_host %}</div>
+            <div class="col-md-4">{% include "partials/field.html" with field=form.smtp_port %}</div>
+            <div class="col-md-6">{% include "partials/field.html" with field=form.smtp_username %}</div>
+            <div class="col-md-6">
+              {% include "partials/field.html" with field=form.smtp_password %}
+              {% if row.smtp_password %}{% include "partials/field.html" with field=form.clear_smtp_password %}{% endif %}
+            </div>
+            <div class="col-md-6">{% include "partials/field.html" with field=form.smtp_security %}</div>
+            <div class="col-md-6">{% include "partials/field.html" with field=form.from_email %}</div>
+          </div>
+        </div>
+        <div class="card-footer d-flex align-items-center gap-2">
+          <span class="small text-secondary">{% blocktranslate trimmed with email=user.email %}Save first, then send a test to {{ email }}.{% endblocktranslate %}</span>
+          <button type="submit" form="test-email" class="btn btn-sm ms-auto"><i class="ti ti-send me-1"></i>{% translate "Send test email" %}</button>
+        </div>
+      </div>
+      <div class="card mt-3">
+        <div class="card-header">
+          <span class="stat-icon stat-icon-sm bg-pink-lt text-pink me-3"><i class="ti ti-credit-card"></i></span>
+          <div>
+            <h3 class="card-title">{% translate "Online payment" %}</h3>
+            <div class="small text-secondary">{% translate "How companies pay their invoices. Sandbox = the gateway's test system: no real money moves." %}</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="d-flex flex-wrap align-items-center gap-3 mb-3 payment-gateway-head">
+            <span class="fw-semibold me-auto">bKash</span>
+            {% include "partials/field.html" with field=form.bkash_enabled switch=True wrap="mb-0" %}
+            {% include "partials/field.html" with field=form.bkash_sandbox switch=True wrap="mb-0" %}
+          </div>
+          <div class="row">
+            <div class="col-md-6">{% include "partials/field.html" with field=form.bkash_app_key %}</div>
+            <div class="col-md-6">{% include "partials/field.html" with field=form.bkash_app_secret %}</div>
+            <div class="col-md-6">{% include "partials/field.html" with field=form.bkash_username %}</div>
+            <div class="col-md-6">{% include "partials/field.html" with field=form.bkash_password %}</div>
+          </div>
+          <hr class="my-3">
+          <div class="d-flex flex-wrap align-items-center gap-3 mb-3 payment-gateway-head">
+            <span class="fw-semibold me-auto">SSLCommerz</span>
+            {% include "partials/field.html" with field=form.sslcommerz_enabled switch=True wrap="mb-0" %}
+            {% include "partials/field.html" with field=form.sslcommerz_sandbox switch=True wrap="mb-0" %}
+          </div>
+          <div class="row">
+            <div class="col-md-6">{% include "partials/field.html" with field=form.sslcommerz_store_id %}</div>
+            <div class="col-md-6">{% include "partials/field.html" with field=form.sslcommerz_store_password %}</div>
+          </div>
+          <hr class="my-3">
+          <div class="row">
+            <div class="col-md-8">{% include "partials/field.html" with field=form.invoice_from %}</div>
+            <div class="col-md-4">{% include "partials/field.html" with field=form.grace_days %}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="d-flex align-items-center gap-3 mt-3">
+    {% if row.updated_by %}<span class="small text-secondary">{% blocktranslate trimmed with name=row.updated_by.full_name when=row.updated_at|timesince %}Last saved by {{ name }}, {{ when }} ago.{% endblocktranslate %}</span>{% endif %}
+    <button type="submit" class="btn btn-primary ms-auto"><i class="ti ti-device-floppy me-1"></i>{% translate "Save settings" %}</button>
+  </div>
+</form>
+<form id="test-email" method="post" action="{% url 'root:settings_test_email' %}">{% csrf_token %}</form>
+{% endblock %}

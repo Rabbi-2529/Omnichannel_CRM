@@ -1,0 +1,30 @@
+[Unit]
+Description=CRM Flower (Celery monitor) on 127.0.0.1:5555 only; open it through an SSH tunnel
+After=network-online.target redis-server.service
+Wants=network-online.target
+
+[Service]
+User=crm
+Group=crm
+WorkingDirectory=/srv/crm/app
+EnvironmentFile=/etc/crm/crm.env
+Restart=always
+RestartSec=3
+# Hardening: the code is read-only to the service; it writes only its data and logs.
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+ReadWritePaths=/srv/crm/data /var/log/crm
+# Task arguments can hold customer data: never put Flower on a public address.
+ExecStart=/srv/crm/app/.venv/bin/celery -A config flower --address=127.0.0.1 --port=5555 \
+    --purge_offline_workers=300
+
+[Install]
+WantedBy=multi-user.target

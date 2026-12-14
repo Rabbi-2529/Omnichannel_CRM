@@ -1,0 +1,14 @@
+{% load i18n ui %}{# One row of the companies table; cells are separated by the cell marker. #}
+<div class="d-flex align-items-center gap-3">
+  {% if obj.logo %}<span class="avatar" style="background-image: url({{ obj.logo.url }})"></span>{% else %}<span class="avatar {{ obj|avatar_color }}">{{ obj.name|initials }}</span>{% endif %}
+  <div class="min-w-0">
+    <a href="{% url 'root:company_detail' obj.public_id %}" class="fw-semibold text-reset d-block text-truncate">{{ obj.name }}</a>
+    <div class="small text-secondary text-truncate">{{ obj.owner_email|default:obj.email }}</div>
+  </div>
+</div>
+<!--cell-->{{ obj.plan.name }}
+<!--cell--><span class="badge status-badge-{{ obj.status }}">{{ obj.get_status_display }}</span>
+<!--cell-->{{ obj.user_count }} <span class="text-secondary">/ {{ obj.seat_limit }}</span>
+<!--cell-->{% if obj.sub_ends_at %}<span title="{{ obj.sub_ends_at|date:'d M Y, H:i' }}">{{ obj.sub_ends_at|date:"d M Y" }}</span>{% if obj.sub_status == "trial" %} <span class="badge bg-yellow-lt">{% translate "Trial" %}</span>{% endif %}{% else %}<span class="text-secondary">{% translate "No end date" %}</span>{% endif %}
+<!--cell--><span class="text-secondary">{{ obj.created_at|date:"d M Y" }}</span>
+<!--cell--><a href="{% url 'root:company_detail' obj.public_id %}" class="btn btn-sm btn-ghost-secondary" aria-label="{% translate 'Open' %}"><i class="ti ti-chevron-right"></i></a>

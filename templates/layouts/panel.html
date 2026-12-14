@@ -1,0 +1,127 @@
+{% extends "layouts/base.html" %}
+{% load static i18n ui %}
+{% block body_class %}panel panel-{{ panel }}{% if impersonator %} impersonating{% endif %}{% endblock %}
+{% block html_attrs %} data-bs-navbar-position="combined"{% endblock %}
+{% block vendor_head %}
+  <link rel="stylesheet" href="{% static 'vendor/select2/select2.min.css' %}">
+  <link rel="stylesheet" href="{% static 'vendor/select2/select2-bootstrap-5-theme.min.css' %}">
+  <link rel="stylesheet" href="{% static 'vendor/datatables/dataTables.bootstrap5.min.css' %}">
+  <link rel="stylesheet" href="{% static 'vendor/datatables/responsive.bootstrap5.min.css' %}">
+  <link rel="stylesheet" href="{% static 'vendor/flatpickr/flatpickr.min.css' %}">
+{% endblock %}
+{% block vendor_scripts %}
+  {% ui_i18n %}
+  <script src="{% static 'vendor/jquery/jquery.min.js' %}" defer></script>
+  <script src="{% static 'vendor/select2/select2.min.js' %}" defer></script>
+  <script src="{% static 'vendor/select2/i18n/bn.js' %}" defer></script>
+  <script src="{% static 'vendor/datatables/dataTables.min.js' %}" defer></script>
+  <script src="{% static 'vendor/datatables/dataTables.bootstrap5.min.js' %}" defer></script>
+  <script src="{% static 'vendor/datatables/dataTables.responsive.min.js' %}" defer></script>
+  <script src="{% static 'vendor/datatables/responsive.bootstrap5.min.js' %}" defer></script>
+  <script src="{% static 'vendor/flatpickr/flatpickr.min.js' %}" defer></script>
+  <script src="{% static 'vendor/flatpickr/l10n/bn.js' %}" defer></script>
+  <script src="{% static 'js/ui.js' %}" defer></script>
+  <script src="{% static 'js/crm.js' %}" defer></script>
+{% endblock %}
+{% block body %}
+{% include "partials/impersonation_bar.html" %}
+<div class="page">
+  <aside class="navbar navbar-vertical navbar-expand-lg sidebar"{% if theme.dark_sidebar %} data-bs-theme="dark"{% endif %}>
+    <div class="container-fluid">
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#sidebar-menu"
+              aria-controls="sidebar-menu" aria-expanded="false" aria-label="{% translate 'Menu' %}">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <a href="{% url 'home' %}" class="navbar-brand sidebar-brand">
+        {% block brand %}
+          {% include "partials/brand_mark.html" %}
+          {% if not brand_logo_has_name %}
+          <span class="brand-text">
+            <span class="brand-name">{{ brand_name }}</span>
+          </span>
+          {% endif %}
+        {% endblock %}
+      </a>
+      <div class="navbar-nav flex-row d-lg-none align-items-center gap-1">
+        {% include "partials/topbar_items.html" with compact=True %}
+      </div>
+      <div class="collapse navbar-collapse" id="sidebar-menu">
+        <div class="sidebar-label">{% block menu_label %}{% translate "Menu" %}{% endblock %}</div>
+        <ul class="navbar-nav sidebar-nav">
+          {% for item in menu %}
+            <li class="nav-item{% if item.active %} active{% endif %}">
+              <a class="nav-link" href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}>
+                <span class="nav-link-icon"><i class="ti {{ item.icon }}"></i></span>
+                <span class="nav-link-title">{{ item.label }}</span>
+                {% if item.badge is not None %}<span class="badge bg-primary text-primary-fg ms-auto nav-badge{% if not item.badge %} d-none{% endif %}" data-inbox-badge data-url="{% url 'app:inbox_counts' %}">{{ item.badge }}</span>{% endif %}
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+        {% block sidebar_extra %}{% endblock %}
+        <div class="sidebar-footer">
+          <a href="{% url 'accounts:profile' %}" class="sidebar-user">
+            <span class="avatar avatar-sm {{ user|avatar_color }}"{% if user.avatar %} style="background-image: url({{ user.avatar.url }})"{% endif %}>
+              {% if not user.avatar %}{{ user.initials }}{% endif %}
+              {% if user.is_company_user %}<span class="badge availability-dot" data-self-availability="{{ user.availability }}"></span>{% endif %}
+            </span>
+            <span class="sidebar-user-text">
+              <span class="sidebar-user-name">{{ user.full_name }}</span>
+              <span class="sidebar-user-role">{% if user.is_owner %}{% translate "Owner" %}{% else %}{{ user.role.display_name|default:"" }}{% endif %}</span>
+            </span>
+            <i class="ti ti-chevron-right ms-auto opacity-50"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <header class="navbar navbar-expand-md d-none d-lg-flex d-print-none topbar">
+    <div class="container-xl">
+      <div class="topbar-context">{% block header_left %}{% endblock %}</div>
+      <div class="navbar-nav flex-row order-md-last ms-auto align-items-center gap-1">
+        {% include "partials/topbar_items.html" %}
+      </div>
+    </div>
+  </header>
+
+  <div class="page-wrapper">
+    {% block page_header %}
+    <div class="page-header d-print-none">
+      <div class="container-xl">
+        <div class="row g-3 align-items-center">
+          <div class="col">
+            <div class="page-pretitle">{% block pretitle %}{% endblock %}</div>
+            <h2 class="page-title">{% block page_title %}{% endblock %}</h2>
+          </div>
+          <div class="col-auto ms-auto d-print-none">{% block page_actions %}{% endblock %}</div>
+        </div>
+      </div>
+    </div>
+    {% endblock %}
+    <div class="page-body">
+      <div class="{% block container_class %}container-xl{% endblock %}">
+        {% block notices %}{% endblock %}
+        {% include "partials/messages.html" %}
+        {% block content %}{% endblock %}
+      </div>
+    </div>
+    {% block footer %}
+    <footer class="footer footer-transparent d-print-none">
+      <div class="container-xl d-flex flex-wrap justify-content-between gap-2 text-secondary small">
+        <span>{{ brand_name }}</span>
+        <span class="d-inline-flex align-items-center gap-2">
+          <span class="rt-dot-mini" data-rt-status data-state="connecting" data-label-online="{% translate 'Live' %}" data-label-connecting="{% translate 'Connecting…' %}" data-label-reconnecting="{% translate 'Reconnecting…' %}"></span>
+          <span data-rt-state-text data-label-online="{% translate 'Live: updates arrive instantly' %}"
+                data-label-connecting="{% translate 'Connecting…' %}"
+                data-label-reconnecting="{% translate 'Connection lost. Reconnecting…' %}">{% translate "Connecting…" %}</span>
+        </span>
+      </div>
+    </footer>
+    {% endblock %}
+  </div>
+</div>
+{% include "partials/appearance.html" %}
+{% if user.is_company_user %}{% include "ops/report_modal.html" %}{% endif %}
+{% include "partials/toasts.html" %}
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "layouts/root.html" %}
+{% load i18n %}
+{% block title %}{{ title }} · {{ c.name }}{% endblock %}
+{% block pretitle %}<a href="{% url 'root:company_detail' c.public_id %}">{{ c.name }}</a>{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <form method="post" class="card" novalidate{% if multipart %} enctype="multipart/form-data"{% endif %}>
+      {% csrf_token %}
+      <div class="card-header">
+        <span class="stat-icon stat-icon-sm bg-primary-lt text-primary me-3"><i class="ti {{ icon|default:'ti-edit' }}"></i></span>
+        <h3 class="card-title">{{ title }}</h3>
+      </div>
+      <div class="card-body">{% include "partials/form_fields.html" %}</div>
+      <div class="card-footer d-flex">
+        <a href="{% url 'root:company_detail' c.public_id %}" class="btn btn-link">{% translate "Cancel" %}</a>
+        <button type="submit" class="btn btn-primary ms-auto"><i class="ti ti-device-floppy me-1"></i>{% translate "Save" %}</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

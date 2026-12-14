@@ -1,0 +1,55 @@
+{% extends "layouts/auth.html" %}
+{% load i18n %}
+{% block title %}{% translate "Log in" %}{% endblock %}
+{% block content %}
+<div class="auth-heading">
+  <span class="auth-heading-icon"><i class="ti ti-login-2"></i></span>
+  <h2>{% translate "Welcome back" %}</h2>
+  <p>{% translate "Log in to your account" %}</p>
+</div>
+
+<form method="post" novalidate x-data="{ show: false, busy: false }" @submit="busy = true">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ next }}">
+  {% if form.non_field_errors %}
+    <div class="alert alert-danger d-flex gap-2" role="alert"><i class="ti ti-alert-circle mt-1"></i><div>{{ form.non_field_errors|join:" " }}</div></div>
+  {% endif %}
+
+  <div class="mb-3">
+    <label class="form-label" for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+    <div class="input-icon">
+      <span class="input-icon-addon"><i class="ti ti-mail"></i></span>
+      {{ form.email }}
+    </div>
+    {% for error in form.email.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+  </div>
+
+  <div class="mb-2">
+    <label class="form-label" for="{{ form.password.id_for_label }}">
+      {{ form.password.label }}
+      <span class="form-label-description"><a href="{% url 'accounts:password_reset' %}">{% translate "Forgot password?" %}</a></span>
+    </label>
+    <div class="input-icon">
+      <span class="input-icon-addon"><i class="ti ti-lock"></i></span>
+      {{ form.password }}
+      <button type="button" class="input-icon-addon password-eye" aria-label="{% translate 'Show or hide password' %}"
+              @click="show = !show; $el.parentElement.querySelector('input').type = show ? 'text' : 'password'">
+        <i class="ti" :class="show ? 'ti-eye-off' : 'ti-eye'"></i>
+      </button>
+    </div>
+    {% for error in form.password.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+  </div>
+
+  <div class="form-footer">
+    <button type="submit" class="btn btn-primary btn-lg w-100" :disabled="busy">
+      <span class="spinner-border spinner-border-sm me-2" x-show="busy" x-cloak></span>
+      {% translate "Log in" %}<i class="ti ti-arrow-right ms-2" x-show="!busy"></i>
+    </button>
+  </div>
+</form>
+
+<div class="auth-note">
+  <i class="ti ti-mail-opened"></i>
+  <span>{% translate "Invited? Open the link in your invitation email to set your password." %}</span>
+</div>
+{% endblock %}

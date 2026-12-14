@@ -1,0 +1,24 @@
+{% load i18n ui crm %}{# One line of a timeline: {% include "crm/_activity.html" with a=activity %} #}
+<li class="timeline-event">
+  <div class="timeline-event-icon bg-{{ a|activity_color }}-lt text-{{ a|activity_color }}"><i class="ti {{ a|activity_icon }}"></i></div>
+  <div class="card timeline-event-card">
+    <div class="card-body py-2 px-3">
+      <div class="d-flex align-items-start gap-2">
+        <div class="flex-fill min-w-0">
+          <div class="fw-medium">{{ a|activity_title }}</div>
+          <div class="small text-secondary">
+            {% if a.user %}{{ a.user.full_name }} · {% endif %}<span title="{{ a.happened_at|date:'d M Y H:i' }}">{{ a.happened_at|ago }}</span>
+            {% if show_contact and a.contact %} · <a href="{% url 'app:contact_detail' a.contact.public_id %}">{{ a.contact.full_name }}</a>{% endif %}
+            {% if a.task %} · <a href="{% url 'app:task_detail' a.task.public_id %}">{% translate "Open the task" %}</a>{% endif %}
+          </div>
+        </div>
+        {% if a.kind != "system" and a.kind != "task" %}{% if a.user_id == user.pk or perms_delete %}
+          <form method="post" action="{% url 'app:activity_delete' a.public_id %}">{% csrf_token %}
+            <button class="btn btn-sm btn-icon btn-ghost-secondary" data-confirm="{% translate 'Remove this from the timeline?' %}" title="{% translate 'Remove' %}" aria-label="{% translate 'Remove' %}"><i class="ti ti-x"></i></button>
+          </form>
+        {% endif %}{% endif %}
+      </div>
+      {% if a.body %}<div class="timeline-body mt-1">{{ a.body|linebreaksbr }}</div>{% endif %}
+    </div>
+  </div>
+</li>

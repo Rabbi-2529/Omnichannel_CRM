@@ -1,0 +1,64 @@
+{% load i18n inbox %}
+<form id="composer" class="composer{% if not can_free_text %} is-template-only{% endif %}" autocomplete="off" novalidate
+      data-mode="{% if can_reply %}reply{% else %}note{% endif %}" data-channel="{{ channel.type }}"
+      data-send-url="{% url 'app:inbox_send' conversation.public_id %}" data-note-url="{% url 'app:inbox_note' conversation.public_id %}"
+      data-max-mb="{{ adapter.max_attachment_mb }}" data-files="{{ adapter.supports_attachments|yesno:'1,0' }}"
+      {% if channel.type == "sms" %}data-sms-rate="{{ channel.settings.rate|default:'' }}" data-sms-masking="{{ channel.settings.masking|yesno:'1,0' }}"{% endif %}
+      {% if window_ends_at and can_free_text %}data-window-ends="{{ window_ends_at|date:'c' }}"{% endif %}
+      {% if not can_free_text %}data-template-only{% endif %}>
+  <div class="composer-tabs" role="tablist">
+    {% if can_reply %}
+      <button type="button" class="composer-tab active" data-mode-tab="reply" role="tab"><i class="ti ti-send me-1"></i>{% if channel.type == "email" %}{% translate "Reply by email" %}{% else %}{% translate "Reply" %}{% endif %}</button>
+    {% endif %}
+    <button type="button" class="composer-tab{% if not can_reply %} active{% endif %}" data-mode-tab="note" role="tab"><i class="ti ti-lock me-1"></i>{% translate "Internal note" %}</button>
+    <span class="composer-hint ms-auto" data-hint-reply>{% if channel.type == "email" %}{% translate "Ctrl+Enter to send" %}{% else %}{% translate "Enter to send · Shift+Enter for a new line" %}{% endif %}</span>
+  </div>
+
+  {% if can_reply and not can_free_text %}
+    <div class="composer-template" data-template-panel>
+      <div class="alert alert-warning py-2 mb-2 small"><i class="ti ti-clock-exclamation me-1"></i>{{ adapter.window_text }}</div>
+      {% if templates %}
+        <div class="row g-2 align-items-start">
+          <div class="col-md-5">
+            <select name="template" class="form-select form-select-sm" data-template-select data-placeholder="{% translate 'Choose a template' %}">
+              <option value=""></option>
+              {% for t in templates %}<option value="{{ t.public_id }}" data-body="{{ t.body }}" data-variables="{{ t.variable_count }}">{{ t.name }} ({{ t.language }})</option>{% endfor %}
+            </select>
+            <div class="composer-variables mt-2" data-template-variables></div>
+          </div>
+          <div class="col-md-7"><div class="composer-template-preview" data-template-preview data-empty="{% translate 'The message appears here.' %}">{% translate "The message appears here." %}</div></div>
+        </div>
+      {% else %}
+        <div class="text-secondary small">{% translate "No approved templates yet. Copy them from WhatsApp in Settings → Channels." %}</div>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  <div class="composer-box" data-text-panel>
+    <div class="composer-attachments" data-attachments hidden></div>
+    <textarea name="body" rows="1" class="composer-input" data-composer-input
+              placeholder="{% if can_reply %}{% if channel.type == 'email' %}{% translate 'Write your email…' %}{% else %}{% translate 'Write a reply… type / for saved replies' %}{% endif %}{% else %}{% translate 'Write a note for your team… type @ to mention someone' %}{% endif %}"
+              data-placeholder-reply="{% if channel.type == 'email' %}{% translate 'Write your email…' %}{% else %}{% translate 'Write a reply… type / for saved replies' %}{% endif %}"
+              data-placeholder-note="{% translate 'Write a note for your team… type @ to mention someone' %}"
+              aria-label="{% translate 'Message' %}"></textarea>
+    <div class="composer-popup" data-popup hidden role="listbox"></div>
+    <div class="composer-toolbar">
+      <div class="dropdown">
+        <button type="button" class="btn btn-icon btn-ghost-secondary btn-sm" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-label="{% translate 'Emoji' %}" title="{% translate 'Emoji' %}"><i class="ti ti-mood-smile"></i></button>
+        <div class="dropdown-menu composer-emoji" data-emoji></div>
+      </div>
+      {% if adapter.supports_attachments %}
+        <label class="btn btn-icon btn-ghost-secondary btn-sm mb-0" title="{% translate 'Attach files' %}" data-attach-button>
+          <i class="ti ti-paperclip"></i><input type="file" name="files" multiple class="d-none" data-file-input aria-label="{% translate 'Attach files' %}">
+        </label>
+      {% endif %}
+      <button type="button" class="btn btn-icon btn-ghost-secondary btn-sm" data-canned-button aria-label="{% translate 'Saved replies' %}" title="{% translate 'Saved replies' %}"><i class="ti ti-message-bolt"></i></button>
+      {% if channel.type == "sms" %}<span class="composer-sms small text-secondary ms-2" data-sms-counter></span>{% endif %}
+      <span class="composer-error small text-danger ms-2" data-composer-error></span>
+      <button type="submit" class="btn btn-primary btn-sm ms-auto composer-send" data-send-button>
+        <span data-send-label-reply><i class="ti ti-send me-1"></i>{% translate "Send" %}</span>
+        <span data-send-label-note hidden><i class="ti ti-lock me-1"></i>{% translate "Add note" %}</span>
+      </button>
+    </div>
+  </div>
+</form>

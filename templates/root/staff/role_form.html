@@ -1,0 +1,33 @@
+{% extends "layouts/root.html" %}
+{% load i18n %}
+{% block title %}{{ title }}{% endblock %}
+{% block pretitle %}<a href="{% url 'root:roles' %}">{% translate "Root roles" %}</a>{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <form method="post" class="card" novalidate>
+      {% csrf_token %}
+      <div class="card-body">
+        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+        {% include "partials/field.html" with field=form.name %}
+        <div class="form-label">{{ form.permissions.label }}</div>
+        <div class="perm-grid">
+          {% for checkbox in form.permissions %}
+            <label class="form-check perm-check">
+              {{ checkbox.tag }}
+              <span class="form-check-label">{{ checkbox.choice_label }}</span>
+            </label>
+          {% endfor %}
+        </div>
+        {% for error in form.permissions.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+        {% if role %}<div class="small text-secondary mt-3"><i class="ti ti-info-circle me-1"></i>{% translate "People with this role get the new permissions on their next page load." %}</div>{% endif %}
+      </div>
+      <div class="card-footer d-flex">
+        <a href="{% url 'root:roles' %}" class="btn btn-link">{% translate "Cancel" %}</a>
+        <button type="submit" class="btn btn-primary ms-auto"><i class="ti ti-device-floppy me-1"></i>{% translate "Save" %}</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

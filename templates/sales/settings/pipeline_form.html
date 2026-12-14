@@ -1,0 +1,76 @@
+{% extends "company_admin/_layout.html" %}
+{% load i18n sales %}
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block settings %}
+<form method="post" class="card mb-3" novalidate>
+  {% csrf_token %}
+  <div class="card-body">
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+    <div class="row align-items-end">
+      <div class="col-md-7">{% include "partials/field.html" with field=form.name %}</div>
+      <div class="col-md-5">{% include "partials/field.html" with field=form.is_default switch=True %}</div>
+    </div>
+  </div>
+  <div class="card-footer d-flex">
+    <a href="{% url 'app:settings_pipelines' %}" class="btn btn-link">{% translate "Back" %}</a>
+    <button type="submit" class="btn btn-primary ms-auto"><i class="ti ti-device-floppy me-1"></i>{% translate "Save" %}</button>
+  </div>
+</form>
+{% if pipeline %}
+<div class="card mb-3" id="stage-list" data-rt-refresh="sales.settings">
+  <div class="card-header"><h3 class="card-title">{% translate "Stages" %}</h3></div>
+  <div class="list-group list-group-flush">
+    {% for stage in stages %}
+      <div class="list-group-item">
+        <div class="row g-2 align-items-center">
+          <div class="col-auto"><span class="kanban-dot bg-{{ stage.kind|stage_kind_color }}"></span></div>
+          <div class="col">
+            <form method="post" action="{% url 'app:settings_stage_edit' stage.public_id %}" class="row g-2 align-items-center">
+              {% csrf_token %}
+              <div class="col-sm-6"><input type="text" name="name" value="{{ stage.name }}" maxlength="60" class="form-control form-control-sm" aria-label="{% translate 'Stage' %}" required></div>
+              <div class="col-sm-3">
+                <div class="input-group input-group-sm">
+                  <input type="number" name="probability" value="{{ stage.probability }}" min="0" max="100" class="form-control" aria-label="{% translate 'Chance of winning (%)' %}" title="{% translate 'Chance of winning (%)' %}"{% if stage.kind != "open" %} readonly{% endif %}>
+                  <span class="input-group-text">%</span>
+                </div>
+              </div>
+              <div class="col-sm-3"><button class="btn btn-sm w-100"><i class="ti ti-device-floppy me-1"></i>{% translate "Save" %}</button></div>
+            </form>
+          </div>
+          <div class="col-auto text-secondary small" style="min-width: 5rem">{% blocktranslate count n=stage.deal_count %}{{ n }} deal{% plural %}{{ n }} deals{% endblocktranslate %}</div>
+          <div class="col-auto">
+            <div class="btn-list flex-nowrap">
+              {% if stage.kind == "open" %}
+                <form method="post" action="{% url 'app:settings_stage_move' stage.public_id %}">{% csrf_token %}<input type="hidden" name="direction" value="up">
+                  <button class="btn btn-sm btn-icon" title="{% translate 'Move up' %}" aria-label="{% translate 'Move up' %}"><i class="ti ti-arrow-up"></i></button></form>
+                <form method="post" action="{% url 'app:settings_stage_move' stage.public_id %}">{% csrf_token %}<input type="hidden" name="direction" value="down">
+                  <button class="btn btn-sm btn-icon" title="{% translate 'Move down' %}" aria-label="{% translate 'Move down' %}"><i class="ti ti-arrow-down"></i></button></form>
+                <form method="post" action="{% url 'app:settings_stage_delete' stage.public_id %}">{% csrf_token %}
+                  <button class="btn btn-sm btn-icon btn-ghost-danger" data-confirm="{% translate 'Delete this stage?' %}" title="{% translate 'Delete' %}" aria-label="{% translate 'Delete' %}"><i class="ti ti-trash"></i></button></form>
+              {% else %}
+                <span class="badge bg-{{ stage.kind|stage_kind_color }}-lt">{{ stage.get_kind_display }}</span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+  <div class="card-footer">
+    <form method="post" action="{% url 'app:settings_stage_add' pipeline.public_id %}" class="row g-2 align-items-center" novalidate>
+      {% csrf_token %}
+      <div class="col-sm-6"><input type="text" name="name" maxlength="60" class="form-control" placeholder="{% translate 'New stage' %}" aria-label="{% translate 'New stage' %}" required></div>
+      <div class="col-sm-3"><div class="input-group"><input type="number" name="probability" value="50" min="0" max="100" class="form-control" aria-label="{% translate 'Chance of winning (%)' %}"><span class="input-group-text">%</span></div></div>
+      <div class="col-sm-3"><button class="btn btn-primary w-100"><i class="ti ti-plus me-1"></i>{% translate "Add stage" %}</button></div>
+    </form>
+    <div class="small text-secondary mt-2">{% translate "Won and Lost stay last; deals moved there are closed. Rename them as you like." %}</div>
+  </div>
+</div>
+{% if can_delete %}
+  <form method="post" action="{% url 'app:settings_pipeline_delete' pipeline.public_id %}" class="text-end">{% csrf_token %}
+    <button class="btn btn-ghost-danger" data-confirm="{% translate 'Delete this pipeline? Only possible when it has no deals.' %}"><i class="ti ti-trash me-1"></i>{% translate "Delete pipeline" %}</button>
+  </form>
+{% endif %}
+{% endif %}
+{% endblock %}

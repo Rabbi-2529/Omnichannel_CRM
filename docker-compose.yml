@@ -1,0 +1,40 @@
+# Local development services: PostgreSQL and Redis.
+# Django (Daphne), Celery worker and Celery beat run from the virtualenv (see README.md).
+# Ports are 5433 / 6380 so they do not clash with other PostgreSQL / Redis on this machine.
+name: omnichannel_crm
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: omnichannel_crm
+      POSTGRES_USER: crm
+      POSTGRES_PASSWORD: crm_dev_pass
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U crm -d omnichannel_crm"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "127.0.0.1:6380:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:
+  redisdata:

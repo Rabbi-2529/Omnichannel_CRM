@@ -1,0 +1,57 @@
+{% load i18n static reports %}<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+  <meta charset="utf-8">
+  <title>{{ page.label }} · {{ request.company.name }}</title>
+  <link rel="stylesheet" href="{% static 'css/report-print.css' %}">
+</head>
+<body>
+  <header class="head">
+    <div>
+      <div class="brand">{% if brand_logo_url %}<img src="{{ brand_logo_url }}" alt="" class="logo">{% endif %}{% if not brand_logo_has_name %}<span>{{ brand_name }}</span>{% endif %}</div>
+      <h1>{{ page.label }}</h1>
+      <div class="company">{{ request.company.name }}</div>
+    </div>
+    <dl class="filters">
+      {% for label, value in filters %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}
+      {% if own_only %}<div><dt>{% translate "Numbers" %}</dt><dd>{{ request.user.full_name }}</dd></div>{% endif %}
+      <div><dt>{% translate "Made" %}</dt><dd>{{ made_at|date:"j M Y, H:i" }}</dd></div>
+    </dl>
+  </header>
+  {% if auto_print %}<p class="screen-only hint">{% translate "Choose “Save as PDF” in the print window to keep this report as a file." %} <button type="button" data-print>{% translate "Print" %}</button></p>{% endif %}
+
+  {% for note in report.notes %}<p class="note">{{ note }}</p>{% endfor %}
+
+  <section class="tiles">
+    {% for item in report.tiles %}
+    <div class="tile">
+      <div class="label">{{ item.label }}{% if item.live %} ({% translate "now" %}){% endif %}</div>
+      <div class="value">{{ item.value|cell:item.kind }}</div>
+      <div class="meta">{% delta item %}{% if item.hint %} {{ item.hint }}{% endif %}</div>
+    </div>
+    {% endfor %}
+  </section>
+
+  {% for chart in report.charts %}
+  <section class="block">
+    <h2>{{ chart.title }}</h2>
+    {% if chart.kind == "bars" and not chart.empty %}
+    <table class="bars">
+      {% for label, value, width in chart|bar_rows %}
+      <tr><th>{{ label }}</th><td class="bar"><span style="width: {{ width|stringformat:'.2f' }}%"></span></td><td class="num">{{ value|cell:chart.value_kind }}</td></tr>
+      {% endfor %}
+    </table>
+    {% else %}
+    {% include "reports/partials/print_table.html" with table=chart.table %}
+    {% endif %}
+  </section>
+  {% endfor %}
+  {% for table in report.tables %}
+  <section class="block">
+    <h2>{{ table.title }}</h2>
+    {% include "reports/partials/print_table.html" %}
+  </section>
+  {% endfor %}
+  {% if auto_print %}<script src="{% static 'js/report-print.js' %}"></script>{% endif %}
+</body>
+</html>

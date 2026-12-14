@@ -1,0 +1,71 @@
+{% load i18n inbox %}
+<div id="conv-header" class="inbox-conv-header" data-rt-refresh="inbox.conversation" data-rt-match="{{ conversation.public_id }}"
+     data-rt-src="{% url 'app:inbox_header' conversation.public_id %}" data-rt-quiet>
+  <a href="{% url 'app:inbox' %}" class="btn btn-icon btn-ghost-secondary d-lg-none inbox-back" aria-label="{% translate 'Back to the list' %}"><i class="ti ti-arrow-left"></i></a>
+  <span class="avatar bg-{{ channel.type|channel_color }}-lt">{{ contact.full_name|initials }}</span>
+  <div class="inbox-conv-title">
+    <div class="d-flex align-items-center gap-2">
+      <a href="{% url 'app:contact_detail' contact.public_id %}" class="fw-semibold text-reset text-truncate">{{ contact.full_name }}</a>
+      {% if conversation.priority != "normal" %}<span class="badge bg-{% if conversation.priority == 'urgent' %}red{% elif conversation.priority == 'high' %}orange{% else %}secondary{% endif %}-lt">{{ conversation.get_priority_display }}</span>{% endif %}
+      <span class="badge bg-{% if conversation.status == 'open' %}green{% elif conversation.status == 'resolved' %}secondary{% else %}yellow{% endif %}-lt">{{ conversation.get_status_display }}{% if conversation.status == "snoozed" and conversation.snoozed_until %} · {{ conversation.snoozed_until|date:"j M, H:i" }}{% endif %}</span>
+    </div>
+    <div class="small text-secondary text-truncate">
+      <i class="ti {{ channel.type|channel_icon }} text-{{ channel.type|channel_color }}"></i> {{ channel.name }}
+      {% if conversation.identity and channel.type != "webchat" %} · {{ conversation.identity.external_id|truncatechars:40 }}{% endif %}
+      {% if conversation.subject %} · <span title="{{ conversation.subject }}">{{ conversation.subject|truncatechars:60 }}</span>{% endif %}
+    </div>
+  </div>
+  <div class="inbox-conv-actions">
+    {% if can_assign %}
+      <select class="form-select form-select-sm" data-inbox-action="{% url 'app:inbox_assign' conversation.public_id %}" name="user" style="width: 11rem" data-placeholder="{% translate 'Assign to' %}" aria-label="{% translate 'Assigned to' %}">
+        <option value="">{% translate "Nobody" %}</option>
+        {% for agent in agents %}
+          <option value="{{ agent.public_id }}"{% if conversation.assigned_to_id == agent.pk %} selected{% endif %}>{% if agent.pk in online_ids %}● {% endif %}{{ agent.full_name }}{% if agent.pk == user.pk %} ({% translate "me" %}){% endif %}</option>
+        {% endfor %}
+      </select>
+      {% if teams %}
+        <select class="form-select form-select-sm d-none d-xl-block" data-inbox-action="{% url 'app:inbox_team' conversation.public_id %}" name="team" style="width: 9rem" aria-label="{% translate 'Team' %}">
+          <option value="">{% translate "No team" %}</option>
+          {% for team in teams %}<option value="{{ team.public_id }}"{% if conversation.team_id == team.pk %} selected{% endif %}>{{ team.name }}</option>{% endfor %}
+        </select>
+      {% endif %}
+    {% elif not conversation.assigned_to_id %}
+      <button type="button" class="btn btn-sm" data-inbox-post="{% url 'app:inbox_assign' conversation.public_id %}" data-field="user" data-value="me"><i class="ti ti-hand-grab me-1"></i>{% translate "Take it" %}</button>
+    {% else %}
+      <span class="small text-secondary"><i class="ti ti-user"></i> {{ conversation.assigned_to.full_name }}</span>
+    {% endif %}
+    {% if conversation.status == "resolved" %}
+      <button type="button" class="btn btn-sm" data-inbox-post="{% url 'app:inbox_status' conversation.public_id %}" data-field="status" data-value="open"><i class="ti ti-refresh me-1"></i>{% translate "Reopen" %}</button>
+    {% else %}
+      <div class="btn-group">
+        <button type="button" class="btn btn-sm btn-success" data-inbox-post="{% url 'app:inbox_status' conversation.public_id %}" data-field="status" data-value="resolved"><i class="ti ti-check me-1"></i>{% translate "Resolve" %}</button>
+        <button type="button" class="btn btn-sm btn-success dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-label="{% translate 'More' %}"></button>
+        <div class="dropdown-menu dropdown-menu-end inbox-snooze-menu">
+          <h6 class="dropdown-header">{% translate "Snooze until" %}</h6>
+          <button type="button" class="dropdown-item" data-inbox-post="{% url 'app:inbox_status' conversation.public_id %}" data-field="status" data-value="snoozed" data-until="1h"><i class="ti ti-clock me-2"></i>{% translate "In 1 hour" %}</button>
+          <button type="button" class="dropdown-item" data-inbox-post="{% url 'app:inbox_status' conversation.public_id %}" data-field="status" data-value="snoozed" data-until="3h"><i class="ti ti-clock-hour-3 me-2"></i>{% translate "In 3 hours" %}</button>
+          <button type="button" class="dropdown-item" data-inbox-post="{% url 'app:inbox_status' conversation.public_id %}" data-field="status" data-value="snoozed" data-until="tomorrow"><i class="ti ti-sunrise me-2"></i>{% translate "Tomorrow morning" %}</button>
+          <button type="button" class="dropdown-item" data-inbox-post="{% url 'app:inbox_status' conversation.public_id %}" data-field="status" data-value="snoozed" data-until="week"><i class="ti ti-calendar-week me-2"></i>{% translate "Next week" %}</button>
+          <div class="px-3 py-2">
+            <div class="input-group input-group-sm">
+              <input type="datetime-local" class="form-control form-control-sm" data-snooze-at aria-label="{% translate 'Pick a time' %}" placeholder="{% translate 'Pick a time' %}">
+              <button type="button" class="btn btn-sm" data-snooze-custom="{% url 'app:inbox_status' conversation.public_id %}">{% translate "OK" %}</button>
+            </div>
+          </div>
+          <div class="dropdown-divider"></div>
+          {% if conversation.status != "pending" %}
+            <button type="button" class="dropdown-item" data-inbox-post="{% url 'app:inbox_status' conversation.public_id %}" data-field="status" data-value="pending"><i class="ti ti-hourglass me-2"></i>{% translate "Mark pending" %}</button>
+          {% else %}
+            <button type="button" class="dropdown-item" data-inbox-post="{% url 'app:inbox_status' conversation.public_id %}" data-field="status" data-value="open"><i class="ti ti-player-play me-2"></i>{% translate "Back to open" %}</button>
+          {% endif %}
+          <button type="button" class="dropdown-item" data-inbox-post="{% url 'app:inbox_unread' conversation.public_id %}" data-leave><i class="ti ti-mail me-2"></i>{% translate "Mark unread" %}</button>
+          <h6 class="dropdown-header">{% translate "Priority" %}</h6>
+          {% for value, label in priorities %}
+            <button type="button" class="dropdown-item{% if conversation.priority == value %} active{% endif %}" data-inbox-post="{% url 'app:inbox_priority' conversation.public_id %}" data-field="priority" data-value="{{ value }}"><i class="ti ti-flag me-2"></i>{{ label }}</button>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+    <button type="button" class="btn btn-sm btn-icon btn-ghost-secondary d-none d-lg-inline-flex" data-toggle-side aria-label="{% translate 'Customer details' %}" title="{% translate 'Customer details' %}"><i class="ti ti-layout-sidebar-right"></i></button>
+  </div>
+</div>

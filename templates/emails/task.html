@@ -1,0 +1,13 @@
+{% extends "emails/base.html" %}
+{% load i18n %}
+{% block content %}
+<p>{% blocktranslate with name=full_name %}Hello {{ name }},{% endblocktranslate %}</p>
+<p>{% if reminder %}{% translate "This is your reminder for a task:" %}{% elif assigned_by %}{% blocktranslate trimmed with by=assigned_by %}{{ by }} gave you a task:{% endblocktranslate %}{% else %}{% translate "You have a new task:" %}{% endif %}</p>
+<p style="font-size:17px;font-weight:600;margin:16px 0 6px">{{ title }}</p>
+<p style="color:#4b5563;margin:0 0 12px">
+  {% if due %}{% translate "Due" %}: {{ due }}<br>{% endif %}
+  {% if contact %}{% translate "Contact" %}: {{ contact }}{% endif %}
+</p>
+{% if description %}<p style="white-space:pre-line">{{ description }}</p>{% endif %}
+{% translate "Open the task" as label %}{% include "emails/_button.html" with url=task_url label=label %}
+{% endblock %}

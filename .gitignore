@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.venv-load/
+venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Django
+.env
+media/
+private_media/
+staticfiles/
+*.log
+logs/
+
+# Node (vendor files are copied into static/vendor and committed)
+node_modules/
+
+# Editors / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Backups (Phase 12): encrypted, but keep them out of the repository
+backups/
+
+# Load test (Phase 12): session cookies of the load-test users
+loadtest/seed.json
+loadtest/result*.csv

@@ -1,0 +1,58 @@
+{% extends "layouts/root.html" %}
+{% load i18n %}
+{% block title %}{% translate "Subscription" %} · {{ c.name }}{% endblock %}
+{% block pretitle %}<a href="{% url 'root:company_detail' c.public_id %}">{{ c.name }}</a>{% endblock %}
+{% block page_title %}{% translate "Subscription" %}{% endblock %}
+{% block content %}
+<div class="row row-cards justify-content-center">
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-body">
+        <div class="stat-label mb-2">{% translate "Now" %}</div>
+        {% if subscription %}
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <span class="badge {% if subscription.is_trial %}bg-yellow-lt{% else %}bg-green-lt{% endif %}">{{ subscription.get_status_display }}</span>
+            <span class="fw-semibold">{{ subscription.plan.name }}</span>
+          </div>
+          <div class="h2 mb-1">{% if subscription.ends_at %}{{ subscription.ends_at|date:"d M Y" }}{% else %}{% translate "No end date" %}{% endif %}</div>
+          <div class="small text-secondary">{% if subscription.ends_at %}{% blocktranslate trimmed with left=subscription.ends_at|timeuntil %}{{ left }} left{% endblocktranslate %}{% endif %}</div>
+        {% else %}
+          <div class="text-secondary">{% translate "No subscription yet." %}</div>
+        {% endif %}
+      </div>
+      <div class="card-footer">
+        <div class="stat-label mb-2">{% translate "Quick extend" %}</div>
+        <form method="post" class="d-flex gap-2">
+          {% csrf_token %}
+          <button name="extend" value="30" class="btn flex-fill"><i class="ti ti-plus me-1"></i>{% translate "30 days" %}</button>
+          <button name="extend" value="365" class="btn flex-fill"><i class="ti ti-plus me-1"></i>{% translate "1 year" %}</button>
+        </form>
+        <div class="small text-secondary mt-2">{% translate "Counted from the current end date, or from today if it has passed." %}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <form method="post" class="card" novalidate x-data="{ kind: '{{ form.kind.value|default:'paid' }}' }">
+      {% csrf_token %}
+      <div class="card-header">
+        <span class="stat-icon stat-icon-sm bg-azure-lt text-azure me-3"><i class="ti ti-calendar-plus"></i></span>
+        <div>
+          <h3 class="card-title">{% translate "Set the subscription" %}</h3>
+          <div class="small text-secondary">{% translate "For example after a payment. An expired company opens again at once." %}</div>
+        </div>
+      </div>
+      <div class="card-body">
+        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+        <div @change="kind = $event.target.value">{% include "partials/choice_cards.html" with field=form.kind %}</div>
+        {% include "partials/field.html" with field=form.ends_at %}
+        <div x-show="kind === 'paid'">{% include "partials/field.html" with field=form.price %}</div>
+        {% include "partials/field.html" with field=form.note %}
+      </div>
+      <div class="card-footer d-flex">
+        <a href="{% url 'root:company_detail' c.public_id %}" class="btn btn-link">{% translate "Cancel" %}</a>
+        <button type="submit" class="btn btn-primary ms-auto"><i class="ti ti-device-floppy me-1"></i>{% translate "Save" %}</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

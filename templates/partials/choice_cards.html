@@ -1,0 +1,16 @@
+{# Radio buttons as cards: {% include "partials/choice_cards.html" with field=form.status %} #}
+<div class="mb-3">
+  <div class="form-label{% if field.field.required %} required{% endif %}">{{ field.label }}</div>
+  <div class="form-selectgroup form-selectgroup-boxes d-flex flex-column flex-sm-row gap-2">
+    {% for radio in field %}
+      <label class="form-selectgroup-item flex-fill">
+        {{ radio.tag }}
+        <span class="form-selectgroup-label d-flex align-items-center p-3">
+          <span class="me-3"><span class="form-selectgroup-check"></span></span>
+          <span class="text-start">{{ radio.choice_label }}</span>
+        </span>
+      </label>
+    {% endfor %}
+  </div>
+  {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+</div>

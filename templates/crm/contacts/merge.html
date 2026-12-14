@@ -1,0 +1,40 @@
+{% extends "layouts/app.html" %}
+{% load i18n crm %}
+{% block title %}{% translate "Merge contacts" %}{% endblock %}
+{% block pretitle %}<a href="{% url 'app:contacts_duplicates' %}">{% translate "Duplicates" %}</a>{% endblock %}
+{% block page_title %}{% translate "Merge contacts" %}{% endblock %}
+{% block content %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% for c in contacts %}<input type="hidden" name="ids" value="{{ c.public_id }}">{% endfor %}
+  <p class="text-secondary">{% translate "Choose the contact to keep. The others' channel identities, tasks, timeline and tags move to it, and their details fill its empty ones. The others are then removed." %}</p>
+  <div class="row row-cards">
+    {% for c in contacts %}
+      <div class="col-md-6 col-xl-4">
+        <label class="card merge-card h-100">
+          <div class="card-body">
+            <div class="d-flex align-items-center gap-2 mb-3">
+              <input type="radio" class="form-check-input mt-0" name="primary" value="{{ c.public_id }}"{% if forloop.first %} checked{% endif %}>
+              <span class="fw-semibold">{{ c.full_name }}</span>
+              <span class="badge bg-{{ c.lifecycle_stage|stage_color }}-lt ms-auto">{{ c.get_lifecycle_stage_display }}</span>
+            </div>
+            <dl class="detail-list detail-list-sm mb-0">
+              <dt>{% translate "Mobile" %}</dt><dd class="font-monospace">{{ c.mobile|default:"—" }}</dd>
+              <dt>{% translate "Email" %}</dt><dd>{{ c.email|default:"—" }}</dd>
+              <dt>{% translate "Account" %}</dt><dd>{{ c.account.name|default:"—" }}</dd>
+              <dt>{% translate "Owner" %}</dt><dd>{{ c.owner.full_name|default:"—" }}</dd>
+              <dt>{% translate "Tags" %}</dt><dd>{% for t in c.tags.all %}<span class="badge bg-{{ t.color }}-lt me-1">{{ t.name }}</span>{% empty %}—{% endfor %}</dd>
+              <dt>{% translate "Timeline" %}</dt><dd>{{ c.activity_count }}</dd>
+              <dt>{% translate "Added" %}</dt><dd>{{ c.created_at|date:"d M Y" }}</dd>
+            </dl>
+          </div>
+        </label>
+      </div>
+    {% endfor %}
+  </div>
+  <div class="d-flex mt-3">
+    <a href="{% url 'app:contacts_duplicates' %}" class="btn btn-link">{% translate "Cancel" %}</a>
+    <button type="submit" class="btn btn-primary ms-auto" data-confirm="{% translate 'Merge these contacts? This cannot be undone.' %}"><i class="ti ti-arrows-join me-1"></i>{% translate "Merge" %}</button>
+  </div>
+</form>
+{% endblock %}

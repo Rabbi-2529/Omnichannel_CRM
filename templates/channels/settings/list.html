@@ -1,0 +1,50 @@
+{% extends "company_admin/_layout.html" %}
+{% load i18n inbox %}
+{% block title %}{% translate "Channels" %}{% endblock %}
+{% block page_title %}{% translate "Channels" %}{% endblock %}
+{% block page_actions %}
+  <a href="{% url 'app:settings_channel_add' %}" class="btn btn-primary"><i class="ti ti-plus me-1"></i>{% translate "Connect a channel" %}</a>
+{% endblock %}
+{% block settings %}
+<div id="channel-list" data-rt-refresh="channels.changed">
+  <div class="card mb-3">
+    <div class="card-body d-flex align-items-center gap-3 py-3">
+      <i class="ti ti-plug-connected fs-2 text-primary"></i>
+      <div class="flex-fill">
+        <div class="fw-medium">{% blocktranslate with used=used limit=limit %}{{ used }} of {{ limit }} channels in use{% endblocktranslate %}</div>
+        <div class="progress progress-sm mt-1" role="progressbar" aria-valuenow="{{ used }}" aria-valuemin="0" aria-valuemax="{{ limit }}">
+          <div class="progress-bar" style="width: {% widthratio used limit 100 %}%"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <table class="table table-vcenter card-table" data-datatable data-order='[[0, "asc"]]' data-empty="{% translate 'No channels yet. Connect one to start receiving messages.' %}">
+      <thead><tr>
+        <th>{% translate "Channel" %}</th><th>{% translate "Account" %}</th><th>{% translate "Status" %}</th>
+        <th>{% translate "Open conversations" %}</th><th data-orderable="false" data-class-name="w-1 text-end"></th>
+      </tr></thead>
+      <tbody>
+        {% for c in channels %}
+          <tr>
+            <td data-order="{{ c.type }} {{ c.name }}">
+              <div class="d-flex align-items-center gap-2">
+                <span class="channel-icon bg-{{ c.type|channel_color }}" style="width:2rem;height:2rem;font-size:1rem;border-radius:.6rem"><i class="ti {{ c.type|channel_icon }}"></i></span>
+                <div><a href="{% url 'app:settings_channel' c.public_id %}" class="fw-medium">{{ c.name }}</a><div class="small text-secondary">{{ c.get_type_display }}</div></div>
+              </div>
+            </td>
+            <td class="text-secondary small">{{ c.external_id|default:"—"|truncatechars:40 }}{% if c.default_team %}<div><i class="ti ti-users-group"></i> {{ c.default_team.name }}</div>{% endif %}</td>
+            <td>
+              {% if c.status == "connected" %}<span class="badge bg-green-lt"><span class="status-dot status-green me-1"></span>{% translate "Working" %}</span>
+              {% elif c.status == "error" %}<span class="badge bg-red-lt" title="{{ c.last_error }}"><i class="ti ti-alert-triangle me-1"></i>{% translate "Needs attention" %}</span>
+              {% else %}<span class="badge bg-secondary-lt">{% translate "Off" %}</span>{% endif %}
+            </td>
+            <td>{{ c.open_count }}</td>
+            <td><a href="{% url 'app:settings_channel' c.public_id %}" class="btn btn-sm"><i class="ti ti-settings me-1"></i>{% translate "Settings" %}</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

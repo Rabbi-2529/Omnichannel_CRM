@@ -1,0 +1,13 @@
+{% extends "layouts/panel.html" %}
+{% load static i18n %}
+{% block brand %}
+  {% include "partials/brand_mark.html" %}
+  <span class="brand-text">
+    {% if not brand_logo_has_name %}<span class="brand-name">{{ brand_name }}</span>{% endif %}
+    <span class="brand-sub"><i class="ti ti-shield-lock"></i> {% translate "Root panel" %}</span>
+  </span>
+{% endblock %}
+{% block menu_label %}{% translate "Platform" %}{% endblock %}
+{% block header_left %}
+  <span class="context-chip context-chip-root"><i class="ti ti-shield-lock"></i>{% translate "Root panel" %}</span>
+{% endblock %}

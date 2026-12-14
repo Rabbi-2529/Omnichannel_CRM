@@ -1,0 +1,40 @@
+{% load i18n inbox %}{% for kind, at, item in items %}{% ifchanged at.date %}<div class="thread-day" data-day="{{ at|date:'Y-m-d' }}"><span>{{ at|day_label }}</span></div>{% endifchanged %}{% if kind == "e" %}
+<div class="thread-event" data-event="{{ item.public_id }}"><i class="ti {{ item|event_icon }}"></i> {% event_text item %} · <time datetime="{{ item.created_at|date:'c' }}">{{ item.created_at|time:"H:i" }}</time></div>{% else %}{% with m=item %}
+<div class="msg msg-{{ m.direction }}{% if m.is_note %} msg-note{% endif %}{% if m.status == 'failed' %} msg-failed{% endif %}{% if m.sender_type == 'bot' %} msg-bot{% endif %}" id="msg-{{ m.public_id }}" data-message="{{ m.public_id }}" data-status="{{ m.status }}"{% if m.client_id %} data-client="{{ m.client_id }}"{% endif %}>
+  {% if m.direction == "in" %}<span class="avatar avatar-xs msg-avatar">{{ conversation.contact.full_name|initials }}</span>{% endif %}
+  <div class="msg-bubble">
+    {% if m.is_note %}<div class="msg-label"><i class="ti ti-lock"></i> {% translate "Internal note" %}</div>{% elif m.kind == "template" %}<div class="msg-label"><i class="ti ti-template"></i> {% translate "Template" %}</div>{% elif m.payload.away %}<div class="msg-label"><i class="ti ti-moon"></i> {% translate "Away message" %}</div>{% endif %}
+    {% for a in m.attachments.all %}
+      {% if not a.file %}
+        <div class="msg-file is-loading"><span class="spinner-border spinner-border-sm me-2"></span>{% translate "Getting the file…" %}</div>
+      {% elif a.is_image %}
+        <a href="{% url 'app:inbox_file' a.public_id %}" target="_blank" rel="noopener" class="msg-image"><img src="{% url 'app:inbox_file' a.public_id %}" alt="{{ a.original_name }}" loading="lazy"></a>
+      {% elif a.is_audio %}
+        <audio controls preload="none" src="{% url 'app:inbox_file' a.public_id %}" class="msg-audio"></audio>
+      {% elif a.is_video %}
+        <video controls preload="metadata" src="{% url 'app:inbox_file' a.public_id %}" class="msg-video"></video>
+      {% else %}
+        <a href="{% url 'app:inbox_file' a.public_id %}?download=1" class="msg-file"><i class="ti ti-file-text"></i><span><span class="d-block text-truncate">{{ a.original_name }}</span><small>{{ a.size|filesize }}</small></span><i class="ti ti-download ms-auto"></i></a>
+      {% endif %}
+    {% endfor %}
+    {% if m.kind == "location" and m.payload.location %}
+      <a class="msg-file" href="https://www.openstreetmap.org/?mlat={{ m.payload.location.latitude }}&amp;mlon={{ m.payload.location.longitude }}#map=16/{{ m.payload.location.latitude }}/{{ m.payload.location.longitude }}" target="_blank" rel="noopener"><i class="ti ti-map-pin"></i><span>{% translate "Location" %}{% if m.body %}<small class="d-block">{{ m.body }}</small>{% endif %}</span><i class="ti ti-external-link ms-auto"></i></a>
+    {% elif m.body %}
+      <div class="msg-text">{{ m.body|urlize|linebreaksbr }}</div>
+    {% endif %}
+    {% if m.html %}
+      <details class="msg-email">
+        <summary>{% translate "Show the full email" %}</summary>
+        <iframe sandbox="allow-popups allow-popups-to-escape-sandbox" data-src="{% url 'app:inbox_email_html' m.public_id %}" title="{% translate 'Email' %}" loading="lazy"></iframe>
+      </details>
+    {% endif %}
+    <div class="msg-meta">
+      {% if m.direction == "out" %}<span class="msg-sender">{% if m.sender_user %}{{ m.sender_user.get_short_name }}{% elif m.sender_type == "bot" %}{% translate "Automatic" %}{% elif m.sender_type == "api" %}<i class="ti ti-api"></i> {% translate "API" %}{% if m.payload.api_key %}: {{ m.payload.api_key }}{% endif %}{% else %}{% translate "Sent elsewhere" %}{% endif %}</span> · {% endif %}
+      <time datetime="{{ m.created_at|date:'c' }}" title="{{ m.created_at }}">{{ m.created_at|time:"H:i" }}</time>
+      {% if m.direction == "out" and not m.is_note %}<span class="msg-status status-{{ m.status }}" title="{{ m.status|status_text }}"><i class="ti {{ m.status|status_icon }}"></i></span>{% endif %}
+    </div>
+    {% if m.status == "failed" %}
+      <div class="msg-error"><i class="ti ti-alert-triangle"></i> {{ m.error|default:_("Not sent.") }} <button type="button" class="btn btn-link btn-sm p-0 ms-1" data-retry="{{ m.public_id }}">{% translate "Try again" %}</button></div>
+    {% endif %}
+  </div>
+</div>{% endwith %}{% endif %}{% endfor %}

@@ -1,0 +1,96 @@
+{% extends "layouts/app.html" %}
+{% load i18n rbac %}
+{% block title %}{% translate "Tasks" %}{% endblock %}
+{% block pretitle %}{% translate "CRM" %}{% endblock %}
+{% block page_title %}{% translate "Tasks" %}{% endblock %}
+{% block page_actions %}
+  <a href="{% url 'app:task_create' %}" class="btn btn-primary"><i class="ti ti-plus me-1"></i>{% translate "New task" %}</a>
+{% endblock %}
+{% block content %}
+<div class="row row-cards mb-3" id="task-counts" data-rt-refresh="crm.tasks.changed">
+  <div class="col-sm-4">
+    <div class="card stat-card"><div class="card-body">
+      <span class="stat-icon bg-primary-lt text-primary"><i class="ti ti-checklist"></i></span>
+      <div><div class="stat-label">{% translate "My open tasks" %}</div><div class="stat-value">{{ counts.open }}</div></div>
+    </div></div>
+  </div>
+  <div class="col-sm-4">
+    <div class="card stat-card"><div class="card-body">
+      <span class="stat-icon bg-yellow-lt text-yellow"><i class="ti ti-calendar-event"></i></span>
+      <div><div class="stat-label">{% translate "Due today" %}</div><div class="stat-value">{{ counts.today }}</div></div>
+    </div></div>
+  </div>
+  <div class="col-sm-4">
+    <div class="card stat-card"><div class="card-body">
+      <span class="stat-icon bg-red-lt text-red"><i class="ti ti-alarm"></i></span>
+      <div><div class="stat-label">{% translate "Overdue" %}</div><div class="stat-value">{{ counts.overdue }}</div></div>
+    </div></div>
+  </div>
+</div>
+<div class="card">
+  <form id="task-filters" autocomplete="off">
+    <input type="hidden" name="view" value="{{ filters.view|default:'mine' }}">
+    <input type="hidden" name="status" value="{{ filters.status|default:'open' }}">
+    <div class="card-header flex-wrap gap-3 border-0 pb-0">
+      <ul class="nav nav-pills status-pills">
+        {% with view=filters.view|default:"mine" %}
+        <li class="nav-item"><a class="nav-link{% if view == 'mine' %} active{% endif %}" href="?view=mine" data-filter-name="view" data-filter-value="mine">{% translate "Mine" %}</a></li>
+        <li class="nav-item"><a class="nav-link{% if view == 'created' %} active{% endif %}" href="?view=created" data-filter-name="view" data-filter-value="created">{% translate "Given by me" %}</a></li>
+        {% if user|can:"tasks.view_all" %}
+          <li class="nav-item"><a class="nav-link{% if view == 'unassigned' %} active{% endif %}" href="?view=unassigned" data-filter-name="view" data-filter-value="unassigned">{% translate "Nobody's" %}</a></li>
+          <li class="nav-item"><a class="nav-link{% if view == 'all' %} active{% endif %}" href="?view=all" data-filter-name="view" data-filter-value="all">{% translate "Everyone's" %}</a></li>
+        {% endif %}
+        {% endwith %}
+      </ul>
+      <ul class="nav nav-pills status-pills ms-md-auto">
+        {% with status=filters.status|default:"open" %}
+        <li class="nav-item"><a class="nav-link{% if status == 'open' %} active{% endif %}" href="?status=open" data-filter-name="status" data-filter-value="open">{% translate "Open" context "task status" %}</a></li>
+        <li class="nav-item"><a class="nav-link{% if status == 'today' %} active{% endif %}" href="?status=today" data-filter-name="status" data-filter-value="today">{% translate "Due today" %}</a></li>
+        <li class="nav-item"><a class="nav-link{% if status == 'overdue' %} active{% endif %}" href="?status=overdue" data-filter-name="status" data-filter-value="overdue">{% translate "Overdue" %}</a></li>
+        <li class="nav-item"><a class="nav-link{% if status == 'done' %} active{% endif %}" href="?status=done" data-filter-name="status" data-filter-value="done">{% translate "Done" %}</a></li>
+        <li class="nav-item"><a class="nav-link{% if status == 'any' %} active{% endif %}" href="?status=any" data-filter-name="status" data-filter-value="any">{% translate "All" %}</a></li>
+        {% endwith %}
+      </ul>
+    </div>
+    <div class="card-body border-bottom">
+      <div class="row g-2">
+        <div class="col-md">
+          <div class="input-icon">
+            <span class="input-icon-addon"><i class="ti ti-search"></i></span>
+            <input type="search" id="task-search" class="form-control" value="{{ filters.q }}" placeholder="{% translate 'Task, details or contact' %}" aria-label="{% translate 'Search' %}">
+          </div>
+        </div>
+        <div class="col-md-3">
+          <select name="priority" class="form-select" aria-label="{% translate 'Priority' %}">
+            <option value="">{% translate "Any priority" %}</option>
+            {% for value, label in priorities %}<option value="{{ value }}"{% if filters.priority == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>
+        </div>
+        {% if people %}
+        <div class="col-md-3">
+          <select name="person" class="form-select" aria-label="{% translate 'Who does it' %}">
+            <option value="">{% translate "Anyone" %}</option>
+            {% for person in people %}<option value="{{ person.public_id }}"{% if filters.person == person.public_id|stringformat:"s" %} selected{% endif %}>{{ person.full_name }}</option>{% endfor %}
+          </select>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </form>
+  <table class="table table-vcenter card-table" data-datatable data-source="{% url 'app:tasks' %}"
+         data-filters="#task-filters" data-search="#task-search" data-order='[[4, "asc"]]'
+         data-rt-reload="crm.tasks.changed" data-empty="{% translate 'No tasks here.' %}">
+    <thead>
+      <tr>
+        <th data-orderable="false" data-class-name="w-1" data-priority="1"></th>
+        <th data-priority="1">{% translate "Task" %}</th>
+        <th>{% translate "Contact" %}</th>
+        <th>{% translate "Who does it" %}</th>
+        <th data-priority="2">{% translate "Due" %}</th>
+        <th>{% translate "Priority" %}</th>
+        <th data-orderable="false" data-class-name="w-1 text-end"></th>
+      </tr>
+    </thead>
+  </table>
+</div>
+{% endblock %}

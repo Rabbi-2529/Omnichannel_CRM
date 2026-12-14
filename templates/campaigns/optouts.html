@@ -1,0 +1,15 @@
+{% extends "layouts/app.html" %}
+{% load i18n %}
+{% block title %}{% translate "Opt-outs" %}{% endblock %}
+{% block pretitle %}<a href="{% url 'app:campaigns' %}">{% translate "Campaigns" %}</a>{% endblock %}
+{% block page_title %}{% translate "Opt-outs" %}{% endblock %}
+{% block content %}
+<div class="alert alert-info"><i class="ti ti-shield-check me-1"></i>{% blocktranslate trimmed %}These contacts said no (by writing STOP, with the unsubscribe link, or by hand). Campaigns skip them on that channel. Chat replies still work.{% endblocktranslate %}</div>
+<div class="card">
+  <div class="card-header"><input type="search" id="optout-search" class="form-control" placeholder="{% translate 'Name or number' %}" aria-label="{% translate 'Search' %}"></div>
+  <table class="table table-vcenter card-table" data-datatable data-source="{% url 'app:campaign_optouts' %}" data-search="#optout-search"
+         data-order='[[3, "desc"]]' data-empty="{% translate 'Nobody has said no.' %}">
+    <thead><tr><th>{% translate "Contact" %}</th><th>{% translate "Channel" %}</th><th>{% translate "How" %}</th><th>{% translate "When" %}</th><th data-orderable="false" data-class-name="w-1"></th></tr></thead>
+  </table>
+</div>
+{% endblock %}

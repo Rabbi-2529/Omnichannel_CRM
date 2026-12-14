@@ -1,0 +1,13 @@
+{% extends "layouts/app.html" %}
+{% load i18n %}
+{% block title %}{% translate "Subscription expired" %}{% endblock %}
+{% block page_title %}{% translate "Subscription expired" %}{% endblock %}
+{% block content %}
+<div class="empty">
+  <div class="empty-icon"><i class="ti ti-calendar-x" style="font-size: 3rem"></i></div>
+  <p class="empty-title">{% translate "Your subscription has expired" %}</p>
+  <p class="empty-subtitle text-secondary">
+    {% translate "Your team cannot use the CRM until it is renewed. Your data is safe. Please contact support to renew; online payment arrives in a later update." %}
+  </p>
+</div>
+{% endblock %}

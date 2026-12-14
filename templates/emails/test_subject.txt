@@ -1,0 +1,1 @@
+{% load i18n %}{% blocktranslate trimmed with brand=brand_name %}Test email from {{ brand }}{% endblocktranslate %}

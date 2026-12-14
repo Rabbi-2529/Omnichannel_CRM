@@ -1,0 +1,90 @@
+{% extends "layouts/app.html" %}
+{% load i18n %}
+{% block title %}{% translate "Menu bot" %}{% endblock %}
+{% block pretitle %}<a href="{% url 'app:automation' %}">{% translate "Automation" %}</a>{% endblock %}
+{% block page_title %}{% translate "Menu bot" %}{% endblock %}
+{% block content %}
+{{ form.builder_options|json_script:"bot-options" }}
+<div class="row row-cards">
+  <div class="col-lg-7">
+    <form method="post" novalidate x-data="menuBot()" x-init="start()">
+      {% csrf_token %}
+      <input type="hidden" name="options_json" :value="json()">
+      {% if form.non_field_errors %}<div class="alert alert-danger">{% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}</div>{% endif %}
+      <div class="card mb-3">
+        <div class="card-body">
+          {% include "partials/field.html" with field=form.is_active switch=True %}
+          {% include "partials/field.html" with field=form.channels %}
+          <div class="mb-3">
+            <label class="form-label" for="{{ form.greeting.id_for_label }}">{{ form.greeting.label }}</label>
+            <textarea name="greeting" id="{{ form.greeting.id_for_label }}" rows="3" maxlength="1000" class="form-control" x-model="greeting">{{ form.greeting.value|default:"" }}</textarea>
+          </div>
+        </div>
+      </div>
+      <div class="card mb-3">
+        <div class="card-header"><h3 class="card-title"><i class="ti ti-list-numbers me-2 text-primary"></i>{% translate "Choices" %}</h3></div>
+        <div class="list-group list-group-flush">
+          <template x-for="(o, index) in options" :key="o.uid">
+            <div class="list-group-item">
+              <div class="row g-2 align-items-center">
+                <div class="col-2"><input type="text" class="form-control text-center" maxlength="10" x-model="o.key" aria-label="{% translate 'Number' %}"></div>
+                <div class="col"><input type="text" class="form-control" maxlength="80" x-model="o.label" placeholder="{% translate 'Sales' %}" aria-label="{% translate 'Name' %}"></div>
+                <div class="col-md-4">
+                  <select class="form-select" data-no-select2 x-model="o.team" aria-label="{% translate 'Team' %}">
+                    <option value="">{% translate "No team change" %}</option>
+                    {% for value, label in teams %}<option value="{{ value }}" :selected="o.team === '{{ value }}'">{{ label }}</option>{% endfor %}
+                  </select>
+                </div>
+                <div class="col-auto"><button type="button" class="btn btn-icon btn-ghost-danger" @click="options.splice(index, 1)" title="{% translate 'Remove' %}" aria-label="{% translate 'Remove' %}"><i class="ti ti-x"></i></button></div>
+              </div>
+            </div>
+          </template>
+        </div>
+        <div class="card-footer"><button type="button" class="btn btn-sm" @click="add()"><i class="ti ti-plus me-1"></i>{% translate "Add a choice" %}</button></div>
+      </div>
+      <div class="card">
+        <div class="card-body">
+          {% include "partials/field.html" with field=form.invalid_reply %}
+          {% include "partials/field.html" with field=form.after_choice wrap="mb-0" %}
+        </div>
+        <div class="card-footer d-flex">
+          <a href="{% url 'app:automation' %}" class="btn btn-link">{% translate "Cancel" %}</a>
+          <button type="submit" class="btn btn-primary ms-auto"><i class="ti ti-device-floppy me-1"></i>{% translate "Save" %}</button>
+        </div>
+      </div>
+      <template x-teleport="#bot-preview">
+        <div class="campaign-phone"><div class="campaign-bubble" style="white-space: pre-line" x-text="preview()"></div></div>
+      </template>
+    </form>
+  </div>
+  <div class="col-lg-5">
+    <div class="card position-sticky" style="top: 1rem">
+      <div class="card-header"><h3 class="card-title"><i class="ti ti-eye me-2 text-primary"></i>{% translate "What the customer sees" %}</h3></div>
+      <div class="card-body" id="bot-preview"></div>
+      <div class="card-footer small text-secondary">{% blocktranslate trimmed %}Only new conversations that nobody has taken get the menu. The answer (“1”, or the name) sends the conversation to that team, and auto-assign picks a person. After two wrong answers the bot steps aside. Email never gets the menu.{% endblocktranslate %}</div>
+    </div>
+  </div>
+</div>
+<script nonce="{{ csp_nonce }}">
+  function menuBot() {
+    var uid = 0;
+    return {
+      greeting: "", options: [],
+      start: function () {
+        this.greeting = this.$root.querySelector("[name=greeting]").value;
+        this.options = JSON.parse(document.getElementById("bot-options").textContent).map(function (o) { return Object.assign({ uid: ++uid }, o); });
+        if (!this.options.length) { this.add(); this.add(); }
+      },
+      add: function () { this.options.push({ uid: ++uid, key: String(this.options.length + 1), label: "", team: "" }); },
+      json: function () {
+        return JSON.stringify(this.options.map(function (o) { return { key: o.key, label: o.label, team: o.team }; }));
+      },
+      preview: function () {
+        var lines = this.greeting.trim() ? [this.greeting.trim()] : [];
+        this.options.forEach(function (o) { if (o.key || o.label) lines.push(o.key + " - " + o.label); });
+        return lines.join("\n");
+      },
+    };
+  }
+</script>
+{% endblock %}

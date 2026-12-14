@@ -1,0 +1,64 @@
+{% extends "layouts/app.html" %}
+{% load i18n static sales %}
+{% block title %}{% translate "Deals" %}{% endblock %}
+{% block pretitle %}{% translate "Sales" %}{% endblock %}
+{% block page_title %}{% translate "Deals" %}{% endblock %}
+{% block page_actions %}
+  <div class="btn-list">
+    <div class="btn-group" role="group" aria-label="{% translate 'View' %}">
+      <a href="{% url 'app:deals' %}" class="btn active" aria-current="page"><i class="ti ti-layout-kanban me-1"></i>{% translate "Board" %}</a>
+      <a href="{% url 'app:deal_list' %}" class="btn"><i class="ti ti-list me-1"></i>{% translate "List" %}</a>
+    </div>
+    <a href="{% url 'app:deal_create' %}?pipeline={{ pipeline.public_id }}" class="btn btn-primary"><i class="ti ti-plus me-1"></i>{% translate "New deal" %}</a>
+  </div>
+{% endblock %}
+{% block content %}
+<form id="board-filters" method="get" class="card mb-3" autocomplete="off">
+  <div class="card-body py-2">
+    <div class="row g-2 align-items-center">
+      {% if pipelines|length > 1 %}
+        <div class="col-md-auto">
+          <select name="pipeline" class="form-select" data-no-select2 data-autosubmit="plain" aria-label="{% translate 'Pipeline' %}">
+            {% for p in pipelines %}<option value="{{ p.public_id }}"{% if p.pk == pipeline.pk %} selected{% endif %}>{{ p.name }}</option>{% endfor %}
+          </select>
+        </div>
+      {% else %}<input type="hidden" name="pipeline" value="{{ pipeline.public_id }}">{% endif %}
+      <div class="col-md">
+        <div class="input-icon">
+          <span class="input-icon-addon"><i class="ti ti-search"></i></span>
+          <input type="search" name="q" value="{{ filters.q }}" class="form-control" placeholder="{% translate 'Deal, contact or account' %}" aria-label="{% translate 'Search' %}">
+        </div>
+      </div>
+      {% if people %}
+        <div class="col-md-3">
+          <select name="owner" class="form-select" data-no-select2 data-autosubmit="plain" aria-label="{% translate 'Owner' %}">
+            <option value="">{% translate "Everyone's deals" %}</option>
+            <option value="me"{% if filters.owner == "me" %} selected{% endif %}>{% translate "My deals" %}</option>
+            <option value="none"{% if filters.owner == "none" %} selected{% endif %}>{% translate "Nobody's" %}</option>
+            {% for person in people %}<option value="{{ person.public_id }}"{% if filters.owner == person.public_id|stringformat:"s" %} selected{% endif %}>{{ person.full_name }}</option>{% endfor %}
+          </select>
+        </div>
+      {% endif %}
+      <div class="col-auto"><button class="btn"><i class="ti ti-filter me-1"></i>{% translate "Show" %}</button></div>
+    </div>
+  </div>
+</form>
+{% include "sales/_board.html" %}
+
+<div class="modal modal-blur fade" id="lost-modal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-sm modal-dialog-centered">
+    <form class="modal-content" id="lost-form">
+      <div class="modal-body">
+        <div class="modal-title">{% translate "Why was it lost?" %}</div>
+        <input type="text" name="lost_reason" class="form-control" maxlength="255" list="lost-reasons" placeholder="{% translate 'For example: price too high' %}">
+        <datalist id="lost-reasons">{% for reason in lost_reasons %}<option value="{{ reason }}">{% endfor %}</datalist>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-link link-secondary me-auto" data-bs-dismiss="modal">{% translate "Cancel" %}</button>
+        <button type="submit" class="btn btn-danger">{% translate "Mark as lost" %}</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/sales.js' %}" defer></script>{% endblock %}

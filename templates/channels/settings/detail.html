@@ -1,0 +1,168 @@
+{% extends "company_admin/_layout.html" %}
+{% load i18n inbox %}
+{% block title %}{{ channel.name }}{% endblock %}
+{% block page_title %}<span class="channel-icon bg-{{ channel.type|channel_color }} me-2" style="width:2rem;height:2rem;font-size:1rem;border-radius:.6rem"><i class="ti {{ channel.type|channel_icon }}"></i></span>{{ channel.name }}{% endblock %}
+{% block page_actions %}
+  <a href="{% url 'app:settings_channels' %}" class="btn"><i class="ti ti-arrow-left me-1"></i>{% translate "All channels" %}</a>
+{% endblock %}
+{% block settings %}
+<div class="card mb-3" id="channel-status" data-rt-refresh="channels.changed" data-rt-match="{{ channel.public_id }}">
+  <div class="card-body d-flex flex-wrap align-items-center gap-3">
+    <div class="flex-fill">
+      {% if channel.status == "connected" %}
+        <div class="fw-semibold text-green"><span class="status-dot status-dot-animated status-green me-2"></span>{% translate "Working" %}</div>
+      {% elif channel.status == "error" %}
+        <div class="fw-semibold text-red"><i class="ti ti-alert-triangle me-1"></i>{% translate "Needs attention" %}</div>
+        <div class="small text-secondary">{{ channel.last_error }}</div>
+      {% else %}
+        <div class="fw-semibold text-secondary"><i class="ti ti-power me-1"></i>{% translate "Off: nothing is received or sent" %}</div>
+      {% endif %}
+      <div class="small text-secondary mt-1">
+        {{ channel.get_type_display }}{% if channel.external_id %} · {{ channel.external_id }}{% endif %}
+        {% if channel.settings.username %} · @{{ channel.settings.username }}{% endif %}
+        · {% blocktranslate with open=open_count total=total_count %}{{ open }} open of {{ total }} conversations{% endblocktranslate %}
+        {% if channel.last_checked_at %} · {% translate "checked" %} {{ channel.last_checked_at|timesince }} {% translate "ago" %}{% endif %}
+      </div>
+    </div>
+    <div class="btn-list">
+      {% if channel.type != "webchat" and channel.status != "disabled" %}
+        <form method="post" action="{% url 'app:settings_channel_test' channel.public_id %}">{% csrf_token %}<button class="btn"><i class="ti ti-plug-connected me-1"></i>{% translate "Check now" %}</button></form>
+      {% endif %}
+      {% if channel.type == "sms" %}
+        <form method="post" action="{% url 'app:settings_channel_balance' channel.public_id %}">{% csrf_token %}<button class="btn"><i class="ti ti-coin me-1"></i>{% translate "Balance" %}</button></form>
+      {% endif %}
+      <form method="post" action="{% url 'app:settings_channel_toggle' channel.public_id %}">{% csrf_token %}
+        {% if channel.status == "disabled" %}
+          <input type="hidden" name="enable" value="1"><button class="btn btn-success"><i class="ti ti-power me-1"></i>{% translate "Turn on" %}</button>
+        {% else %}
+          <input type="hidden" name="enable" value="0"><button class="btn btn-outline-warning" data-confirm="{% translate 'Turn this channel off? Nothing is received or sent until it is on again.' %}"><i class="ti ti-power me-1"></i>{% translate "Turn off" %}</button>
+        {% endif %}
+      </form>
+    </div>
+  </div>
+</div>
+
+{% if channel.type == "webchat" %}
+  <div class="card mb-3">
+    <div class="card-header"><h3 class="card-title"><i class="ti ti-code me-2"></i>{% translate "Put the chat on your website" %}</h3></div>
+    <div class="card-body">
+      <p class="text-secondary">{% blocktranslate with tag="</body>"|force_escape %}Copy this line into every page, just before {{ tag }}. The chat bubble appears at once.{% endblocktranslate %}</p>
+      <div class="position-relative">
+        <pre class="embed-code" id="embed-code">&lt;script src="{{ embed_url }}" async&gt;&lt;/script&gt;</pre>
+        <button type="button" class="btn btn-sm position-absolute top-0 end-0 m-2" data-copy="#embed-code" data-copied="{% translate 'Copied' %}"><i class="ti ti-copy me-1"></i><span data-copy-label>{% translate "Copy" %}</span></button>
+      </div>
+    </div>
+  </div>
+  <form method="post" class="card mb-3" novalidate
+        x-data="{ c: {}, read() { const f = $el; this.c = { color: f.color.value, title: f.title.value, greeting: f.greeting.value, launcher: f.launcher_text.value, position: f.position.value }; } }"
+        x-init="read()" @input="read()" @change="read()">
+    {% csrf_token %}
+    <input type="hidden" name="part" value="widget">
+    <div class="card-header"><h3 class="card-title"><i class="ti ti-palette me-2"></i>{% translate "Look and questions" %}</h3></div>
+    <div class="card-body">
+      {% if widget_form.non_field_errors %}<div class="alert alert-danger">{{ widget_form.non_field_errors|join:" " }}</div>{% endif %}
+      <div class="row g-4">
+        <div class="col-xl-7">
+          <div class="row">
+            <div class="col-md-8">{% include "partials/field.html" with field=widget_form.title %}</div>
+            <div class="col-md-4">{% include "partials/field.html" with field=widget_form.color %}</div>
+            <div class="col-12">{% include "partials/field.html" with field=widget_form.greeting %}</div>
+            <div class="col-md-7">{% include "partials/field.html" with field=widget_form.launcher_text %}</div>
+            <div class="col-md-5">{% include "partials/field.html" with field=widget_form.position %}</div>
+            <div class="col-md-7">{% include "partials/field.html" with field=widget_form.language %}</div>
+            <div class="col-12">{% include "partials/field.html" with field=widget_form.show_agent_names switch=True %}</div>
+          </div>
+          <fieldset class="form-fieldset">
+            <legend class="fs-5 fw-semibold">{% translate "Before the chat" %}</legend>
+            {% include "partials/field.html" with field=widget_form.prechat_enabled switch=True %}
+            <div class="row">
+              <div class="col-12 col-xxl-4">{% include "partials/field.html" with field=widget_form.prechat_name %}</div>
+              <div class="col-12 col-xxl-4">{% include "partials/field.html" with field=widget_form.prechat_email %}</div>
+              <div class="col-12 col-xxl-4">{% include "partials/field.html" with field=widget_form.prechat_mobile %}</div>
+            </div>
+          </fieldset>
+          {% include "partials/field.html" with field=widget_form.offline_message %}
+          {% include "partials/field.html" with field=widget_form.allowed_domains_text %}
+        </div>
+        <div class="col-xl-5">
+          <div class="form-label">{% translate "Preview" %}</div>
+          <div class="widget-preview" aria-hidden="true">
+            <div class="widget-preview-panel" :style="c.position === 'left' ? 'left:1rem' : 'right:1rem'">
+              <div class="widget-preview-head" :style="'background:' + c.color">
+                <div class="fw-semibold" x-text="c.title"></div>
+                <div class="small opacity-75">{% translate "We reply in a few minutes" %}</div>
+              </div>
+              <div class="widget-preview-body"><span class="widget-preview-bubble" x-text="c.greeting"></span></div>
+            </div>
+            <div class="widget-preview-launcher" :style="c.position === 'left' ? 'left:1rem' : 'right:1rem; flex-direction: row-reverse'">
+              <span class="dot" :style="'background:' + c.color"><i class="ti ti-message-circle"></i></span>
+              <span class="label" x-show="c.launcher" x-text="c.launcher"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-footer d-flex"><button type="submit" class="btn btn-primary ms-auto"><i class="ti ti-device-floppy me-1"></i>{% translate "Save" %}</button></div>
+  </form>
+{% endif %}
+
+<form method="post" class="card mb-3" novalidate autocomplete="off">
+  {% csrf_token %}
+  <input type="hidden" name="part" value="channel">
+  <div class="card-header"><h3 class="card-title"><i class="ti ti-settings me-2"></i>{% translate "Connection" %}</h3></div>
+  <div class="card-body">
+    <p class="text-secondary small">{{ hint }}</p>
+    {% with channel_type=channel.type %}{% include "channels/settings/_fields.html" %}{% endwith %}
+    {% if webhook_url %}
+      <div class="small text-secondary"><i class="ti ti-webhook me-1"></i>{% translate "Telegram sends messages to" %} <code>{{ webhook_url }}</code></div>
+    {% endif %}
+    {% if meta_webhook_url %}
+      <div class="alert alert-info mb-0">
+        <div class="fw-semibold mb-1"><i class="ti ti-webhook me-1"></i>{% translate "Webhook for your Meta app" %}</div>
+        <div class="small">{% translate "Callback URL" %}: <code>{{ meta_webhook_url }}</code></div>
+        <div class="small">{% translate "Verify token: the META_VERIFY_TOKEN value of this server (ask the platform admin)." %}</div>
+        <div class="small">{% if channel.type == "whatsapp" %}{% translate "Subscribe to: messages." %}{% else %}{% translate "Subscribe to: messages, message_echoes, message_deliveries, message_reads, messaging_postbacks." %}{% endif %}</div>
+      </div>
+    {% endif %}
+  </div>
+  <div class="card-footer d-flex"><button type="submit" class="btn btn-primary ms-auto"><i class="ti ti-device-floppy me-1"></i>{% if channel.type == "webchat" %}{% translate "Save" %}{% else %}{% translate "Save and check" %}{% endif %}</button></div>
+</form>
+
+{% if channel.type == "whatsapp" %}
+  <div class="card mb-3">
+    <div class="card-header">
+      <h3 class="card-title"><i class="ti ti-template me-2"></i>{% translate "Message templates" %}</h3>
+      <div class="card-actions">
+        <form method="post" action="{% url 'app:settings_channel_sync' channel.public_id %}">{% csrf_token %}<button class="btn btn-sm"><i class="ti ti-refresh me-1"></i>{% translate "Copy from WhatsApp" %}</button></form>
+      </div>
+    </div>
+    <div class="card-body">
+      <p class="text-secondary small">{% translate "Templates are made and approved in WhatsApp Manager. Outside the 24-hour window, only an approved template can be sent." %}</p>
+      <table class="table table-vcenter" data-datatable data-order='[[0, "asc"]]' data-empty="{% translate 'No templates copied yet.' %}">
+        <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Language" %}</th><th>{% translate "Category" %}</th><th>{% translate "Status" %}</th><th>{% translate "Text" %}</th></tr></thead>
+        <tbody>
+          {% for t in templates %}
+            <tr>
+              <td class="fw-medium">{{ t.name }}</td><td>{{ t.language }}</td><td class="small">{{ t.category }}</td>
+              <td><span class="badge bg-{% if t.status == 'approved' %}green{% elif t.status == 'pending' %}yellow{% else %}red{% endif %}-lt">{{ t.get_status_display }}</span></td>
+              <td class="small text-secondary" style="max-width: 22rem">{{ t.body|truncatechars:120 }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endif %}
+
+<div class="card border-danger-subtle">
+  <div class="card-body d-flex align-items-center gap-3">
+    <div class="flex-fill">
+      <div class="fw-semibold">{% translate "Remove this channel" %}</div>
+      <div class="small text-secondary">{% translate "Only a channel without conversations can be removed. Otherwise turn it off: its conversations stay readable." %}</div>
+    </div>
+    <form method="post" action="{% url 'app:settings_channel_delete' channel.public_id %}">{% csrf_token %}
+      <button class="btn btn-outline-danger" data-confirm="{% translate 'Remove this channel for good?' %}"{% if total_count %} disabled{% endif %}><i class="ti ti-trash me-1"></i>{% translate "Remove" %}</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

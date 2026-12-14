@@ -1,0 +1,74 @@
+{% load i18n sales crm ui %}
+<div id="deal-board" data-rt-refresh="deals.changed sales.settings" data-rt-quiet
+     data-rt-src="{% url 'app:deal_board_part' %}?{{ request.GET.urlencode }}"
+     data-error="{% translate 'The deal could not be moved. Please try again.' %}">
+  <div class="row row-cards mb-3">
+    <div class="col-6 col-lg-3"><div class="card stat-card"><div class="card-body">
+      <span class="stat-icon bg-primary-lt text-primary"><i class="ti ti-briefcase"></i></span>
+      <div><div class="stat-label">{% translate "Open deals" %}</div><div class="stat-value">{{ totals.open }}</div></div>
+    </div></div></div>
+    <div class="col-6 col-lg-3"><div class="card stat-card"><div class="card-body">
+      <span class="stat-icon bg-azure-lt text-azure"><i class="ti ti-coins"></i></span>
+      <div><div class="stat-label">{% translate "Open value" %}</div><div class="stat-value">{{ totals.total|money }}</div></div>
+    </div></div></div>
+    <div class="col-6 col-lg-3"><div class="card stat-card"><div class="card-body">
+      <span class="stat-icon bg-purple-lt text-purple"><i class="ti ti-chart-arrows-vertical"></i></span>
+      <div><div class="stat-label" title="{% translate 'Value × chance of the stage' %}">{% translate "Weighted forecast" %}</div><div class="stat-value">{{ totals.weighted|money }}</div></div>
+    </div></div></div>
+    <div class="col-6 col-lg-3"><div class="card stat-card"><div class="card-body">
+      <span class="stat-icon bg-green-lt text-green"><i class="ti ti-trophy"></i></span>
+      <div><div class="stat-label">{% translate "Won this month" %}</div><div class="stat-value">{{ totals.won_month_total|money }} <span class="small text-secondary fw-normal">({{ totals.won_month }})</span></div></div>
+    </div></div></div>
+  </div>
+  <div class="kanban" role="list" aria-label="{{ pipeline.name }}">
+    {% for col in columns %}{% with stage=col.stage %}
+      <section class="kanban-col kanban-{{ stage.kind }}" data-stage="{{ stage.public_id }}" data-kind="{{ stage.kind }}" role="listitem" aria-label="{{ stage.name }}">
+        <header class="kanban-head">
+          <div class="d-flex align-items-center gap-2">
+            <span class="kanban-dot bg-{{ stage.kind|stage_kind_color }}"></span>
+            <span class="fw-semibold text-truncate">{{ stage.name }}</span>
+            <span class="badge bg-secondary-lt ms-auto">{{ col.count }}</span>
+          </div>
+          <div class="small text-secondary d-flex justify-content-between mt-1">
+            <span>{{ col.total|money }}</span><span>{% stage_hint stage %}</span>
+          </div>
+        </header>
+        <div class="kanban-cards">
+          {% for deal in col.deals %}
+            <article class="kanban-card card" id="deal-{{ deal.public_id }}" draggable="true" data-move-url="{% url 'app:deal_move' deal.public_id %}">
+              <div class="card-body p-2">
+                <div class="d-flex align-items-start gap-1">
+                  <a href="{% url 'app:deal_detail' deal.public_id %}" class="fw-medium text-reset flex-fill min-w-0 text-break" draggable="false">{{ deal.title }}</a>
+                  <div class="dropdown">
+                    <button class="btn btn-sm btn-icon btn-ghost-secondary" data-bs-toggle="dropdown" aria-label="{% translate 'Move to' %}" title="{% translate 'Move to' %}"><i class="ti ti-arrows-right-left"></i></button>
+                    <div class="dropdown-menu dropdown-menu-end">
+                      <h6 class="dropdown-header">{% translate "Move to" %}</h6>
+                      {% for other in columns %}{% if other.stage.pk != stage.pk %}
+                        <a href="#" class="dropdown-item" data-move-to="{{ other.stage.public_id }}"><span class="kanban-dot bg-{{ other.stage.kind|stage_kind_color }} me-2"></span>{{ other.stage.name }}</a>
+                      {% endif %}{% endfor %}
+                    </div>
+                  </div>
+                </div>
+                {% if deal.contact %}<div class="small text-secondary text-truncate"><i class="ti ti-user me-1"></i>{{ deal.contact.full_name }}</div>{% elif deal.account %}<div class="small text-secondary text-truncate"><i class="ti ti-building-store me-1"></i>{{ deal.account.name }}</div>{% endif %}
+                <div class="d-flex align-items-center gap-2 mt-1 small">
+                  <span class="fw-semibold">{{ deal.value|money:deal.currency }}</span>
+                  {% if deal.expected_close and deal.status == "open" %}<span class="{% if deal.is_overdue %}text-danger{% else %}text-secondary{% endif %}" title="{% translate 'Expected to close' %}"><i class="ti ti-calendar-event"></i> {{ deal.expected_close|date:"j M" }}</span>{% endif %}
+                  {% if deal.status == "lost" and deal.lost_reason %}<span class="text-secondary text-truncate" title="{{ deal.lost_reason }}">{{ deal.lost_reason }}</span>{% endif %}
+                  {% if deal.owner %}<span class="avatar avatar-xs ms-auto" title="{{ deal.owner.full_name }}">{{ deal.owner.full_name|initials }}</span>{% endif %}
+                </div>
+              </div>
+            </article>
+          {% empty %}
+            <div class="kanban-empty">{% translate "Drop a deal here" %}</div>
+          {% endfor %}
+          {% if col.count > col.deals|length %}
+            <a href="{% url 'app:deal_list' %}?pipeline={{ pipeline.public_id }}&stage={{ stage.public_id }}" class="small d-block text-center py-1">{% blocktranslate count n=col.count %}See all {{ n }}{% plural %}See all {{ n }}{% endblocktranslate %}</a>
+          {% endif %}
+          {% if stage.kind == "open" %}
+            <a href="{% url 'app:deal_create' %}?stage={{ stage.public_id }}" class="kanban-add"><i class="ti ti-plus me-1"></i>{% translate "Add a deal" %}</a>
+          {% endif %}
+        </div>
+      </section>
+    {% endwith %}{% endfor %}
+  </div>
+</div>

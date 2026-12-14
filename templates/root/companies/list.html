@@ -1,0 +1,59 @@
+{% extends "layouts/root.html" %}
+{% load i18n rbac %}
+{% block title %}{% translate "Companies" %}{% endblock %}
+{% block pretitle %}{% translate "Root panel" %}{% endblock %}
+{% block page_title %}{% translate "Companies" %}{% endblock %}
+{% block page_actions %}
+  {% if user|can:"root.companies.create" %}
+    <a href="{% url 'root:company_create' %}" class="btn btn-primary"><i class="ti ti-plus me-1"></i>{% translate "Create company" %}</a>
+  {% endif %}
+{% endblock %}
+{% block content %}
+<div class="card">
+  <form id="company-filters" autocomplete="off">
+    <input type="hidden" name="status" value="{{ status }}">
+    <div class="card-header flex-wrap gap-3 border-0 pb-0" id="company-status-tabs" data-rt-refresh="root.companies.changed">
+      <ul class="nav nav-pills status-pills">
+        {% for value, label, count in status_tabs %}
+          <li class="nav-item">
+            <a class="nav-link{% if status == value %} active{% endif %}" href="?status={{ value }}" data-filter-name="status" data-filter-value="{{ value }}">
+              {{ label }} <span class="badge ms-1">{{ count }}</span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+    <div class="card-body border-bottom">
+      <div class="row g-2 align-items-center">
+        <div class="col-md">
+          <div class="input-icon">
+            <span class="input-icon-addon"><i class="ti ti-search"></i></span>
+            <input type="search" id="company-search" value="{{ q }}" class="form-control" placeholder="{% translate 'Name, short name, email, phone or owner email' %}" aria-label="{% translate 'Search' %}">
+          </div>
+        </div>
+        <div class="col-md-3">
+          <select name="plan" class="form-select" aria-label="{% translate 'Plan' %}" data-placeholder="{% translate 'Every plan' %}">
+            <option value="">{% translate "Every plan" %}</option>
+            {% for p in plans %}<option value="{{ p.code }}"{% if p.code == plan_code %} selected{% endif %}>{{ p.name }}</option>{% endfor %}
+          </select>
+        </div>
+      </div>
+    </div>
+  </form>
+  <table class="table table-vcenter card-table" data-datatable data-source="{% url 'root:companies' %}"
+         data-filters="#company-filters" data-search="#company-search" data-order='[[5, "desc"]]'
+         data-rt-reload="root.companies.changed root.plans.changed" data-empty="{% translate 'No company matches.' %}">
+    <thead>
+      <tr>
+        <th data-priority="1">{% translate "Company" %}</th>
+        <th>{% translate "Plan" %}</th>
+        <th data-priority="2">{% translate "Status" %}</th>
+        <th>{% translate "Users" %}</th>
+        <th>{% translate "Subscription ends" %}</th>
+        <th>{% translate "Created" %}</th>
+        <th data-orderable="false" data-class-name="w-1 text-end" data-priority="3"></th>
+      </tr>
+    </thead>
+  </table>
+</div>
+{% endblock %}

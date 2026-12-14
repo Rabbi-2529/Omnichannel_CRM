@@ -1,0 +1,9 @@
+{% load i18n sales %}{# One row of the deals table. #}
+<a href="{% url 'app:deal_detail' obj.public_id %}" class="fw-medium text-reset">{{ obj.title }}</a>
+{% if obj.account %}<div class="small text-secondary">{{ obj.account.name }}</div>{% endif %}
+<!--cell-->{% if obj.contact %}<a href="{% url 'app:contact_detail' obj.contact.public_id %}" class="text-reset">{{ obj.contact.full_name }}</a>{% else %}<span class="text-secondary">—</span>{% endif %}
+<!--cell--><span class="badge bg-{{ obj.stage.kind|stage_kind_color }}-lt">{{ obj.stage.name }}</span>{% if obj.lost_reason %}<div class="small text-secondary">{{ obj.lost_reason }}</div>{% endif %}
+<!--cell--><span class="fw-semibold">{{ obj.value|money:obj.currency }}</span>
+<!--cell-->{% if obj.expected_close %}<span class="{% if obj.is_overdue %}text-danger fw-medium{% endif %}">{{ obj.expected_close|date:"d M Y" }}</span>{% else %}<span class="text-secondary">—</span>{% endif %}
+<!--cell-->{{ obj.owner.full_name|default:"—" }}
+<!--cell--><a href="{% url 'app:deal_detail' obj.public_id %}" class="btn btn-sm"><i class="ti ti-eye me-1"></i>{% translate "Open" %}</a>

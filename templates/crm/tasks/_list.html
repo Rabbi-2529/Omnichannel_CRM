@@ -1,0 +1,22 @@
+{% load i18n crm %}{# A short task list (contact and account pages). #}
+<div class="list-group list-group-flush">
+  {% for task in tasks %}
+    <div class="list-group-item d-flex align-items-start gap-3{% if task.status == 'done' %} task-done{% endif %}">
+      <form method="post" action="{% url 'app:task_toggle' task.public_id %}" class="pt-1">{% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <input type="hidden" name="done" value="{% if task.status == 'done' %}0{% else %}1{% endif %}">
+        <button class="task-check{% if task.status == 'done' %} checked{% endif %}" title="{% if task.status == 'done' %}{% translate 'Open again' %}{% else %}{% translate 'Mark as done' %}{% endif %}" aria-label="{% if task.status == 'done' %}{% translate 'Open again' %}{% else %}{% translate 'Mark as done' %}{% endif %}"><i class="ti ti-check"></i></button>
+      </form>
+      <div class="flex-fill min-w-0">
+        <a href="{% url 'app:task_detail' task.public_id %}" class="fw-medium text-reset task-title">{{ task.title }}</a>
+        <div class="small text-secondary">
+          {% if task.due_at %}<span class="{% if task.is_overdue %}text-danger fw-medium{% endif %}"><i class="ti ti-calendar-due me-1"></i>{{ task.due_at|date:"d M H:i" }}</span> · {% endif %}
+          {{ task.assigned_to.full_name|default:_("Nobody yet") }}
+          {% if task.priority != "normal" %} · <span class="text-{{ task.priority|priority_color }}">{{ task.get_priority_display }}</span>{% endif %}
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <div class="list-group-item text-secondary">{% translate "No tasks." %}</div>
+  {% endfor %}
+</div>

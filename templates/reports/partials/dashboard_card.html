@@ -1,0 +1,20 @@
+{% load i18n reports %}
+<div class="col-12" id="co-reports" data-rt-refresh="inbox.conversation" data-rt-src="{% url 'app:reports_card' %}" data-rt-quiet>
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title"><i class="ti ti-chart-bar me-2 text-primary"></i>{% translate "Last 7 days" %}{% if own_only %}<span class="text-secondary small fw-normal ms-2">{% translate "your numbers" %}</span>{% endif %}</h3>
+      <div class="card-actions"><a href="{% url 'app:reports' %}?period=7d" class="btn btn-sm">{% translate "Reports" %}<i class="ti ti-arrow-right ms-1"></i></a></div>
+    </div>
+    <div class="card-body stat-tile">
+      <div class="row g-3">
+        {% for item in tiles %}
+        <div class="col-6 col-md">
+          <div class="stat-label">{{ item.label }}</div>
+          <div class="stat-value">{{ item.value|cell:item.kind }}</div>
+          <div class="stat-meta">{% delta item %}{% if item.hint %}<span class="stat-hint">{{ item.hint }}</span>{% endif %}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>

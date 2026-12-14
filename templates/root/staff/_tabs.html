@@ -1,0 +1,5 @@
+{% load i18n %}
+<ul class="nav nav-pills mb-3">
+  <li class="nav-item"><a class="nav-link{% if tab == 'staff' %} active{% endif %}" href="{% url 'root:staff' %}"><i class="ti ti-users me-1"></i>{% translate "Root staff" %}</a></li>
+  <li class="nav-item"><a class="nav-link{% if tab == 'roles' %} active{% endif %}" href="{% url 'root:roles' %}"><i class="ti ti-shield-lock me-1"></i>{% translate "Root roles" %}</a></li>
+</ul>

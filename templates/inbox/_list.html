@@ -1,0 +1,50 @@
+{% load i18n inbox %}
+<div id="inbox-list" class="inbox-list" data-query="{{ query }}">
+  <nav class="inbox-folders" aria-label="{% translate 'Folders' %}">
+    <a href="#" data-folder="mine" class="inbox-folder{% if filters.folder == 'mine' %} active{% endif %}">{% translate "Mine" %}<span class="inbox-count">{{ counts.mine }}</span></a>
+    <a href="#" data-folder="unassigned" class="inbox-folder{% if filters.folder == 'unassigned' %} active{% endif %}">{% translate "Unassigned" %}<span class="inbox-count{% if counts.unassigned %} is-hot{% endif %}">{{ counts.unassigned }}</span></a>
+    {% if counts.team or filters.folder == "team" %}<a href="#" data-folder="team" class="inbox-folder{% if filters.folder == 'team' %} active{% endif %}">{% translate "My teams" %}<span class="inbox-count">{{ counts.team }}</span></a>{% endif %}
+    <a href="#" data-folder="all" class="inbox-folder{% if filters.folder == 'all' %} active{% endif %}">{% translate "All" %}<span class="inbox-count">{{ counts.all }}</span></a>
+  </nav>
+  <div class="inbox-items" role="list">
+    {% for c in conversations %}
+      <a href="{% url 'app:inbox_conversation' c.public_id %}" role="listitem"
+         class="inbox-item{% if c.unread_count %} is-unread{% endif %}{% if active_id == c.public_id|stringformat:'s' %} active{% endif %}"
+         data-conversation="{{ c.public_id }}"
+         hx-get="{% url 'app:inbox_conversation' c.public_id %}" hx-target="#inbox-main" hx-swap="outerHTML" hx-push-url="true">
+        <span class="avatar avatar-sm inbox-avatar bg-{{ c.channel_account.type|channel_color }}-lt">
+          {{ c.contact.full_name|initials }}
+          <span class="inbox-channel-dot bg-{{ c.channel_account.type|channel_color }}"><i class="ti {{ c.channel_account.type|channel_icon }}"></i></span>
+        </span>
+        <span class="inbox-item-body">
+          <span class="inbox-item-top">
+            <span class="inbox-name">{{ c.contact.full_name }}</span>
+            <span class="inbox-time" title="{{ c.last_message_at }}">{{ c.last_message_at|short_time }}</span>
+          </span>
+          <span class="inbox-item-bottom">
+            <span class="inbox-preview" data-preview>
+              {% if c.last_message_direction == "out" %}<i class="ti ti-arrow-back-up text-secondary"></i>{% endif %}
+              {% if c.subject and c.channel_account.type == "email" %}<strong>{{ c.subject|truncatechars:40 }}</strong> · {% endif %}{{ c.last_message_preview|default:"…" }}
+            </span>
+            <span class="inbox-typing" data-typing hidden>{% translate "typing…" %}</span>
+            {% if c.unread_count %}<span class="badge bg-primary text-primary-fg inbox-unread">{{ c.unread_count }}</span>{% endif %}
+          </span>
+          <span class="inbox-item-tags">
+            {% if c.priority == "urgent" or c.priority == "high" %}<span class="badge bg-{% if c.priority == 'urgent' %}red{% else %}orange{% endif %}-lt"><i class="ti ti-flag-filled"></i> {{ c.get_priority_display }}</span>{% endif %}
+            {% if c.status != "open" %}<span class="badge bg-secondary-lt">{{ c.get_status_display }}</span>{% endif %}
+            {% if c.assigned_to %}<span class="inbox-assignee" title="{{ c.assigned_to.full_name }}"><i class="ti ti-user"></i> {{ c.assigned_to.get_short_name }}</span>{% elif c.status == "open" %}<span class="inbox-assignee text-orange"><i class="ti ti-user-question"></i> {% translate "Nobody" %}</span>{% endif %}
+            {% if c.team %}<span class="inbox-assignee"><i class="ti ti-users-group"></i> {{ c.team.name }}</span>{% endif %}
+          </span>
+        </span>
+      </a>
+    {% empty %}
+      <div class="inbox-list-empty">
+        <i class="ti ti-mood-smile"></i>
+        <div>{% if filters.q %}{% translate "Nothing matches." %}{% elif filters.folder == "mine" %}{% translate "Nothing waiting for you." %}{% else %}{% translate "No conversations here." %}{% endif %}</div>
+      </div>
+    {% endfor %}
+    {% if page.has_next %}
+      <button type="button" class="btn btn-ghost-primary w-100 my-2" data-list-more="{{ page.next_page_number }}">{% translate "Show more" %}</button>
+    {% endif %}
+  </div>
+</div>

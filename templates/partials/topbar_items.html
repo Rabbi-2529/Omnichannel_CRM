@@ -1,0 +1,93 @@
+{% load i18n ui %}
+{% if not compact %}
+<div class="nav-item me-2">
+  <span class="rt-pill" data-rt-status data-state="connecting" title="{% translate 'Connecting…' %}"
+        data-label-online="{% translate 'Live: updates arrive instantly' %}"
+        data-label-connecting="{% translate 'Connecting…' %}"
+        data-label-reconnecting="{% translate 'Connection lost. Reconnecting…' %}">
+    <span class="rt-dot"></span>
+    <span class="rt-text" data-rt-state-text data-label-online="{% translate 'Live' %}"
+          data-label-connecting="{% translate 'Connecting…' %}"
+          data-label-reconnecting="{% translate 'Reconnecting…' %}">{% translate "Connecting…" %}</span>
+  </span>
+</div>
+{% endif %}
+
+<div class="nav-item">
+  <button type="button" class="topbar-btn" data-theme-toggle title="{% translate 'Light or dark' %}" aria-label="{% translate 'Light or dark' %}">
+    <i class="ti ti-moon show-in-light"></i><i class="ti ti-sun show-in-dark"></i>
+  </button>
+</div>
+<div class="nav-item">
+  <button type="button" class="topbar-btn" data-bs-toggle="offcanvas" data-bs-target="#appearance-panel"
+          aria-controls="appearance-panel" title="{% translate 'Appearance' %}" aria-label="{% translate 'Appearance' %}">
+    <i class="ti ti-palette"></i>
+  </button>
+</div>
+
+<div class="nav-item dropdown notif-bell">
+  <a href="#" class="topbar-btn" data-bs-toggle="dropdown" data-bs-auto-close="outside"
+     aria-label="{% translate 'Notifications' %}" title="{% translate 'Notifications' %}"
+     hx-get="{% url 'notifications:dropdown' %}" hx-trigger="click" hx-target="next .dropdown-menu" hx-swap="innerHTML">
+    <i class="ti ti-bell"></i>
+    <span class="badge bg-red notif-count{% if not unread_notifications %} d-none{% endif %}"
+          data-unread-count>{{ unread_notifications }}</span>
+  </a>
+  <div class="dropdown-menu dropdown-menu-end dropdown-menu-card notif-menu">
+    <div class="card"><div class="card-body text-secondary">{% translate "Loading…" %}</div></div>
+  </div>
+</div>
+
+<div class="nav-item dropdown ms-1">
+  <a href="#" class="nav-link d-flex lh-1 text-reset p-0 user-chip" data-bs-toggle="dropdown" aria-label="{% translate 'Open user menu' %}">
+    <span class="avatar avatar-sm {{ user|avatar_color }}"{% if user.avatar %} style="background-image: url({{ user.avatar.url }})"{% endif %}>
+      {% if not user.avatar %}{{ user.initials }}{% endif %}
+      {% if user.is_company_user %}<span class="badge availability-dot" data-self-availability="{{ user.availability }}"></span>{% endif %}
+    </span>
+    {% if not compact %}
+      <span class="d-none d-xl-block ps-2 pe-1">
+        <span class="d-block fw-medium">{{ user.full_name }}</span>
+        <span class="d-block mt-1 small text-secondary">{% if user.is_owner %}{% translate "Owner" %}{% else %}{{ user.role.display_name|default:"" }}{% endif %}</span>
+      </span>
+      <i class="ti ti-chevron-down text-secondary d-none d-xl-block align-self-center"></i>
+    {% endif %}
+  </a>
+  <div class="dropdown-menu dropdown-menu-end user-menu">
+    <div class="user-menu-head">
+      <span class="avatar {{ user|avatar_color }}"{% if user.avatar %} style="background-image: url({{ user.avatar.url }})"{% endif %}>{% if not user.avatar %}{{ user.initials }}{% endif %}</span>
+      <div class="text-truncate">
+        <div class="fw-semibold text-truncate">{{ user.full_name }}</div>
+        <div class="small text-secondary text-truncate">{{ user.email }}</div>
+      </div>
+    </div>
+    {% if user.is_company_user %}
+      <h6 class="dropdown-header">{% translate "My status" %}</h6>
+      <button type="button" class="dropdown-item" data-set-availability="online"
+              hx-post="{% url 'accounts:set_availability' %}" hx-vals='{"availability": "online"}' hx-swap="none">
+        <span class="status-dot status-green me-2"></span>{% translate "Online" %}
+      </button>
+      <button type="button" class="dropdown-item" data-set-availability="away"
+              hx-post="{% url 'accounts:set_availability' %}" hx-vals='{"availability": "away"}' hx-swap="none">
+        <span class="status-dot status-yellow me-2"></span>{% translate "Away" %}
+      </button>
+      <button type="button" class="dropdown-item" data-set-availability="offline"
+              hx-post="{% url 'accounts:set_availability' %}" hx-vals='{"availability": "offline"}' hx-swap="none">
+        <span class="status-dot status-secondary me-2"></span>{% translate "Offline (no new chats)" %}
+      </button>
+      <div class="dropdown-divider"></div>
+    {% endif %}
+    <a href="{% url 'accounts:profile' %}" class="dropdown-item"><i class="ti ti-user-circle me-2"></i>{% translate "My profile" %}</a>
+    <a href="#" class="dropdown-item" data-bs-toggle="offcanvas" data-bs-target="#appearance-panel"><i class="ti ti-palette me-2"></i>{% translate "Appearance" %}</a>
+    <a href="{% url 'help:index' %}" class="dropdown-item"><i class="ti ti-book me-2"></i>{% translate "Help" %}</a>
+    {% if user.is_company_user %}
+      <a href="#" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#report-modal"><i class="ti ti-bug me-2"></i>{% translate "Report a problem" %}</a>
+    {% endif %}
+    <div class="dropdown-divider"></div>
+    <div class="px-3 py-1">{% include "partials/language_switch.html" with style="segmented" %}</div>
+    <div class="dropdown-divider"></div>
+    <form method="post" action="{% url 'accounts:logout' %}">
+      {% csrf_token %}
+      <button type="submit" class="dropdown-item text-danger"><i class="ti ti-logout me-2"></i>{% translate "Log out" %}</button>
+    </form>
+  </div>
+</div>

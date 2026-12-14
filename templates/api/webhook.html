@@ -1,0 +1,115 @@
+{% extends "company_admin/_layout.html" %}
+{% load i18n %}
+{% block title %}{% translate "Webhook" %}{% endblock %}
+{% block page_title %}{% translate "Webhook" %}{% endblock %}
+{% block page_actions %}
+  <div class="btn-list">
+    <a href="{% url 'app:settings_webhooks' %}" class="btn"><i class="ti ti-arrow-left me-1"></i>{% translate "All webhooks" %}</a>
+    <form method="post" action="{% url 'app:settings_webhook_test' endpoint.public_id %}">{% csrf_token %}
+      <button class="btn btn-primary"><i class="ti ti-send me-1"></i>{% translate "Send test" %}</button>
+    </form>
+  </div>
+{% endblock %}
+{% block settings %}
+<div class="card mb-4">
+  <div class="card-body" id="webhook-state" data-rt-refresh="api.webhook" data-rt-match="{{ endpoint.public_id }}" data-rt-quiet>
+    {% if not endpoint.is_active and endpoint.disabled_reason %}
+      <div class="alert alert-danger"><i class="ti ti-alert-triangle me-1"></i>{{ endpoint.disabled_reason }} {% translate "Fix your endpoint, send a test, then turn it on again." %}</div>
+    {% endif %}
+    <div class="d-flex flex-wrap align-items-start gap-3">
+      <div class="flex-fill min-w-0">
+        <div class="d-flex align-items-center gap-2 mb-1">
+          {% if endpoint.is_active %}<span class="status-dot status-dot-animated status-green" aria-hidden="true"></span><span class="badge bg-green-lt">{% translate "On" %}</span>{% else %}<span class="badge bg-secondary-lt">{% translate "Off" %}</span>{% endif %}
+          <code class="text-break fs-4 api-endpoint-url">{{ endpoint.url }}</code>
+        </div>
+        {% if endpoint.description %}<div class="text-secondary">{{ endpoint.description }}</div>{% endif %}
+        <div class="small text-secondary mt-1">
+          {% if endpoint.last_success_at %}{% blocktranslate with when=endpoint.last_success_at|timesince %}Last delivered {{ when }} ago{% endblocktranslate %}{% else %}{% translate "Nothing delivered yet" %}{% endif %}
+          {% if endpoint.failure_streak %} · <span class="text-red">{% blocktranslate count counter=endpoint.failure_streak %}{{ counter }} failed delivery in a row{% plural %}{{ counter }} failed deliveries in a row{% endblocktranslate %}</span>{% endif %}
+        </div>
+      </div>
+      <div class="btn-list flex-nowrap">
+        <a href="{% url 'app:settings_webhook_edit' endpoint.public_id %}" class="btn"><i class="ti ti-edit me-1"></i>{% translate "Edit" %}</a>
+        <form method="post" action="{% url 'app:settings_webhook_toggle' endpoint.public_id %}">{% csrf_token %}
+          {% if endpoint.is_active %}<button class="btn"><i class="ti ti-player-pause me-1"></i>{% translate "Turn off" %}</button>{% else %}<button class="btn btn-success"><i class="ti ti-player-play me-1"></i>{% translate "Turn on" %}</button>{% endif %}
+        </form>
+        <form method="post" action="{% url 'app:settings_webhook_delete' endpoint.public_id %}">{% csrf_token %}
+          <button class="btn btn-icon btn-ghost-danger" data-confirm="{% translate 'Delete this webhook and its delivery log?' %}" title="{% translate 'Delete' %}" aria-label="{% translate 'Delete' %}"><i class="ti ti-trash"></i></button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="card-body border-top">
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <div class="form-label">{% translate "Signing secret" %}</div>
+        {% include "api/partials/secret.html" with shown=False %}
+        <div class="d-flex align-items-start gap-2 mt-2">
+          <small class="form-hint flex-fill">{% blocktranslate %}Check the <code>X-Webhook-Signature</code> header with it, so you know a request really came from us.{% endblocktranslate %}</small>
+          <form method="post" action="{% url 'app:settings_webhook_secret' endpoint.public_id %}">{% csrf_token %}<input type="hidden" name="rotate" value="1">
+            <button class="btn btn-sm btn-ghost-warning text-nowrap" data-confirm="{% translate 'Make a new secret? The old one stops working at once.' %}"><i class="ti ti-refresh me-1"></i>{% translate "New secret" %}</button>
+          </form>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="form-label">{% translate "Events" %}</div>
+        <div class="api-scope-list">{% for code, label in events %}<span class="badge bg-azure-lt" title="{{ label }}">{{ code }}</span>{% endfor %}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card" id="webhook-deliveries" data-rt-refresh="api.webhook" data-rt-match="{{ endpoint.public_id }}" data-rt-quiet>
+  <div class="card-header">
+    <h3 class="card-title">{% translate "Delivery log" %}</h3>
+    <div class="card-actions">
+      <div class="btn-group btn-group-sm" role="group" aria-label="{% translate 'Show' %}">
+        <a href="?" class="btn{% if not status %} active{% endif %}">{% translate "All" %}</a>
+        {% for value, label in statuses %}{% if value != "sending" %}<a href="?status={{ value }}" class="btn{% if status == value %} active{% endif %}">{{ label }}</a>{% endif %}{% endfor %}
+      </div>
+    </div>
+  </div>
+  {% if page.object_list %}
+    <div class="table-responsive">
+      <table class="table table-vcenter card-table table-hover">
+        <thead><tr><th>{% translate "When" %}</th><th>{% translate "Event" %}</th><th>{% translate "Result" %}</th><th>{% translate "Tries" %}</th><th class="text-end">{% translate "Time" %}</th><th class="w-1"></th></tr></thead>
+        <tbody>
+          {% for d in page.object_list %}
+            <tr class="cursor-pointer" hx-get="{% url 'app:settings_webhook_delivery' d.public_id %}" hx-target="#delivery-modal-content" data-bs-toggle="modal" data-bs-target="#delivery-modal">
+              <td class="small text-nowrap"><time datetime="{{ d.created_at|date:'c' }}" title="{{ d.created_at }}">{{ d.created_at|date:"j M, H:i:s" }}</time></td>
+              <td><code>{{ d.event }}</code></td>
+              <td>{% include "api/partials/delivery_badge.html" with delivery=d %}</td>
+              <td class="small">{{ d.attempts }}</td>
+              <td class="small text-end text-secondary">{% if d.duration_ms is not None %}{{ d.duration_ms }} ms{% endif %}</td>
+              <td><i class="ti ti-chevron-right text-secondary"></i></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if page.has_other_pages %}
+      <div class="card-footer d-flex align-items-center">
+        <span class="small text-secondary">{% blocktranslate with n=page.number total=page.paginator.num_pages %}Page {{ n }} of {{ total }}{% endblocktranslate %}</span>
+        <div class="btn-list ms-auto">
+          {% if page.has_previous %}<a class="btn btn-sm" href="?{% if status %}status={{ status }}&{% endif %}page={{ page.previous_page_number }}"><i class="ti ti-chevron-left"></i>{% translate "Newer" %}</a>{% endif %}
+          {% if page.has_next %}<a class="btn btn-sm" href="?{% if status %}status={{ status }}&{% endif %}page={{ page.next_page_number }}">{% translate "Older" %}<i class="ti ti-chevron-right"></i></a>{% endif %}
+        </div>
+      </div>
+    {% endif %}
+  {% else %}
+    <div class="card-body text-center text-secondary py-5">
+      <i class="ti ti-send fs-1 d-block mb-2"></i>
+      {% translate "Nothing sent yet. Press “Send test” to try your endpoint." %}
+    </div>
+  {% endif %}
+  <div class="card-footer small text-secondary">{% translate "Updates by itself. Deliveries are kept for 30 days." %}</div>
+</div>
+
+<div class="modal modal-blur fade" id="delivery-modal" tabindex="-1" aria-hidden="true" aria-labelledby="delivery-modal-title">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content" id="delivery-modal-content">
+      <div class="modal-body text-center py-5"><div class="spinner-border text-secondary" role="status"></div></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% load i18n ui %}{# One row of the audit log table. #}
+<div class="text-nowrap">{{ obj.created_at|date:"d M Y" }}</div><div class="small text-secondary">{{ obj.created_at|date:"H:i:s" }}</div>
+<!--cell--><div class="d-flex gap-2 align-items-center">
+  <i class="ti {{ obj.action|audit_icon }} fs-3"></i>
+  <div class="min-w-0">
+    <div class="fw-medium">{{ obj.action|audit_label }}</div>
+    <div class="small text-secondary text-truncate" style="max-width: 22rem">{{ obj.object_repr|default:obj.action }}</div>
+  </div>
+</div>
+<!--cell-->{% if obj.actor %}{{ obj.actor.full_name }}<div class="small text-secondary">{{ obj.actor.email }}</div>{% else %}<span class="text-secondary">{% translate "System" %}</span>{% endif %}{% if obj.impersonator %}<span class="badge bg-orange-lt mt-1"><i class="ti ti-user-shield me-1"></i>{{ obj.impersonator.full_name }}</span>{% endif %}
+<!--cell-->{% if obj.company %}<a href="{% url 'root:company_detail' obj.company.public_id %}">{{ obj.company.name }}</a>{% else %}<span class="text-secondary">{% translate "Root" %}</span>{% endif %}
+<!--cell--><span class="small text-secondary">{{ obj.ip_address|default:"—" }}</span>
+<!--cell-->{% if obj.changes %}<button class="btn btn-sm btn-ghost-secondary" type="button" data-dt-details aria-expanded="false" aria-label="{% translate 'Details' %}" title="{% translate 'Details' %}"><i class="ti ti-code"></i></button>{% endif %}

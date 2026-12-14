@@ -1,0 +1,22 @@
+{% load i18n inbox %}
+<main id="inbox-main" class="inbox-main" data-conversation="{{ conversation.public_id }}" data-channel-type="{{ channel.type }}"
+      data-messages-url="{% url 'app:inbox_messages' conversation.public_id %}"
+      data-composer-url="{% url 'app:inbox_composer' conversation.public_id %}"
+      data-retry-url="{% url 'app:inbox_retry' conversation.public_id '00000000-0000-0000-0000-000000000000' %}"
+      data-title="{{ conversation.contact.full_name }}">
+  <div class="inbox-conversation">
+    {% include "inbox/_header.html" %}
+    <div class="inbox-thread" id="inbox-thread" tabindex="-1" aria-live="polite">
+      {% if has_more %}
+        <div class="text-center py-2"><button type="button" class="btn btn-sm btn-ghost-secondary" data-load-older><i class="ti ti-history me-1"></i>{% translate "Earlier messages" %}</button></div>
+      {% endif %}
+      <div class="thread-items" id="thread-items">{% include "inbox/_items.html" %}</div>
+      <div class="thread-typing" id="thread-typing" hidden><span class="typing-dots"><i></i><i></i><i></i></span> <span data-typing-text></span></div>
+    </div>
+    <button type="button" class="btn btn-primary btn-pill thread-new-pill" id="thread-new" hidden><i class="ti ti-arrow-down me-1"></i>{% translate "New messages" %}</button>
+    <div id="conv-composer" class="inbox-composer-wrap">{% include "inbox/_composer.html" %}</div>
+  </div>
+  <aside id="conv-side" class="inbox-side" aria-label="{% translate 'Customer' %}">
+    {% include "inbox/_side.html" %}
+  </aside>
+</main>

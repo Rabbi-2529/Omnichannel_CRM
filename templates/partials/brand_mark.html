@@ -1,0 +1,5 @@
+{% comment %}
+The platform logo root set in Root → Settings, or the built-in mark when there is none.
+  size="lg" for the login page. The name next to it is the including template's job
+  (skip it when brand_logo_has_name: the logo already shows the name).
+{% endcomment %}{% if brand_logo_url %}<img src="{{ brand_logo_url }}" alt="{{ brand_name }}" class="brand-logo{% if size == 'lg' %} brand-logo-lg{% endif %}{% if brand_logo_has_name %} brand-logo-wide{% endif %}">{% else %}<span class="brand-mark{% if size == 'lg' %} brand-mark-lg{% endif %}"><i class="ti ti-messages"></i></span>{% endif %}

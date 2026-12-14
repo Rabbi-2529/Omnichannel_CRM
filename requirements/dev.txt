@@ -1,0 +1,13 @@
+-r base.txt
+
+pytest==9.2.0
+pytest-django==4.14.0
+pytest-asyncio==1.5.0
+pytest-cov==7.1.0
+factory-boy==3.3.3
+ruff==0.17.7
+pre-commit==4.7.0
+# compiles translation files on machines without GNU gettext (Windows): python scripts/i18n.py
+babel==2.19.0
+# known security holes in our pinned packages (CI runs it on base + prod + dev)
+pip-audit==2.10.1

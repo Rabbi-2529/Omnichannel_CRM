@@ -1,0 +1,16 @@
+{% load i18n %}{% autoescape off %}{% blocktranslate with name=full_name %}Hello {{ name }},{% endblocktranslate %}
+
+{% if kind == "reminder" %}{% if trial %}{% blocktranslate trimmed with company=company_name date=ends %}The free trial of {{ company }} ends on {{ date }}. Choose a plan to keep your conversations, contacts and team working without a break.{% endblocktranslate %}
+{{ billing_url }}{% else %}{% blocktranslate trimmed with company=company_name date=ends plan=plan %}The {{ plan }} plan of {{ company }} ends on {{ date }}. Renew it to keep working without a break.{% endblocktranslate %}
+{% if invoice_number %}{% blocktranslate trimmed with number=invoice_number amount=amount %}Invoice {{ number }} for ৳{{ amount }} is ready.{% endblocktranslate %}
+{{ pay_url }}{% else %}{{ billing_url }}{% endif %}{% endif %}{% elif kind == "grace" %}{% blocktranslate trimmed with company=company_name date=ends plan=plan %}The {{ plan }} plan of {{ company }} ended on {{ date }}.{% endblocktranslate %}
+{% blocktranslate trimmed with date=grace_until %}Your team can keep working until {{ date }}. After that only the billing page opens until the plan is renewed. Your data stays safe.{% endblocktranslate %}
+{{ billing_url }}{% elif kind == "expired" %}{% blocktranslate trimmed with company=company_name %}The subscription of {{ company }} has expired, so your team cannot use the CRM now. Your data is safe.{% endblocktranslate %}
+{% translate "As soon as the payment goes through, everyone can log in again. No waiting for us." %}
+{{ billing_url }}{% else %}{% blocktranslate trimmed with number=invoice_number amount=amount %}Thank you! We received ৳{{ amount }} for invoice {{ number }}.{% endblocktranslate %}
+{% translate "Plan" %}: {{ plan }}
+{% translate "Period" %}: {{ period_start }} – {{ period_end }}
+{% if method %}{% translate "Paid with" %}: {{ method }}
+{% endif %}{% if transaction %}{% translate "Transaction" %}: {{ transaction }}
+{% endif %}{{ invoice_url }}{% endif %}
+{% endautoescape %}

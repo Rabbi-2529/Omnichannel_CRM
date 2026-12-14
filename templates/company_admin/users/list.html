@@ -1,0 +1,76 @@
+{% extends "company_admin/_layout.html" %}
+{% load i18n %}
+{% block title %}{% translate "Users" %}{% endblock %}
+{% block page_title %}{% translate "Users" %}{% endblock %}
+{% block page_actions %}
+  <a href="{% url 'app:settings_user_add' %}" class="btn btn-primary{% if seats_full %} disabled{% endif %}"{% if seats_full %} aria-disabled="true"{% endif %}><i class="ti ti-user-plus me-1"></i>{% translate "Add user" %}</a>
+{% endblock %}
+{% block settings %}
+<div id="seat-usage" data-rt-refresh="company.users.changed company.changed">
+  <div class="card mb-4">
+    <div class="card-body d-flex align-items-center gap-3 flex-wrap">
+      <span class="stat-icon stat-icon-sm bg-primary-lt text-primary"><i class="ti ti-armchair"></i></span>
+      <div class="flex-fill" style="min-width: 12rem">
+        <div class="d-flex justify-content-between small mb-1">
+          <span class="fw-medium">{% translate "Seats" %}</span>
+          <span class="text-secondary">{% blocktranslate trimmed with used=seats_used limit=seats_limit %}{{ used }} of {{ limit }} used{% endblocktranslate %}</span>
+        </div>
+        <div class="progress progress-sm">
+          <div class="progress-bar{% if seats_full %} bg-danger{% endif %}" style="width: {% widthratio seats_used seats_limit 100 %}%" role="progressbar" aria-valuenow="{{ seats_used }}" aria-valuemin="0" aria-valuemax="{{ seats_limit }}"></div>
+        </div>
+      </div>
+      {% if seats_full %}<div class="small text-danger">{% translate "Every seat is taken. Deactivate someone or ask for a bigger plan." %}</div>{% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <form id="user-filters" autocomplete="off">
+    <input type="hidden" name="status" value="{{ filters.status }}">
+    <div class="card-header border-0 pb-0">
+      <ul class="nav nav-pills status-pills">
+        <li class="nav-item"><a class="nav-link{% if not filters.status %} active{% endif %}" href="?" data-filter-name="status" data-filter-value="">{% translate "All" %}</a></li>
+        {% for value, label in statuses %}
+          <li class="nav-item"><a class="nav-link{% if filters.status == value %} active{% endif %}" href="?status={{ value }}" data-filter-name="status" data-filter-value="{{ value }}">{{ label }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+    <div class="card-body border-bottom">
+      <div class="row g-2">
+        <div class="col-md">
+          <div class="input-icon">
+            <span class="input-icon-addon"><i class="ti ti-search"></i></span>
+            <input type="search" id="user-search" class="form-control" value="{{ filters.q }}" placeholder="{% translate 'Name, email or mobile' %}" aria-label="{% translate 'Search' %}">
+          </div>
+        </div>
+        <div class="col-md-3">
+          <select name="role" class="form-select" aria-label="{% translate 'Role' %}">
+            <option value="">{% translate "Every role" %}</option>
+            {% for role in roles %}<option value="{{ role.public_id }}"{% if filters.role == role.public_id|stringformat:"s" %} selected{% endif %}>{{ role.display_name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <select name="team" class="form-select" aria-label="{% translate 'Team' %}">
+            <option value="">{% translate "Every team" %}</option>
+            {% for team in teams %}<option value="{{ team.public_id }}"{% if filters.team == team.public_id|stringformat:"s" %} selected{% endif %}>{{ team.name }}</option>{% endfor %}
+          </select>
+        </div>
+      </div>
+    </div>
+  </form>
+  <table class="table table-vcenter card-table" data-datatable data-source="{% url 'app:settings_users' %}"
+         data-filters="#user-filters" data-search="#user-search" data-order='[[0, "asc"]]'
+         data-rt-reload="company.users.changed company.roles.changed company.teams.changed" data-empty="{% translate 'Nobody matches.' %}">
+    <thead>
+      <tr>
+        <th data-priority="1">{% translate "Name" %}</th>
+        <th>{% translate "Role" %}</th>
+        <th data-orderable="false">{% translate "Teams" %}</th>
+        <th data-priority="2">{% translate "Status" %}</th>
+        <th>{% translate "Last seen" %}</th>
+        <th data-orderable="false" data-class-name="w-1 text-end" data-priority="3"></th>
+      </tr>
+    </thead>
+  </table>
+</div>
+{% endblock %}

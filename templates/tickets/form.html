@@ -1,0 +1,26 @@
+{% extends "layouts/app.html" %}
+{% load i18n %}
+{% block title %}{{ title }}{% endblock %}
+{% block pretitle %}<a href="{% url 'app:tickets' %}">{% translate "Tickets" %}</a>{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block content %}
+<form method="post" class="card" novalidate>
+  {% csrf_token %}
+  <div class="card-body">
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+    <div class="row">
+      <div class="col-md-8">{% include "partials/field.html" with field=form.subject %}</div>
+      <div class="col-md-4">{% include "partials/field.html" with field=form.priority %}</div>
+      <div class="col-12">{% include "partials/field.html" with field=form.description %}</div>
+      <div class="col-md-6">{% include "partials/field.html" with field=form.contact %}</div>
+      <div class="col-md-6">{% include "partials/field.html" with field=form.category %}</div>
+      {% if form.assigned_to %}<div class="col-md-6">{% include "partials/field.html" with field=form.assigned_to %}</div>{% endif %}
+      {% if form.team %}<div class="col-md-6">{% include "partials/field.html" with field=form.team %}</div>{% endif %}
+    </div>
+  </div>
+  <div class="card-footer d-flex">
+    <a href="{% if ticket %}{% url 'app:ticket_detail' ticket.public_id %}{% else %}{% url 'app:tickets' %}{% endif %}" class="btn btn-link">{% translate "Cancel" %}</a>
+    <button type="submit" class="btn btn-primary ms-auto"><i class="ti ti-device-floppy me-1"></i>{% translate "Save" %}</button>
+  </div>
+</form>
+{% endblock %}

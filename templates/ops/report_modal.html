@@ -1,0 +1,39 @@
+{% load i18n %}
+{# “Report a problem”: opened from the user menu on every page of a company user. #}
+<div class="modal fade" id="report-modal" tabindex="-1" aria-labelledby="report-title" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <form method="post" action="{% url 'app:report_problem' %}" class="modal-content" x-data="{ kind: 'bug' }">
+      {% csrf_token %}
+      <input type="hidden" name="page" value="{{ request.path }}">
+      <div class="modal-header">
+        <h3 class="modal-title" id="report-title"><i class="ti ti-bug me-2 text-orange"></i>{% translate "Report a problem" %}</h3>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% translate 'Close' %}"></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-label">{% translate "What is it about?" %}</div>
+        <div class="form-selectgroup form-selectgroup-pills mb-3">
+          <label class="form-selectgroup-item"><input type="radio" name="kind" value="bug" class="form-selectgroup-input" x-model="kind" checked><span class="form-selectgroup-label"><i class="ti ti-bug me-1"></i>{% translate "Something does not work" %}</span></label>
+          <label class="form-selectgroup-item"><input type="radio" name="kind" value="idea" class="form-selectgroup-input" x-model="kind"><span class="form-selectgroup-label"><i class="ti ti-bulb me-1"></i>{% translate "An idea or wish" %}</span></label>
+          <label class="form-selectgroup-item"><input type="radio" name="kind" value="question" class="form-selectgroup-input" x-model="kind"><span class="form-selectgroup-label"><i class="ti ti-help me-1"></i>{% translate "A question" %}</span></label>
+        </div>
+        <div x-show="kind === 'bug'">
+          <div class="form-label">{% translate "How bad is it?" %}</div>
+          <div class="form-selectgroup form-selectgroup-boxes d-flex flex-column gap-2 mb-3">
+            <label class="form-selectgroup-item"><input type="radio" name="severity" value="blocking" class="form-selectgroup-input"><span class="form-selectgroup-label d-flex align-items-center p-2"><span class="me-2"><span class="form-selectgroup-check"></span></span><span><strong class="text-danger">{% translate "I cannot do my work" %}</strong> <span class="text-secondary small">— {% translate "the platform team is told at once" %}</span></span></span></label>
+            <label class="form-selectgroup-item"><input type="radio" name="severity" value="annoying" class="form-selectgroup-input" checked><span class="form-selectgroup-label d-flex align-items-center p-2"><span class="me-2"><span class="form-selectgroup-check"></span></span>{% translate "It works, but badly" %}</span></label>
+            <label class="form-selectgroup-item"><input type="radio" name="severity" value="minor" class="form-selectgroup-input"><span class="form-selectgroup-label d-flex align-items-center p-2"><span class="me-2"><span class="form-selectgroup-check"></span></span>{% translate "Small thing" %}</span></label>
+          </div>
+        </div>
+        <label class="form-label required" for="report-text">{% translate "What happened?" %}</label>
+        <textarea id="report-text" name="text" class="form-control" rows="5" minlength="5" maxlength="5000" required
+                  placeholder="{% translate 'What did you do, what did you expect, and what happened instead?' %}"></textarea>
+        <div class="form-hint">{% translate "We also see which page you were on. Please do not type passwords here." %}</div>
+      </div>
+      <div class="modal-footer">
+        <a href="{% url 'app:my_reports' %}" class="btn btn-link me-auto px-0">{% translate "My reports" %}</a>
+        <button type="button" class="btn" data-bs-dismiss="modal">{% translate "Cancel" %}</button>
+        <button class="btn btn-primary"><i class="ti ti-send me-1"></i>{% translate "Send" %}</button>
+      </div>
+    </form>
+  </div>
+</div>

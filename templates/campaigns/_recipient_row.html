@@ -1,0 +1,6 @@
+{% load i18n campaigns %}{# One row of a campaign's recipients. #}
+{% if obj.contact %}<a href="{% url 'app:contact_detail' obj.contact.public_id %}" class="text-reset">{{ obj.contact.full_name }}</a>{% else %}<span class="text-secondary">{% translate "Deleted contact" %}</span>{% endif %}
+<!--cell--><span class="font-monospace small">{{ obj.address|default:"—" }}</span>
+<!--cell--><span class="badge bg-{{ obj.status|recipient_color }}-lt">{{ obj.get_status_display }}</span>{% if obj.skip_reason %} <span class="small text-secondary">{{ obj.get_skip_reason_display }}</span>{% endif %}{% if obj.error %}<div class="small text-danger text-truncate" style="max-width: 18rem" title="{{ obj.error }}">{{ obj.error }}</div>{% endif %}{% if obj.opted_out_at %} <span class="badge bg-red-lt"><i class="ti ti-bell-off"></i></span>{% endif %}
+<!--cell-->{{ obj.sent_at|date:"j M, H:i"|default:"—" }}
+<!--cell-->{% if obj.replied_at %}<span class="text-green"><i class="ti ti-message-reply me-1"></i>{{ obj.replied_at|date:"j M, H:i" }}</span>{% else %}—{% endif %}

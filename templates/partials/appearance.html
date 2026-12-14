@@ -1,0 +1,121 @@
+{% load i18n %}
+{# Appearance panel: opened by the palette button in the top bar. State lives in js/theme.js ($store.theme). #}
+<div class="offcanvas offcanvas-end appearance-panel" tabindex="-1" id="appearance-panel" aria-labelledby="appearance-title"
+     data-bs-backdrop="false" data-bs-scroll="true" x-data>
+  <div class="offcanvas-header">
+    <div>
+      <h2 class="offcanvas-title" id="appearance-title"><i class="ti ti-palette me-2 text-primary"></i>{% translate "Appearance" %}</h2>
+      <div class="text-secondary small mt-1">{% translate "Changes show at once and follow you to every device." %}</div>
+    </div>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="{% translate 'Close' %}"></button>
+  </div>
+
+  <div class="offcanvas-body">
+    <section class="appearance-section">
+      <h3 class="appearance-heading">{% translate "Mode" %}</h3>
+      <div class="option-grid option-grid-3" role="radiogroup" aria-label="{% translate 'Mode' %}">
+        {% for value, label, icon in theme_choices.modes %}
+          <button type="button" class="option-card" role="radio"
+                  :class="{ active: $store.theme.effective.mode === '{{ value }}' }"
+                  :aria-checked="$store.theme.effective.mode === '{{ value }}'"
+                  @click="crmTheme.set('mode', '{{ value }}')">
+            <i class="ti {{ icon }}"></i><span>{{ label }}</span>
+          </button>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="appearance-section">
+      <h3 class="appearance-heading">{% translate "Accent color" %}</h3>
+      <div class="swatch-grid" role="radiogroup" aria-label="{% translate 'Accent color' %}">
+        {% for value, label in theme_choices.colors %}
+          <button type="button" class="swatch" style="--swatch: var(--tblr-{{ value }})" title="{{ label }}"
+                  aria-label="{{ label }}" role="radio"
+                  :class="{ active: $store.theme.effective.color === '{{ value }}' }"
+                  :aria-checked="$store.theme.effective.color === '{{ value }}'"
+                  @click="crmTheme.set('color', '{{ value }}')"><i class="ti ti-check"></i></button>
+        {% endfor %}
+        <label class="swatch swatch-custom" title="{% translate 'Any color' %}"
+               :class="{ active: $store.theme.customColor }"
+               :style="$store.theme.customColor ? '--swatch: ' + $store.theme.customColor : ''">
+          <i class="ti ti-color-picker"></i>
+          <input type="color" class="swatch-input" aria-label="{% translate 'Any color' %}"
+                 :value="$store.theme.customColor || '#7c3aed'"
+                 @input="crmTheme.set('color', $event.target.value)">
+        </label>
+      </div>
+      <div class="small text-secondary mt-2" x-show="$store.theme.customColor" x-cloak>
+        {% translate "Your color" %}: <code x-text="$store.theme.customColor"></code>
+      </div>
+    </section>
+
+    <section class="appearance-section">
+      <h3 class="appearance-heading">{% translate "Sidebar" %}</h3>
+      <div class="option-grid option-grid-3" role="radiogroup" aria-label="{% translate 'Sidebar' %}">
+        {% for value, label in theme_choices.sidebars %}
+          <button type="button" class="option-card" role="radio"
+                  :class="{ active: $store.theme.effective.sidebar === '{{ value }}' }"
+                  :aria-checked="$store.theme.effective.sidebar === '{{ value }}'"
+                  @click="crmTheme.set('sidebar', '{{ value }}')">
+            <span class="layout-preview layout-preview-{{ value }}" aria-hidden="true">
+              <span class="lp-side"><i></i><i></i><i></i></span>
+              <span class="lp-main"><i></i><i></i></span>
+            </span>
+            <span>{{ label }}</span>
+          </button>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="appearance-section">
+      <h3 class="appearance-heading">{% translate "Corners" %}</h3>
+      <div class="option-grid option-grid-3" role="radiogroup" aria-label="{% translate 'Corners' %}">
+        {% for value, label in theme_choices.radii %}
+          <button type="button" class="option-card" role="radio"
+                  :class="{ active: $store.theme.effective.radius === '{{ value }}' }"
+                  :aria-checked="$store.theme.effective.radius === '{{ value }}'"
+                  @click="crmTheme.set('radius', '{{ value }}')">
+            <span class="radius-preview" style="border-top-left-radius: calc({{ value }} * .65rem)" aria-hidden="true"></span>
+            <span>{{ label }}</span>
+          </button>
+        {% endfor %}
+      </div>
+    </section>
+
+    {% if theme_config.companyUrl %}
+      <section class="appearance-section company-default">
+        <div class="d-flex gap-3">
+          <span class="stat-icon stat-icon-sm bg-primary-lt text-primary"><i class="ti ti-building"></i></span>
+          <div>
+            <div class="fw-semibold">{% translate "Company default" %}</div>
+            <div class="small text-secondary mb-2">
+              {% blocktranslate trimmed with company=company.name %}
+                Use this look for everyone at {{ company }}. People who picked their own keep it.
+              {% endblocktranslate %}
+            </div>
+            <button type="button" class="btn btn-sm btn-primary" @click="crmTheme.saveForCompany()"
+                    :disabled="$store.theme.companyStatus === 'saving'">
+              <i class="ti ti-users-group me-1"></i>{% translate "Use for the whole company" %}
+            </button>
+            <div class="small mt-2 save-status" aria-live="polite" :data-status="$store.theme.companyStatus">
+              <span class="when-saving"><span class="spinner-border spinner-border-sm me-1"></span>{% translate "Saving…" %}</span>
+              <span class="when-saved text-green"><i class="ti ti-check me-1"></i>{% translate "Saved for the company" %}</span>
+              <span class="when-error text-danger">{% translate "Could not save. Try again." %}</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    {% endif %}
+  </div>
+
+  <div class="offcanvas-footer">
+    <button type="button" class="btn btn-link px-0" @click="crmTheme.reset()" :disabled="!$store.theme.hasOwnChoices">
+      <i class="ti ti-restore me-1"></i>{% if company %}{% translate "Back to company default" %}{% else %}{% translate "Back to default" %}{% endif %}
+    </button>
+    <span class="small save-status" aria-live="polite" :data-status="$store.theme.status">
+      <span class="when-saving"><span class="spinner-border spinner-border-sm me-1"></span>{% translate "Saving…" %}</span>
+      <span class="when-saved text-green"><i class="ti ti-cloud-check me-1"></i>{% translate "Saved" %}</span>
+      <span class="when-error text-danger">{% translate "Could not save. Try again." %}</span>
+    </span>
+  </div>
+</div>

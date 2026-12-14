@@ -1,0 +1,69 @@
+{% extends "layouts/app.html" %}
+{% load i18n %}
+{% block title %}{% translate "Deals" %}{% endblock %}
+{% block pretitle %}{% translate "Sales" %}{% endblock %}
+{% block page_title %}{% translate "Deals" %}{% endblock %}
+{% block page_actions %}
+  <div class="btn-list">
+    <div class="btn-group" role="group" aria-label="{% translate 'View' %}">
+      <a href="{% url 'app:deals' %}" class="btn"><i class="ti ti-layout-kanban me-1"></i>{% translate "Board" %}</a>
+      <a href="{% url 'app:deal_list' %}" class="btn active" aria-current="page"><i class="ti ti-list me-1"></i>{% translate "List" %}</a>
+    </div>
+    <a href="{% url 'app:deal_create' %}" class="btn btn-primary"><i class="ti ti-plus me-1"></i>{% translate "New deal" %}</a>
+  </div>
+{% endblock %}
+{% block content %}
+<div class="card">
+  <form id="deal-filters" autocomplete="off">
+    <input type="hidden" name="stage" value="{{ request.GET.stage }}">
+    <div class="card-body border-bottom">
+      <div class="row g-2">
+        <div class="col-md">
+          <div class="input-icon">
+            <span class="input-icon-addon"><i class="ti ti-search"></i></span>
+            <input type="search" id="deal-search" class="form-control" value="{{ filters.q }}" placeholder="{% translate 'Deal, contact or account' %}" aria-label="{% translate 'Search' %}">
+          </div>
+        </div>
+        <div class="col-md-2">
+          <select name="status" class="form-select" aria-label="{% translate 'Status' %}">
+            <option value="">{% translate "Any status" %}</option>
+            {% for value, label in statuses %}<option value="{{ value }}"{% if filters.status == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>
+        </div>
+        {% if pipelines|length > 1 %}
+        <div class="col-md-3">
+          <select name="pipeline" class="form-select" aria-label="{% translate 'Pipeline' %}">
+            <option value="">{% translate "Every pipeline" %}</option>
+            {% for p in pipelines %}<option value="{{ p.public_id }}"{% if filters.pipeline == p.public_id|stringformat:"s" %} selected{% endif %}>{{ p.name }}</option>{% endfor %}
+          </select>
+        </div>
+        {% endif %}
+        {% if people %}
+        <div class="col-md-3">
+          <select name="owner" class="form-select" aria-label="{% translate 'Owner' %}">
+            <option value="">{% translate "Everyone's deals" %}</option>
+            <option value="me"{% if filters.owner == "me" %} selected{% endif %}>{% translate "My deals" %}</option>
+            {% for person in people %}<option value="{{ person.public_id }}"{% if filters.owner == person.public_id|stringformat:"s" %} selected{% endif %}>{{ person.full_name }}</option>{% endfor %}
+          </select>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </form>
+  <table class="table table-vcenter card-table" data-datatable data-source="{% url 'app:deal_list' %}"
+         data-filters="#deal-filters" data-search="#deal-search" data-order='[[0, "asc"]]'
+         data-rt-reload="deals.changed" data-empty="{% translate 'No deals here.' %}">
+    <thead>
+      <tr>
+        <th data-priority="1">{% translate "Deal" %}</th>
+        <th>{% translate "Contact" %}</th>
+        <th data-priority="2">{% translate "Stage" %}</th>
+        <th data-priority="1" data-class-name="text-end">{% translate "Value" %}</th>
+        <th>{% translate "Expected to close" %}</th>
+        <th>{% translate "Owner" %}</th>
+        <th data-orderable="false" data-class-name="w-1 text-end"></th>
+      </tr>
+    </thead>
+  </table>
+</div>
+{% endblock %}

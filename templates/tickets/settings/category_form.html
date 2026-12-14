@@ -1,0 +1,22 @@
+{% extends "company_admin/_layout.html" %}
+{% load i18n %}
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block settings %}
+<form method="post" class="card" novalidate>
+  {% csrf_token %}
+  <div class="card-body">
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+    {% include "partials/field.html" with field=form.name %}
+    <div class="row">
+      <div class="col-md-6">{% include "partials/field.html" with field=form.team %}</div>
+      <div class="col-md-6">{% include "partials/field.html" with field=form.sla_policy %}</div>
+    </div>
+    {% include "partials/field.html" with field=form.is_active switch=True %}
+  </div>
+  <div class="card-footer d-flex">
+    <a href="{% url 'app:settings_helpdesk' %}" class="btn btn-link">{% translate "Cancel" %}</a>
+    <button type="submit" class="btn btn-primary ms-auto"><i class="ti ti-device-floppy me-1"></i>{% translate "Save" %}</button>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "company_admin/_layout.html" %}
+{% load i18n sales %}
+{% block title %}{% translate "Pipelines" %}{% endblock %}
+{% block page_title %}{% translate "Pipelines" %}{% endblock %}
+{% block page_actions %}
+  <a href="{% url 'app:settings_pipeline_create' %}" class="btn btn-primary"><i class="ti ti-plus me-1"></i>{% translate "New pipeline" %}</a>
+{% endblock %}
+{% block settings %}
+<div class="alert alert-info"><i class="ti ti-bulb me-1"></i>{% translate "A pipeline is the road a deal travels, stage by stage. Most companies need one; add more for very different sales (for example shop and wholesale)." %}</div>
+<div id="pipeline-list" data-rt-refresh="sales.settings">
+  {% for pipeline in pipelines %}
+    <div class="card mb-3">
+      <div class="card-header">
+        <h3 class="card-title">{{ pipeline.name }}{% if pipeline.is_default %} <span class="badge bg-primary-lt ms-2">{% translate "Default" %}</span>{% endif %}</h3>
+        <div class="card-actions d-flex align-items-center gap-3">
+          <span class="text-secondary small">{% blocktranslate count n=pipeline.deal_count %}{{ n }} deal{% plural %}{{ n }} deals{% endblocktranslate %}</span>
+          <a href="{% url 'app:settings_pipeline' pipeline.public_id %}" class="btn btn-sm"><i class="ti ti-edit me-1"></i>{% translate "Edit" %}</a>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="d-flex flex-wrap gap-2">
+          {% for stage in pipeline.stage_list %}
+            <span class="badge bg-{{ stage.kind|stage_kind_color }}-lt fs-5 fw-normal">{{ stage.name }} <span class="text-secondary ms-1">{% stage_hint stage %}</span></span>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

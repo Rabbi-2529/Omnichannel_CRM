@@ -1,0 +1,34 @@
+{% extends "layouts/auth.html" %}
+{% load i18n %}
+{% block title %}{% translate "Set up two-factor login" %}{% endblock %}
+{% block content %}
+<div class="card card-md">
+  <div class="card-body">
+    <h2 class="h2 text-center mb-2">{% translate "Set up two-factor login" %}</h2>
+    {% if required %}
+      <div class="alert alert-info">{% translate "Your account must use two-factor login. Set it up to continue." %}</div>
+    {% endif %}
+    <ol class="text-secondary ps-3">
+      <li>{% translate "Install an authenticator app on your phone (Google Authenticator, Microsoft Authenticator, Authy, …)." %}</li>
+      <li>{% translate "Scan this QR code with the app." %}</li>
+      <li>{% translate "Type the 6-digit code the app shows." %}</li>
+    </ol>
+    <div class="text-center my-3 qr-box">{{ qr_svg|safe }}</div>
+    <p class="text-center small text-secondary mb-1">{% translate "Can't scan? Type this key in the app:" %}</p>
+    <p class="text-center"><code class="fs-4 user-select-all">{{ secret }}</code></p>
+    <form method="post" novalidate autocomplete="off">
+      {% csrf_token %}
+      <div class="mb-3">
+        {{ form.token }}
+        {% for error in form.token.errors %}<div class="invalid-feedback d-block text-center">{{ error }}</div>{% endfor %}
+      </div>
+      <button type="submit" class="btn btn-primary w-100">{% translate "Turn on two-factor login" %}</button>
+    </form>
+  </div>
+</div>
+<div class="text-center mt-3">
+  <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}
+    <button class="btn btn-link text-secondary">{% translate "Log out" %}</button>
+  </form>
+</div>
+{% endblock %}

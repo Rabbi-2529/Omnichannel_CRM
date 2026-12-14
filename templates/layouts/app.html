@@ -1,0 +1,19 @@
+{% extends "layouts/panel.html" %}
+{% load static i18n ui %}
+{% block brand %}
+  {% if company.logo %}
+    <span class="brand-mark brand-mark-image" style="background-image: url({{ company.logo.url }})"></span>
+  {% else %}
+    {% include "partials/brand_mark.html" %}
+  {% endif %}
+  <span class="brand-text">
+    <span class="brand-name" title="{{ company.name }}">{{ company.name }}</span>
+    <span class="brand-sub">{{ brand_name }}</span>
+  </span>
+{% endblock %}
+{% block notices %}{% if billing_notice %}{% include "billing/partials/notice.html" with notice=billing_notice %}{% endif %}{% endblock %}
+{% block menu_label %}{% translate "Workspace" %}{% endblock %}
+{% block header_left %}
+  <span class="context-chip"><i class="ti ti-building"></i>{{ company.name }}</span>
+  {% if company.status == "trial" %}<span class="badge bg-yellow-lt ms-2">{% translate "Trial" %}</span>{% endif %}
+{% endblock %}

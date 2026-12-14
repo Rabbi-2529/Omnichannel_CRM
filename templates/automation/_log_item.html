@@ -1,0 +1,8 @@
+{% load i18n crm %}
+<div class="list-group-item d-flex align-items-start gap-2">
+  <span class="badge bg-{% if log.result == 'done' %}green{% elif log.result == 'partly' %}yellow{% else %}red{% endif %}-lt mt-1">{{ log.get_result_display }}</span>
+  <div class="flex-fill small">
+    <div><span class="text-secondary">{{ log.created_at|date:"j M, H:i:s" }}</span> · {{ log.object_type }}</div>
+    {% for step in log.detail %}<div class="{% if step.ok %}text-secondary{% else %}text-danger{% endif %}"><i class="ti {% if step.ok %}ti-check{% else %}ti-x{% endif %} me-1"></i>{{ action_labels|get_item:step.type|default:step.type }}{% if step.note %}: {{ step.note }}{% endif %}</div>{% endfor %}
+  </div>
+</div>

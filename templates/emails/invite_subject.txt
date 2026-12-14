@@ -1,0 +1,1 @@
+{% load i18n %}{% blocktranslate trimmed with company=company_name brand=brand_name %}You are invited to {{ company }} on {{ brand }}{% endblocktranslate %}

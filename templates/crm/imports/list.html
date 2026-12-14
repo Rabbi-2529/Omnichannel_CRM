@@ -1,0 +1,47 @@
+{% extends "layouts/app.html" %}
+{% load i18n %}
+{% block title %}{% translate "Import contacts" %}{% endblock %}
+{% block pretitle %}<a href="{% url 'app:contacts' %}">{% translate "Contacts" %}</a>{% endblock %}
+{% block page_title %}{% translate "Import contacts" %}{% endblock %}
+{% block content %}
+<div class="row row-cards">
+  <div class="col-lg-5">
+    <form method="post" enctype="multipart/form-data" class="card" novalidate>
+      {% csrf_token %}
+      <div class="card-body">
+        <div class="import-steps mb-4">
+          <div class="import-step active"><span>1</span>{% translate "Upload" %}</div>
+          <div class="import-step"><span>2</span>{% translate "Match columns" %}</div>
+          <div class="import-step"><span>3</span>{% translate "Import" %}</div>
+        </div>
+        {% include "partials/field.html" with field=form.file %}
+        <div class="small text-secondary">
+          <i class="ti ti-info-circle me-1"></i>{% blocktranslate trimmed with room=room %}Your plan has room for {{ room }} more contacts. Mobile numbers without a country code get your company's code.{% endblocktranslate %}
+        </div>
+      </div>
+      <div class="card-footer d-flex">
+        <button type="submit" class="btn btn-primary ms-auto"><i class="ti ti-upload me-1"></i>{% translate "Upload and continue" %}</button>
+      </div>
+    </form>
+  </div>
+  <div class="col-lg-7">
+    <div class="card" id="import-history" data-rt-refresh="crm.contacts.changed">
+      <div class="card-header"><h3 class="card-title"><i class="ti ti-history me-2 text-primary"></i>{% translate "Earlier imports" %}</h3></div>
+      <table class="table table-vcenter card-table" data-datatable data-order="[]" data-empty="{% translate 'Nothing imported yet.' %}">
+        <thead><tr><th>{% translate "File" %}</th><th>{% translate "Status" %}</th><th>{% translate "Added" %}</th><th>{% translate "Updated" %}</th><th>{% translate "Not imported" %}</th></tr></thead>
+        <tbody>
+          {% for r in history %}
+            <tr data-href="{% url 'app:contact_import' r.public_id %}" class="row-link">
+              <td data-order="{{ r.created_at|date:'U' }}"><a href="{% url 'app:contact_import' r.public_id %}" class="text-reset fw-medium text-truncate d-inline-block" style="max-width: 14rem">{{ r.original_name }}</a><div class="small text-secondary">{{ r.created_at|date:"d M Y H:i" }} · {{ r.created_by.full_name|default:"—" }}</div></td>
+              <td><span class="badge {% if r.status == 'done' %}bg-green-lt{% elif r.status == 'failed' %}bg-red-lt{% elif r.status == 'running' %}bg-blue-lt{% else %}bg-yellow-lt{% endif %}">{{ r.get_status_display }}</span></td>
+              <td>{{ r.created_count }}</td>
+              <td>{{ r.updated_count }}</td>
+              <td>{% if r.failed_count %}<span class="text-danger">{{ r.failed_count }}</span>{% else %}0{% endif %}{% if r.skipped_count %} <span class="text-secondary small">(+{{ r.skipped_count }} {% translate "skipped" %})</span>{% endif %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "layouts/auth.html" %}
+{% load i18n %}
+{% block title %}{% translate "Too many tries" %}{% endblock %}
+{% block content %}
+<div class="card card-md">
+  <div class="card-body text-center">
+    <div class="mb-3"><i class="ti ti-lock text-red" style="font-size: 3rem"></i></div>
+    <h2 class="h2 mb-2">{% translate "Too many wrong passwords" %}</h2>
+    <p class="text-secondary">{% translate "For your safety this login is locked for 15 minutes. Try again later, or reset your password." %}</p>
+    <a href="{% url 'accounts:password_reset' %}" class="btn btn-outline-primary">{% translate "Reset password" %}</a>
+  </div>
+</div>
+{% endblock %}

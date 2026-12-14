@@ -1,0 +1,45 @@
+{% extends "layouts/app.html" %}
+{% load i18n %}
+{% block title %}{{ record.original_name }}{% endblock %}
+{% block pretitle %}<a href="{% url 'app:contact_imports' %}">{% translate "Import contacts" %}</a>{% endblock %}
+{% block page_title %}{{ record.original_name }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card" id="import-progress" data-import-id="{{ record.public_id }}" data-rt-refresh="crm.import.finished">
+      <div class="card-body">
+        <div class="import-steps mb-4">
+          <div class="import-step done"><span><i class="ti ti-check"></i></span>{% translate "Upload" %}</div>
+          <div class="import-step done"><span><i class="ti ti-check"></i></span>{% translate "Match columns" %}</div>
+          <div class="import-step {% if record.is_finished %}done{% else %}active{% endif %}"><span>{% if record.is_finished %}<i class="ti ti-check"></i>{% else %}3{% endif %}</span>{% translate "Import" %}</div>
+        </div>
+        <div class="d-flex justify-content-between align-items-end mb-2">
+          <div>
+            <div class="h3 mb-0" data-import-field="status_label">{{ record.get_status_display }}</div>
+            <div class="small text-secondary"><span data-import-field="processed">{{ record.processed_rows }}</span> / <span data-import-field="total">{{ record.total_rows }}</span> {% translate "rows" %}</div>
+          </div>
+          <div class="display-6 fw-bold text-primary"><span data-import-field="percent">{{ record.percent }}</span>%</div>
+        </div>
+        <div class="progress progress-lg mb-4">
+          <div class="progress-bar{% if not record.is_finished %} progress-bar-striped progress-bar-animated{% endif %}{% if record.status == 'failed' %} bg-danger{% endif %}" data-import-bar style="width: {{ record.percent }}%" role="progressbar" aria-valuenow="{{ record.percent }}" aria-valuemin="0" aria-valuemax="100"></div>
+        </div>
+        <div class="row g-3 text-center">
+          <div class="col-6 col-md-3"><div class="import-count"><div class="import-count-value text-green" data-import-field="created">{{ record.created_count }}</div><div class="small text-secondary">{% translate "added" %}</div></div></div>
+          <div class="col-6 col-md-3"><div class="import-count"><div class="import-count-value text-blue" data-import-field="updated">{{ record.updated_count }}</div><div class="small text-secondary">{% translate "updated" %}</div></div></div>
+          <div class="col-6 col-md-3"><div class="import-count"><div class="import-count-value text-secondary" data-import-field="skipped">{{ record.skipped_count }}</div><div class="small text-secondary">{% translate "skipped (already there)" %}</div></div></div>
+          <div class="col-6 col-md-3"><div class="import-count"><div class="import-count-value text-red" data-import-field="failed">{{ record.failed_count }}</div><div class="small text-secondary">{% translate "not imported" %}</div></div></div>
+        </div>
+        {% if record.error_message %}<div class="alert alert-warning mt-4 mb-0">{{ record.error_message }}</div>{% endif %}
+      </div>
+      {% if record.is_finished %}
+        <div class="card-footer d-flex flex-wrap gap-2">
+          {% if record.error_file %}<a href="{% url 'app:contact_import_errors' record.public_id %}" class="btn"><i class="ti ti-download me-1"></i>{% translate "Rows that were not imported (CSV)" %}</a>{% endif %}
+          <a href="{% url 'app:contacts' %}?source=import" class="btn btn-primary ms-auto"><i class="ti ti-address-book me-1"></i>{% translate "See the contacts" %}</a>
+        </div>
+      {% else %}
+        <div class="card-footer small text-secondary"><i class="ti ti-info-circle me-1"></i>{% translate "This runs in the background. You can leave this page; the numbers update by themselves." %}</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

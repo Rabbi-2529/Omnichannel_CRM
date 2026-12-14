@@ -1,0 +1,210 @@
+{% extends "layouts/app.html" %}
+{% load i18n rbac ui inbox %}
+{% block title %}{% translate "Dashboard" %}{% endblock %}
+{% block pretitle %}{% translate "Overview" %}{% endblock %}
+{% block page_title %}{% translate "Dashboard" %}{% endblock %}
+{% block content %}
+<div class="row row-deck row-cards">
+
+  <div class="col-12">
+    <div class="card hero">
+      <div class="card-body">
+        <div class="row align-items-center g-4">
+          <div class="col-lg">
+            <div class="hero-eyebrow">{{ company.name }}</div>
+            <div class="hero-title">{% blocktranslate trimmed with name=user.get_short_name %}Welcome back, {{ name }}{% endblocktranslate %}</div>
+            <p class="hero-text">{% translate "Every conversation of your team will come together here. Your workspace is ready and connected live." %}</p>
+            <div class="hero-chips">
+              <span class="hero-chip"><i class="ti ti-bolt"></i>
+                <span class="rt-text" data-rt-state-text data-label-online="{% translate 'Live' %}"
+                      data-label-connecting="{% translate 'Connecting…' %}"
+                      data-label-reconnecting="{% translate 'Reconnecting…' %}">{% translate "Connecting…" %}</span>
+              </span>
+              <span class="hero-chip"><i class="ti ti-users"></i><span data-online-count>0</span> {% translate "online now" %}</span>
+              <span class="hero-chip"><i class="ti ti-id-badge-2"></i>
+                {% if user.is_owner %}{% translate "Owner" %}{% else %}{{ user.role.display_name|default:"—" }}{% endif %}
+                · {% blocktranslate trimmed count n=user.permission_codes|length %}{{ n }} permission{% plural %}{{ n }} permissions{% endblocktranslate %}
+              </span>
+            </div>
+          </div>
+          <div class="col-lg-auto d-flex flex-wrap gap-2">
+            {% if debug %}
+              <form method="post" action="{% url 'app:realtime_test' %}" hx-post="{% url 'app:realtime_test' %}" hx-swap="none">
+                {% csrf_token %}
+                <button class="btn btn-hero"><i class="ti ti-bolt me-1"></i>{% translate "Test real-time" %}</button>
+              </form>
+            {% endif %}
+            <button type="button" class="btn btn-hero-ghost" data-bs-toggle="offcanvas" data-bs-target="#appearance-panel">
+              <i class="ti ti-palette me-1"></i>{% translate "Customize look" %}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3" id="co-plan" data-rt-refresh="company.changed">
+    <div class="card stat-card">
+      <div class="card-body">
+        <span class="stat-icon bg-primary-lt text-primary"><i class="ti ti-package"></i></span>
+        <div class="min-w-0">
+          <div class="stat-label">{% translate "Plan" %}</div>
+          <div class="stat-value text-truncate">{{ company.plan.name }}</div>
+          <div class="stat-meta"><span class="badge status-badge-{{ company.status }}">{{ company.get_status_display }}</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3" id="co-subscription" data-rt-refresh="company.changed">
+    <div class="card stat-card">
+      <div class="card-body">
+        <span class="stat-icon bg-azure-lt text-azure"><i class="ti ti-calendar-event"></i></span>
+        <div class="min-w-0">
+          <div class="stat-label">{% if subscription.status == "trial" %}{% translate "Trial ends" %}{% else %}{% translate "Subscription ends" %}{% endif %}</div>
+          <div class="stat-value">{% if subscription.ends_at %}{{ subscription.ends_at|date:"d M Y" }}{% else %}{% translate "No end date" %}{% endif %}</div>
+          <div class="stat-meta">{% if subscription.ends_at %}{% blocktranslate trimmed with left=subscription.ends_at|timeuntil %}{{ left }} left{% endblocktranslate %}{% else %}{% translate "Renews with your plan" %}{% endif %}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3" id="co-seats" data-rt-refresh="company.changed company.users.changed">
+    <div class="card stat-card">
+      <div class="card-body">
+        <span class="stat-icon bg-green-lt text-green"><i class="ti ti-users"></i></span>
+        <div class="flex-fill min-w-0">
+          <div class="stat-label">{% translate "Users" %}</div>
+          <div class="stat-value">{{ seats_used }} <span class="text-secondary fs-4 fw-normal">/ {{ seats_total }}</span></div>
+          <div class="progress"><div class="progress-bar" style="width: {% widthratio seats_used seats_total 100 %}%"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="card stat-card">
+      <div class="card-body">
+        <span class="stat-icon bg-yellow-lt text-yellow"><i class="ti ti-bolt"></i></span>
+        <div class="min-w-0">
+          <div class="stat-label">{% translate "Real-time connection" %}</div>
+          <div class="stat-value"><span data-rt-state-text data-label-online="{% translate 'Live' %}"
+            data-label-connecting="{% translate 'Connecting…' %}"
+            data-label-reconnecting="{% translate 'Reconnecting…' %}">{% translate "Connecting…" %}</span></div>
+          <div class="stat-meta">{% translate "Round trip" %}: <span data-rt-latency>—</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% if can_reports %}
+  {# Loaded after the page, then kept live by real-time events (apps/reports/views.py dashboard_card) #}
+  <div class="col-12" id="co-reports" hx-get="{% url 'app:reports_card' %}" hx-trigger="load" hx-swap="outerHTML">
+    <div class="card"><div class="card-header"><h3 class="card-title"><i class="ti ti-chart-bar me-2 text-primary"></i>{% translate "Last 7 days" %}</h3></div>
+      <div class="card-body text-secondary"><span class="spinner-border spinner-border-sm me-2" role="status"></span>{% translate "Counting…" %}</div></div>
+  </div>
+  {% endif %}
+
+  {% if inbox_stats %}
+  <div class="col-12" id="co-inbox" data-rt-refresh="inbox.conversation" data-rt-quiet>
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title"><i class="ti ti-inbox me-2 text-primary"></i>{% translate "Inbox" %}</h3>
+        <div class="card-actions"><a href="{% url 'app:inbox' %}" class="btn btn-sm btn-primary">{% translate "Open the inbox" %}<i class="ti ti-arrow-right ms-1"></i></a></div>
+      </div>
+      <div class="card-body">
+        <div class="row g-3 text-center">
+          <div class="col-6 col-md"><div class="stat-label">{% translate "Open" %}</div><div class="stat-value">{{ inbox_stats.open }}</div></div>
+          <div class="col-6 col-md"><a class="text-reset" href="{% url 'app:inbox' %}?folder=unassigned"><div class="stat-label">{% translate "Nobody assigned" %}</div><div class="stat-value{% if inbox_stats.unassigned %} text-orange{% endif %}">{{ inbox_stats.unassigned }}</div></a></div>
+          <div class="col-6 col-md"><div class="stat-label">{% translate "Mine" %}</div><div class="stat-value">{{ inbox_stats.mine }}</div></div>
+          <div class="col-6 col-md"><div class="stat-label">{% translate "Resolved today" %}</div><div class="stat-value text-green">{{ inbox_stats.resolved_today }}</div></div>
+          <div class="col-12 col-md"><div class="stat-label">{% translate "Average first reply (7 days)" %}</div><div class="stat-value">{{ inbox_stats.avg_first_response|duration }}</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="col-lg-5">
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">{% translate "Team" %}</h3>
+        <div class="card-actions">
+          <span class="badge bg-green-lt"><span class="status-dot status-green status-dot-animated me-1"></span><span data-online-count>0</span> {% translate "online now" %}</span>
+        </div>
+      </div>
+      <div class="list-group list-group-flush overflow-auto" style="max-height: 27rem">
+        {% for member in team %}
+          {% include "partials/presence_row.html" with member=member %}
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7 d-flex flex-column gap-3">
+    {% if my_tasks is not None %}
+    <div class="card" id="co-my-tasks" data-rt-refresh="crm.tasks.changed">
+      <div class="card-header">
+        <h3 class="card-title"><i class="ti ti-checklist me-2 text-primary"></i>{% translate "My tasks" %}</h3>
+        <div class="card-actions">
+          {% if my_overdue %}<span class="badge bg-red-lt me-2">{% blocktranslate count n=my_overdue %}{{ n }} overdue{% plural %}{{ n }} overdue{% endblocktranslate %}</span>{% endif %}
+          <a href="{% url 'app:tasks' %}" class="btn btn-sm">{% translate "See all" %}</a>
+        </div>
+      </div>
+      {% include "crm/tasks/_list.html" with tasks=my_tasks next=request.path %}
+    </div>
+    {% endif %}
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">{% translate "Coming next" %}</h3>
+        <div class="card-actions small text-secondary">{% translate "Your workspace grows with each update" %}</div>
+      </div>
+      <div class="card-body">
+        <ol class="roadmap">
+          <li>
+            <span class="stat-icon stat-icon-sm bg-green-lt text-green"><i class="ti ti-inbox"></i></span>
+            <div class="flex-fill min-w-0">
+              <div class="roadmap-title">{% translate "Unified inbox" %}</div>
+              <div class="small text-secondary">{% translate "Live website chat, SMS and email in one place." %}</div>
+            </div>
+            <span class="phase-badge">{% blocktranslate with n=5 %}Phase {{ n }}{% endblocktranslate %}</span>
+          </li>
+          <li>
+            <span class="stat-icon stat-icon-sm bg-pink-lt text-pink"><i class="ti ti-brand-whatsapp"></i></span>
+            <div class="flex-fill min-w-0">
+              <div class="roadmap-title">{% translate "Social messaging" %}</div>
+              <div class="small text-secondary">WhatsApp, Messenger, Instagram, Telegram</div>
+            </div>
+            <span class="phase-badge">{% blocktranslate with n=6 %}Phase {{ n }}{% endblocktranslate %}</span>
+          </li>
+          <li>
+            <span class="stat-icon stat-icon-sm bg-orange-lt text-orange"><i class="ti ti-briefcase"></i></span>
+            <div class="flex-fill min-w-0">
+              <div class="roadmap-title">{% translate "Sales pipeline and helpdesk" %}</div>
+              <div class="small text-secondary">{% translate "Deals on a board, tickets with SLA and customer ratings." %}</div>
+            </div>
+            <span class="phase-badge">{% blocktranslate with n=7 %}Phase {{ n }}{% endblocktranslate %}</span>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">{% translate "Channels" %}</h3>
+        <div class="card-actions small text-secondary">{% translate "Connect them here when they arrive" %}</div>
+      </div>
+      <div class="card-body">
+        <div class="channel-grid">
+          <div class="channel-tile"><i class="ti ti-message-circle text-primary"></i>{% translate "Website chat" %}<span class="soon">{% translate "Soon" %}</span></div>
+          <div class="channel-tile"><i class="ti ti-brand-whatsapp text-green"></i>WhatsApp<span class="soon">{% translate "Soon" %}</span></div>
+          <div class="channel-tile"><i class="ti ti-brand-messenger text-azure"></i>Messenger<span class="soon">{% translate "Soon" %}</span></div>
+          <div class="channel-tile"><i class="ti ti-brand-instagram text-pink"></i>Instagram<span class="soon">{% translate "Soon" %}</span></div>
+          <div class="channel-tile"><i class="ti ti-brand-telegram text-cyan"></i>Telegram<span class="soon">{% translate "Soon" %}</span></div>
+          <div class="channel-tile"><i class="ti ti-message-2 text-orange"></i>SMS<span class="soon">{% translate "Soon" %}</span></div>
+          <div class="channel-tile"><i class="ti ti-mail text-red"></i>{% translate "Email" %}<span class="soon">{% translate "Soon" %}</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

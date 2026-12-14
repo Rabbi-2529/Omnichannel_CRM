@@ -1,0 +1,32 @@
+[Unit]
+Description=CRM web (Gunicorn + Uvicorn: HTTP and WebSocket)
+PartOf=crm.target
+After=network-online.target postgresql.service redis-server.service
+Wants=network-online.target
+
+[Service]
+User=crm
+Group=crm
+WorkingDirectory=/srv/crm/app
+EnvironmentFile=/etc/crm/crm.env
+Restart=always
+RestartSec=3
+# Hardening: the code is read-only to the service; it writes only its data and logs.
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+ReadWritePaths=/srv/crm/data /var/log/crm
+ExecStart=/srv/crm/app/.venv/bin/gunicorn config.asgi:application -c deploy/gunicorn.conf.py
+ExecReload=/bin/kill -s HUP $MAINPID
+KillMode=mixed
+TimeoutStopSec=40
+
+[Install]
+WantedBy=multi-user.target

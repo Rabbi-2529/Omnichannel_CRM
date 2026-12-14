@@ -1,0 +1,4 @@
+{% load i18n %}{% if e.status == "ready" %}<span class="badge bg-green-lt">{% translate "Ready" %}</span>
+{% elif e.status == "failed" %}<span class="badge bg-red-lt" title="{{ e.error }}">{% translate "Failed" %}</span>
+{% elif e.status == "expired" %}<span class="badge bg-secondary-lt">{% translate "Removed" %}</span>
+{% else %}<span class="badge bg-azure-lt"><span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>{{ e.get_status_display }}</span>{% endif %}

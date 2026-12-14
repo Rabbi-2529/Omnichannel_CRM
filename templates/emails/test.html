@@ -1,0 +1,6 @@
+{% extends "emails/base.html" %}
+{% load i18n %}
+{% block content %}
+<p>{% blocktranslate with name=full_name %}Hello {{ name }},{% endblocktranslate %}</p>
+<p>{% blocktranslate trimmed with brand=brand_name %}This is a test email from the root panel of {{ brand }}. Email sending works.{% endblocktranslate %}</p>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "layouts/auth.html" %}
+{% load i18n %}
+{% block title %}{% translate "No access" %}{% endblock %}
+{% block content %}
+<div class="empty">
+  <div class="empty-header">403</div>
+  <p class="empty-title">{% translate "You do not have access to this page" %}</p>
+  <p class="empty-subtitle text-secondary">{% translate "Ask your administrator if you need it." %}</p>
+  <div class="empty-action"><a href="{% url 'home' %}" class="btn btn-primary">{% translate "Go to my home page" %}</a></div>
+</div>
+{% endblock %}

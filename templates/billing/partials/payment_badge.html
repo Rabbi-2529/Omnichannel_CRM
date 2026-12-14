@@ -1,0 +1,1 @@
+{% load i18n %}{% if payment.status == "succeeded" %}<span class="badge bg-green-lt">{{ payment.get_status_display }}</span>{% elif payment.status == "pending" %}<span class="badge bg-blue-lt">{{ payment.get_status_display }}</span>{% else %}<span class="badge bg-red-lt" title="{{ payment.error }}">{{ payment.get_status_display }}</span>{% endif %}

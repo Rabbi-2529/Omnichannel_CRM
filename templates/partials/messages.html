@@ -1,0 +1,11 @@
+{# A live refresh (X-Live-Refresh) must not use up messages meant for the next real page load. #}
+{% if messages and not request.headers.x_live_refresh %}
+  <div class="mb-3">
+    {% for message in messages %}
+      <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible" role="alert">
+        <div>{{ message }}</div>
+        <a class="btn-close" data-bs-dismiss="alert" aria-label="close"></a>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}

@@ -1,0 +1,1 @@
+{% load i18n %}{% if invoice.status == "paid" %}<span class="badge bg-green-lt"><i class="ti ti-check me-1"></i>{% translate "Paid" %}</span>{% elif invoice.status == "void" %}<span class="badge bg-secondary-lt">{% translate "Cancelled" %}</span>{% else %}<span class="badge bg-yellow-lt">{% translate "To pay" %}</span>{% endif %}

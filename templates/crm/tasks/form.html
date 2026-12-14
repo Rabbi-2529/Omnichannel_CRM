@@ -1,0 +1,62 @@
+{% extends "layouts/app.html" %}
+{% load i18n crm rbac %}
+{% block title %}{{ title }}{% endblock %}
+{% block pretitle %}<a href="{% url 'app:tasks' %}">{% translate "Tasks" %}</a>{% endblock %}
+{% block page_title %}
+  <span class="d-inline-flex align-items-center gap-2 flex-wrap">
+    {{ title }}
+    {% if task %}{% if task.status == "done" %}<span class="badge bg-green-lt fs-5">{% translate "Done" %}</span>{% elif task.is_overdue %}<span class="badge bg-red-lt fs-5">{% translate "Overdue" %}</span>{% endif %}{% endif %}
+  </span>
+{% endblock %}
+{% block page_actions %}
+  {% if task %}
+  <div class="btn-list">
+    <form method="post" action="{% url 'app:task_toggle' task.public_id %}">{% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.path }}">
+      {% if task.status == "done" %}
+        <input type="hidden" name="done" value="0"><button class="btn"><i class="ti ti-rotate me-1"></i>{% translate "Open again" %}</button>
+      {% else %}
+        <input type="hidden" name="done" value="1"><button class="btn btn-success"><i class="ti ti-check me-1"></i>{% translate "Mark as done" %}</button>
+      {% endif %}
+    </form>
+    {% if task.created_by_id == user.pk or user|can:"tasks.view_all" %}
+    <form method="post" action="{% url 'app:task_delete' task.public_id %}">{% csrf_token %}
+      <button class="btn btn-icon btn-ghost-danger" data-confirm="{% translate 'Delete this task?' %}" title="{% translate 'Delete' %}" aria-label="{% translate 'Delete' %}"><i class="ti ti-trash"></i></button>
+    </form>
+    {% endif %}
+  </div>
+  {% endif %}
+{% endblock %}
+{% block content %}
+<div class="row row-cards">
+  <div class="col-lg-8">
+    <form method="post" class="card" novalidate>
+      {% csrf_token %}
+      {% if account %}<input type="hidden" name="account" value="{{ account.public_id }}">{% endif %}
+      <div class="card-body">
+        {% if account %}<div class="alert alert-info py-2"><i class="ti ti-building-store me-1"></i>{% translate "For the account" %} <strong>{{ account.name }}</strong></div>{% endif %}
+        {% include "crm/tasks/_fields.html" %}
+      </div>
+      <div class="card-footer d-flex">
+        <a href="{% url 'app:tasks' %}" class="btn btn-link">{% translate "Cancel" %}</a>
+        <button type="submit" class="btn btn-primary ms-auto"><i class="ti ti-device-floppy me-1"></i>{% translate "Save" %}</button>
+      </div>
+    </form>
+  </div>
+  {% if task %}
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-body">
+        <dl class="detail-list mb-0">
+          <dt>{% translate "Given by" %}</dt><dd>{{ task.created_by.full_name|default:"—" }}</dd>
+          <dt>{% translate "Created" %}</dt><dd>{{ task.created_at|date:"d M Y H:i" }}</dd>
+          {% if task.completed_at %}<dt>{% translate "Done" %}</dt><dd>{{ task.completed_at|date:"d M Y H:i" }}{% if task.completed_by %} · {{ task.completed_by.full_name }}{% endif %}</dd>{% endif %}
+          {% if task.reminded_at %}<dt>{% translate "Reminder sent" %}</dt><dd>{{ task.reminded_at|date:"d M Y H:i" }}</dd>{% endif %}
+          {% if task.account %}<dt>{% translate "Account" %}</dt><dd><a href="{% url 'app:account_detail' task.account.public_id %}">{{ task.account.name }}</a></dd>{% endif %}
+        </dl>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

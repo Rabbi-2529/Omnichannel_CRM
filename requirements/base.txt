@@ -1,0 +1,39 @@
+# Runtime packages for every environment. Exact versions so every machine is the same.
+Django==5.2.20
+psycopg[binary,pool]==3.3.10
+django-environ==0.14.0
+
+# Real time: WebSocket (Channels + Daphne for development runserver) over Redis
+channels[daphne]==4.3.2
+channels-redis==4.3.0
+redis==8.2.0
+
+# Background jobs and scheduled jobs
+celery[redis]==5.7.0
+django-celery-beat==2.9.0
+
+# Login security
+argon2-cffi==25.1.0
+django-otp==1.8.1
+segno==1.6.6
+django-axes==9.1.0
+
+cryptography==51.0.1
+Pillow==13.0.0
+
+# Contacts: phone numbers in E.164, Excel import and export
+phonenumbers==9.0.45
+openpyxl==3.1.5
+
+# Inbox: provider APIs (SMS, WhatsApp, Messenger, Instagram, Telegram) and safe email HTML
+httpx==0.29.0
+certifi==2026.11.20  # the certificate store of every provider call (apps/channels/http.py)
+nh3==0.3.8
+
+# Public API (phase 11): REST framework, OpenAPI schema, list filters
+djangorestframework==3.18.3
+drf-spectacular==0.30.0
+django-filter==26.2
+
+# In-app help (phase 12): the user guides in docs/guides are Markdown, cleaned with nh3
+Markdown==3.11.4

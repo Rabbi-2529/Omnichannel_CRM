@@ -1,0 +1,75 @@
+{% extends "company_admin/_layout.html" %}
+{% load i18n humanize %}
+{% block title %}{% translate "Your data" %}{% endblock %}
+{% block page_title %}{% translate "Your data" %}{% endblock %}
+{% block settings %}
+<div id="export-page" data-rt-refresh="ops.export" data-rt-quiet>
+  <div class="card mb-4">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title"><i class="ti ti-database-export me-2 text-primary"></i>{% translate "Download all your data" %}</h3>
+        <div class="card-subtitle">{% translate "One zip file with everything your company has here: yours to keep, or to move to another system." %}</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-7">
+          <ul class="list-unstyled export-contents mb-0">
+            <li><i class="ti ti-address-book text-azure"></i>{% translate "Contacts with their numbers, emails and chat accounts, and accounts" %}</li>
+            <li><i class="ti ti-messages text-green"></i>{% translate "Every conversation and message, with their files" %}</li>
+            <li><i class="ti ti-briefcase text-purple"></i>{% translate "Deals, tickets, tasks and the timeline" %}</li>
+            <li><i class="ti ti-users text-orange"></i>{% translate "Your users, roles and teams" %}</li>
+          </ul>
+        </div>
+        <div class="col-md-5">
+          <div class="text-secondary small">
+            {% translate "CSV files open in Excel or Google Sheets (Bangla shows correctly). Messages are in JSON lines." %}
+            {% translate "Passwords, channel tokens and API keys are never included." %}
+            {% blocktranslate count days=keep_days %}The file is kept for {{ days }} day, then removed.{% plural %}The file is kept for {{ days }} days, then removed.{% endblocktranslate %}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-footer">
+      <form method="post" class="d-flex flex-wrap align-items-center gap-3">
+        {% csrf_token %}
+        <label class="form-check mb-0">
+          <input class="form-check-input" type="checkbox" name="files" value="1" checked>
+          <span class="form-check-label">{% translate "Include files and pictures (makes the zip bigger)" %}</span>
+        </label>
+        <button class="btn btn-primary ms-auto"{% if busy %} disabled{% endif %}>
+          {% if busy %}<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>{% translate "Being made…" %}
+          {% else %}<i class="ti ti-file-zip me-1"></i>{% translate "Make a data export" %}{% endif %}
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h3 class="card-title">{% translate "Recent exports" %}</h3></div>
+    {% if exports %}
+      <div class="table-responsive">
+        <table class="table table-vcenter card-table">
+          <thead><tr><th>{% translate "Asked for" %}</th><th>{% translate "By" %}</th><th>{% translate "Status" %}</th><th>{% translate "Size" %}</th><th class="w-1"></th></tr></thead>
+          <tbody>
+            {% for e in exports %}
+              <tr>
+                <td class="text-nowrap">{{ e.created_at|date:"j M Y, H:i" }}</td>
+                <td>{% if e.by_root %}<span class="text-secondary">{% translate "Platform team" %}</span>{% else %}{{ e.requested_by.full_name|default:"—" }}{% endif %}</td>
+                <td>
+                  {% include "ops/_export_status.html" %}
+                  {% if e.status == "ready" %}<div class="small text-secondary">{% blocktranslate with when=e.expires_at|timeuntil %}Removed in {{ when }}{% endblocktranslate %}</div>{% endif %}
+                </td>
+                <td class="text-nowrap">{% if e.size %}{{ e.size|filesizeformat }}{% else %}—{% endif %}</td>
+                <td>{% if e.is_ready %}<a href="{% url 'app:settings_data_download' e.public_id %}" class="btn btn-sm btn-primary"><i class="ti ti-download me-1"></i>{% translate "Download" %}</a>{% endif %}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="card-body text-secondary">{% translate "No exports yet." %}</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

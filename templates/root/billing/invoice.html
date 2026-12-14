@@ -1,0 +1,111 @@
+{% extends "layouts/root.html" %}
+{% load i18n ui billing %}
+{% block title %}{{ invoice.number }}{% endblock %}
+{% block pretitle %}<a href="{% url 'root:billing' %}">{% translate "Billing" %}</a>{% endblock %}
+{% block page_title %}{% blocktranslate with number=invoice.number %}Invoice {{ number }}{% endblocktranslate %}{% endblock %}
+{% block page_actions %}
+  <div class="btn-list">
+    <a href="{% url 'root:company_detail' c.public_id %}" class="btn btn-ghost-secondary"><i class="ti ti-building me-1"></i>{{ c.name }}</a>
+    <a href="{% url 'root:billing_invoice_pdf' invoice.public_id %}?print=1" target="_blank" rel="noopener" class="btn"><i class="ti ti-printer me-1"></i>{% translate "Print" %}</a>
+    <a href="{% url 'root:billing_invoice_pdf' invoice.public_id %}" class="btn"><i class="ti ti-download me-1"></i>{% translate "PDF" %}</a>
+  </div>
+{% endblock %}
+{% block content %}
+<div id="root-invoice" class="row g-4" data-rt-refresh="root.billing.changed" data-rt-match="{{ c.public_id }}">
+  <div class="col-xl-8">
+    <div class="card invoice-doc">
+      <div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between gap-3 mb-4">
+          <div>
+            <div class="text-secondary small text-uppercase fw-medium">{{ invoice.get_kind_display }}</div>
+            <div class="fs-2 fw-bold">{{ invoice.number }}</div>
+            <div class="mt-1">{% include "billing/partials/invoice_badge.html" %}</div>
+          </div>
+          <dl class="invoice-dates mb-0">
+            <dt>{% translate "Date" %}</dt><dd>{{ invoice.issued_at|date:"j M Y" }}</dd>
+            {% if invoice.status == "open" %}<dt>{% translate "Due" %}</dt><dd>{{ invoice.due_date|date:"j M Y" }}</dd>{% endif %}
+            {% if invoice.paid_at %}<dt>{% translate "Paid" %}</dt><dd>{{ invoice.paid_at|date:"j M Y, H:i" }}</dd>{% endif %}
+            {% if invoice.period_start %}<dt>{% translate "Period" %}</dt><dd>{{ invoice.period_start|date:"j M Y" }} – {{ invoice.period_end|date:"j M Y" }}</dd>{% endif %}
+          </dl>
+        </div>
+        <div class="mb-4">
+          <div class="text-secondary small text-uppercase fw-medium mb-1">{% translate "Bill to" %}</div>
+          <div class="fw-medium">{{ invoice.bill_to.name }}</div>
+          <div class="text-secondary small">{% if invoice.bill_to.contact %}{{ invoice.bill_to.contact }} · {% endif %}{{ invoice.bill_to.email }}{% if invoice.bill_to.phone %} · {{ invoice.bill_to.phone }}{% endif %}</div>
+        </div>
+        <table class="table table-vcenter mb-0">
+          <thead><tr><th>{% translate "Description" %}</th><th class="text-end">{% translate "Amount" %}</th></tr></thead>
+          <tbody>{% for line in invoice.lines %}<tr><td>{{ line|invoice_line }}</td><td class="text-end text-nowrap">{% if line.kind != "extra_days" %}{{ line.amount|taka }}{% endif %}</td></tr>{% endfor %}</tbody>
+          <tfoot><tr class="fw-bold"><td class="text-end">{% translate "Total" %}</td><td class="text-end fs-3 text-nowrap">{{ invoice.amount|taka }}</td></tr></tfoot>
+        </table>
+        {% if invoice.note %}<p class="text-secondary small mt-3 mb-0">{{ invoice.note }}</p>{% endif %}
+        {% if invoice.created_by %}<p class="text-secondary small mt-2 mb-0">{% translate "Made by" %} {{ invoice.created_by.full_name }}</p>{% endif %}
+      </div>
+    </div>
+    {% if payments %}
+    <div class="card mt-4">
+      <div class="card-header"><h3 class="card-title">{% translate "Payments" %}</h3></div>
+      <div class="table-responsive">
+        <table class="table table-vcenter card-table">
+          <thead><tr><th>{% translate "Date" %}</th><th>{% translate "Paid with" %}</th><th>{% translate "Reference" %}</th><th class="text-end">{% translate "Amount" %}</th><th>{% translate "Status" %}</th></tr></thead>
+          <tbody>
+            {% for payment in payments %}
+              <tr>
+                <td>{{ payment.created_at|date:"d M Y, H:i" }}</td>
+                <td>{{ payment.get_gateway_display }}{% if payment.method %} <span class="small text-secondary">· {{ payment.method }}</span>{% endif %}{% if payment.started_by %}<div class="small text-secondary">{{ payment.started_by.full_name }}</div>{% endif %}</td>
+                <td class="small">{{ payment.transaction_id|default:"—" }}<div class="text-secondary">{{ payment.tran_id }}</div>{% if payment.note %}<div class="text-secondary">{{ payment.note }}</div>{% endif %}</td>
+                <td class="text-end text-nowrap">{{ payment.amount|taka }}</td>
+                <td>{% include "billing/partials/payment_badge.html" %}{% if payment.error and payment.status != "succeeded" %}<div class="small text-danger">{{ payment.error }}</div>{% endif %}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+  <div class="col-xl-4">
+    {% if invoice.status != "paid" %}
+    <form method="post" class="card" novalidate>
+      {% csrf_token %}
+      <div class="card-header">
+        <div>
+          <h3 class="card-title"><i class="ti ti-cash me-2 text-primary"></i>{% translate "Record a payment" %}</h3>
+          <div class="card-subtitle">{% translate "Money that came another way. The company is paid up at once." %}</div>
+        </div>
+      </div>
+      <div class="card-body">
+        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+        {% if invoice.status == "void" %}<div class="alert alert-warning py-2">{% translate "This invoice is cancelled. Recording a payment still applies it." %}</div>{% endif %}
+        {% for field in form %}
+          <div class="mb-3">
+            <label class="form-label{% if field.field.required %} required{% endif %}" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field|bs }}
+            {% if field.help_text %}<div class="form-hint">{{ field.help_text }}</div>{% endif %}
+            {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+          </div>
+        {% endfor %}
+      </div>
+      <div class="card-footer"><button class="btn btn-primary w-100" name="action" value="pay"><i class="ti ti-check me-1"></i>{% translate "Record the payment" %}</button></div>
+    </form>
+    {% endif %}
+    {% if invoice.status == "open" %}
+    <form method="post" class="card mt-4">
+      {% csrf_token %}
+      <div class="card-body">
+        <label class="form-label" for="cancel-reason">{% translate "Cancel this invoice" %}</label>
+        <input type="text" class="form-control mb-2" id="cancel-reason" name="reason" maxlength="255" placeholder="{% translate 'Why (kept in the audit log)' %}">
+        <button class="btn btn-outline-danger w-100" name="action" value="cancel" data-confirm="{% translate 'Cancel this invoice?' %}"><i class="ti ti-x me-1"></i>{% translate "Cancel the invoice" %}</button>
+      </div>
+    </form>
+    {% endif %}
+    <div class="card mt-4">
+      <div class="card-body">
+        <div class="text-secondary small text-uppercase fw-medium mb-1">{% translate "Company now" %}</div>
+        <div class="fw-medium">{{ c.name }} · {{ standing.plan.name }}</div>
+        <div class="small text-secondary">{{ c.get_status_display }}{% if standing.ends_text %} · {% translate "until" %} {{ standing.ends_text }}{% endif %}</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

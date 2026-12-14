@@ -1,0 +1,390 @@
+{% extends "layouts/root.html" %}
+{% load i18n rbac ui billing %}
+{% block title %}{{ c.name }}{% endblock %}
+{% block pretitle %}<a href="{% url 'root:companies' %}">{% translate "Companies" %}</a>{% endblock %}
+{% block page_title %}
+  <span class="d-inline-flex align-items-center gap-2 flex-wrap">
+    {{ c.name }}
+    <span class="badge status-badge-{{ c.status }} fs-5">{{ c.get_status_display }}</span>
+  </span>
+{% endblock %}
+{% block page_actions %}
+  <div class="btn-list">
+    {% if user|can:"root.companies.edit" %}
+      <a href="{% url 'root:company_edit' c.public_id %}" class="btn"><i class="ti ti-edit me-1"></i>{% translate "Edit" %}</a>
+      <a href="{% url 'root:company_plan' c.public_id %}" class="btn"><i class="ti ti-package me-1"></i>{% translate "Plan and limits" %}</a>
+      <a href="{% url 'root:company_subscription' c.public_id %}" class="btn btn-primary"><i class="ti ti-calendar-plus me-1"></i>{% translate "Subscription" %}</a>
+    {% endif %}
+  </div>
+{% endblock %}
+{% block content %}
+<div id="company-page" data-rt-refresh="root.companies.changed">
+
+  {% if c.status == "suspended" %}
+    <div class="alert alert-danger d-flex gap-3 align-items-start">
+      <i class="ti ti-ban fs-2"></i>
+      <div>
+        <div class="fw-semibold">{% translate "Suspended: nobody in this company can log in." %}</div>
+        {% if c.suspended_reason %}<div>{% translate "Reason" %}: {{ c.suspended_reason }}</div>{% endif %}
+      </div>
+    </div>
+  {% elif c.status == "closed" %}
+    <div class="alert alert-danger d-flex gap-3 align-items-start">
+      <i class="ti ti-trash fs-2"></i>
+      <div>
+        <div class="fw-semibold">{% translate "Closed." %}</div>
+        {% if deletion_date %}{% blocktranslate trimmed with date=deletion_date|date:"d M Y" %}All of its data will be deleted on {{ date }} unless you restore it.{% endblocktranslate %}{% endif %}
+      </div>
+    </div>
+  {% elif c.status == "expired" %}
+    <div class="alert alert-warning d-flex gap-3 align-items-start">
+      <i class="ti ti-calendar-x fs-2"></i>
+      <div>
+        <div class="fw-semibold">{% translate "The subscription has expired." %}</div>
+        {% translate "Only the owner can log in, to a renewal page. Extend the subscription to open it again." %}
+      </div>
+    </div>
+  {% endif %}
+
+  <div class="row row-cards">
+    <div class="col-lg-8">
+      <div class="row row-cards">
+
+        <div class="col-md-6">
+          <div class="card stat-card h-100"><div class="card-body">
+            <span class="stat-icon bg-purple-lt text-purple"><i class="ti ti-package"></i></span>
+            <div class="min-w-0">
+              <div class="stat-label">{% translate "Plan" %}</div>
+              <div class="stat-value text-truncate">{{ c.plan.name }}</div>
+              <div class="stat-meta">{% if c.limit_overrides %}{% translate "With own limits" %}{% else %}{% translate "Plan limits" %}{% endif %}</div>
+            </div>
+          </div></div>
+        </div>
+        <div class="col-md-6">
+          <div class="card stat-card h-100"><div class="card-body">
+            <span class="stat-icon bg-azure-lt text-azure"><i class="ti ti-calendar-event"></i></span>
+            <div class="min-w-0">
+              <div class="stat-label">{% if subscription.is_trial %}{% translate "Trial ends" %}{% else %}{% translate "Subscription ends" %}{% endif %}</div>
+              <div class="stat-value">{% if subscription.ends_at %}{{ subscription.ends_at|date:"d M Y" }}{% else %}{% translate "No end date" %}{% endif %}</div>
+              <div class="stat-meta">
+                {% if subscription.ends_at %}
+                  {% blocktranslate trimmed with days=subscription.grace_days %}then {{ days }} grace days{% endblocktranslate %}
+                {% elif subscription %}{{ subscription.get_status_display }}{% endif %}
+              </div>
+            </div>
+          </div></div>
+        </div>
+
+        <div class="col-12">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">{% translate "Usage" %}</h3>
+              {% if user|can:"root.companies.edit" %}<div class="card-actions"><a href="{% url 'root:company_plan' c.public_id %}" class="small">{% translate "Change limits" %}</a></div>{% endif %}
+            </div>
+            <div class="card-body">
+              <div class="row g-4">
+                {% for row in usage %}
+                  <div class="col-sm-6 col-xl-4">
+                    <div class="d-flex justify-content-between small mb-1">
+                      <span class="fw-medium">{{ row.label }}</span>
+                      <span class="text-secondary">{{ row.used|num }} / {{ row.limit|num }}{% if row.overridden %} <i class="ti ti-adjustments text-primary" title="{% translate 'Own limit for this company' %}"></i>{% endif %}</span>
+                    </div>
+                    <div class="progress progress-sm"><div class="progress-bar{% if row.percent >= 90 %} bg-red{% endif %}" style="width: {{ row.percent }}%"></div></div>
+                  </div>
+                {% endfor %}
+              </div>
+              <div class="small text-secondary mt-3">{% translate "The same numbers the plan limits are checked against. Storage is in MB, messages are those sent this month." %}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">{% translate "Users" %} <span class="badge bg-secondary-lt ms-1">{{ users|length }}</span></h3>
+            </div>
+            <div>
+              <table class="table table-vcenter card-table" data-datatable data-page-length="10" data-order="[]">
+                <thead><tr><th data-priority="1">{% translate "Name" %}</th><th>{% translate "Role" %}</th><th>{% translate "Status" %}</th><th>{% translate "Last seen" %}</th><th data-orderable="false" data-searchable="false" data-class-name="w-1" data-priority="2"></th></tr></thead>
+                <tbody>
+                  {% for u in users %}
+                    <tr>
+                      <td>
+                        <div class="d-flex align-items-center gap-2">
+                          <span class="avatar avatar-sm {{ u|avatar_color }}">{{ u.initials }}</span>
+                          <div class="min-w-0">
+                            <div class="fw-medium text-truncate">{{ u.full_name }}</div>
+                            <div class="small text-secondary text-truncate">{{ u.email }}</div>
+                          </div>
+                        </div>
+                      </td>
+                      <td>{% if u.is_owner %}<span class="badge bg-primary-lt">{% translate "Owner" %}</span>{% else %}{{ u.role.display_name|default:"—" }}{% endif %}</td>
+                      <td>
+                        {% if u.status == "active" %}<span class="badge bg-green-lt">{{ u.get_status_display }}</span>
+                        {% elif u.status == "invited" %}<span class="badge bg-yellow-lt">{{ u.get_status_display }}</span>
+                        {% else %}<span class="badge bg-secondary-lt">{{ u.get_status_display }}</span>{% endif %}
+                      </td>
+                      <td class="text-secondary small">{% if u.last_seen_at %}{{ u.last_seen_at|timesince }}{% else %}—{% endif %}</td>
+                      <td>
+                        <div class="btn-list flex-nowrap justify-content-end">
+                          {% if user|can:"root.companies.login_as" and u.status == "active" and can_log_in %}
+                            <form method="post" action="{% url 'root:company_login_as' c.public_id u.public_id %}">
+                              {% csrf_token %}
+                              <button class="btn btn-sm btn-outline-warning" title="{% translate 'Log in as this user' %}"><i class="ti ti-user-shield me-1"></i>{% translate "Log in as" %}</button>
+                            </form>
+                          {% endif %}
+                          {% if user|can:"root.companies.edit" and u.status != "inactive" %}
+                            <form method="post" action="{% url 'root:company_user_access' c.public_id u.public_id %}">
+                              {% csrf_token %}
+                              {% if u.status == "invited" %}
+                                <button class="btn btn-sm" title="{% translate 'Send a new invite link' %}"><i class="ti ti-mail-forward me-1"></i>{% translate "Resend invite" %}</button>
+                              {% else %}
+                                <button class="btn btn-sm btn-ghost-secondary" title="{% translate 'Email a password reset link' %}" aria-label="{% translate 'Email a password reset link' %}"><i class="ti ti-key"></i></button>
+                              {% endif %}
+                            </form>
+                          {% endif %}
+                        </div>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        {% if can_bill %}
+        <div class="col-12">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">{% translate "Invoices" %}</h3>
+              <div class="card-actions"><a href="{% url 'root:company_invoice' c.public_id %}" class="btn btn-sm btn-primary"><i class="ti ti-file-plus me-1"></i>{% translate "Make an invoice" %}</a></div>
+            </div>
+            {% if invoices %}
+            <div class="table-responsive">
+              <table class="table table-vcenter card-table">
+                <thead><tr><th>{% translate "Number" %}</th><th>{% translate "Date" %}</th><th>{% translate "What" %}</th><th class="text-end">{% translate "Amount" %}</th><th>{% translate "Status" %}</th></tr></thead>
+                <tbody>
+                  {% for invoice in invoices %}
+                    <tr>
+                      <td><a href="{% url 'root:billing_invoice' invoice.public_id %}" class="fw-medium">{{ invoice.number }}</a></td>
+                      <td class="text-secondary">{{ invoice.issued_at|date:"d M Y" }}</td>
+                      <td>{{ invoice.lines.0|invoice_line }}</td>
+                      <td class="text-end text-nowrap">{{ invoice.amount|taka }}</td>
+                      <td>{% include "billing/partials/invoice_badge.html" %}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+            {% else %}
+            <div class="card-body text-secondary">{% translate "No invoices yet." %}</div>
+            {% endif %}
+          </div>
+        </div>
+        {% endif %}
+
+        <div class="col-12">
+          <div class="card">
+            <div class="card-header"><h3 class="card-title">{% translate "Subscription history" %}</h3></div>
+            <div>
+              <table class="table table-vcenter card-table" data-datatable data-page-length="10" data-order="[]" data-no-search
+                     data-empty="{% translate 'No subscription yet.' %}">
+                <thead><tr><th data-priority="1">{% translate "Type" %}</th><th>{% translate "Plan" %}</th><th data-priority="2">{% translate "From" %}</th><th>{% translate "Until" %}</th><th>{% translate "Price" %}</th><th>{% translate "Note" %}</th></tr></thead>
+                <tbody>
+                  {% for s in subscriptions %}
+                    <tr>
+                      <td><span class="badge {% if s.status == 'trial' %}bg-yellow-lt{% elif s.status == 'active' %}bg-green-lt{% else %}bg-secondary-lt{% endif %}">{{ s.get_status_display }}</span></td>
+                      <td>{{ s.plan.name }}</td>
+                      <td class="text-secondary" data-order="{{ s.starts_at|date:'U' }}">{{ s.starts_at|date:"d M Y" }}</td>
+                      <td class="text-secondary" data-order="{{ s.ends_at|date:'U'|default:'9999999999' }}">{% if s.ends_at %}{{ s.ends_at|date:"d M Y" }}{% else %}{% translate "No end date" %}{% endif %}</td>
+                      <td>{% if s.status != "trial" %}{{ s.price }}{% else %}—{% endif %}</td>
+                      <td class="small text-secondary">{{ s.note|default:"" }}{% if s.created_by %}<div class="opacity-75">{{ s.created_by.full_name }}</div>{% endif %}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">{% translate "Recent activity" %}</h3>
+              {% if user|can:"root.audit.view" %}<div class="card-actions"><a href="{% url 'root:audit_log' %}?company={{ c.public_id }}" class="small">{% translate "See all" %}</a></div>{% endif %}
+            </div>
+            <div class="list-group list-group-flush">
+              {% for e in audit %}
+                <div class="list-group-item">
+                  <div class="d-flex gap-3 align-items-start">
+                    <i class="ti {{ e.action|audit_icon }} fs-3 mt-1"></i>
+                    <div class="flex-fill min-w-0">
+                      <div class="fw-medium">{{ e.action|audit_label }}{% if e.object_repr and e.object_type != "companies.Company" %} · <span class="text-secondary">{{ e.object_repr }}</span>{% endif %}</div>
+                      <div class="small text-secondary">
+                        {{ e.actor.full_name|default:_("System") }}{% if e.impersonator %} <span class="badge bg-orange-lt">{% blocktranslate trimmed with name=e.impersonator.full_name %}as {{ name }}{% endblocktranslate %}</span>{% endif %}
+                      </div>
+                    </div>
+                    <span class="small text-secondary text-nowrap" title="{{ e.created_at|date:'d M Y, H:i' }}">{{ e.created_at|timesince }}</span>
+                  </div>
+                </div>
+              {% empty %}
+                <div class="empty-state py-4"><i class="ti ti-history"></i>{% translate "Nothing yet." %}</div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="row row-cards">
+        <div class="col-12">
+          <div class="card">
+            <div class="card-body text-center">
+              {% if c.logo %}
+                <span class="avatar avatar-xl mb-3" style="background-image: url({{ c.logo.url }})"></span>
+              {% else %}
+                <span class="avatar avatar-xl mb-3 {{ c|avatar_color }}">{{ c.name|initials }}</span>
+              {% endif %}
+              <h3 class="m-0">{{ c.name }}</h3>
+              <div class="text-secondary small"><code>{{ c.slug }}</code>{% if c.business_type %} · {{ c.business_type }}{% endif %}</div>
+            </div>
+            <div class="list-group list-group-flush small">
+              <div class="list-group-item d-flex gap-2"><i class="ti ti-mail text-secondary"></i><a href="mailto:{{ c.email }}" class="text-truncate">{{ c.email }}</a></div>
+              <div class="list-group-item d-flex gap-2"><i class="ti ti-phone text-secondary"></i>{{ c.phone }}</div>
+              {% if c.address %}<div class="list-group-item d-flex gap-2"><i class="ti ti-map-pin text-secondary"></i><span>{{ c.address|linebreaksbr }}</span></div>{% endif %}
+              <div class="list-group-item d-flex gap-2"><i class="ti ti-world text-secondary"></i>{{ c.country }} · {{ c.timezone }} · {{ c.get_language_display }}</div>
+              <div class="list-group-item d-flex gap-2"><i class="ti ti-calendar text-secondary"></i>
+                <span>{% blocktranslate trimmed with date=c.created_at|date:"d M Y" %}Created {{ date }}{% endblocktranslate %}{% if c.created_by %} · {{ c.created_by.full_name }}{% endif %}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {% if c.root_notes %}
+          <div class="col-12">
+            <div class="card card-sm">
+              <div class="card-body">
+                <div class="stat-label mb-2"><i class="ti ti-notes me-1"></i>{% translate "Root notes" %}</div>
+                <div class="small">{{ c.root_notes|linebreaksbr }}</div>
+              </div>
+            </div>
+          </div>
+        {% endif %}
+
+        {% if user|can:"root.companies.close" %}
+          <div class="col-12">
+            <div class="card" id="company-exports">
+              <div class="card-header"><h3 class="card-title"><i class="ti ti-database-export me-2 text-primary"></i>{% translate "Data export" %}</h3></div>
+              {% if exports %}
+                <div class="list-group list-group-flush">
+                  {% for e in exports %}
+                    <div class="list-group-item d-flex align-items-center gap-2">
+                      <div class="flex-fill min-w-0">
+                        <div class="small">{{ e.created_at|date:"j M Y, H:i" }} · {% if e.by_root %}{% translate "Root" %}{% else %}{{ e.requested_by.full_name|default:"—" }}{% endif %}</div>
+                        <div class="small">{% include "ops/_export_status.html" %}{% if e.size %} <span class="text-secondary">{{ e.size|filesizeformat }}</span>{% endif %}</div>
+                      </div>
+                      {% if e.is_ready %}<a href="{% url 'root:company_export_download' c.public_id e.public_id %}" class="btn btn-sm" aria-label="{% translate 'Download' %}"><i class="ti ti-download"></i></a>{% endif %}
+                    </div>
+                  {% endfor %}
+                </div>
+              {% endif %}
+              <div class="card-body">
+                <form method="post" action="{% url 'root:company_export' c.public_id %}" class="d-grid gap-2">
+                  {% csrf_token %}
+                  <label class="form-check mb-0 small">
+                    <input class="form-check-input" type="checkbox" name="files" value="1" checked>
+                    <span class="form-check-label">{% translate "Include files and pictures" %}</span>
+                  </label>
+                  <button class="btn btn-outline-primary w-100"{% if export_busy %} disabled{% endif %}><i class="ti ti-file-zip me-1"></i>{% if export_busy %}{% translate "Being made…" %}{% else %}{% translate "Make a data export" %}{% endif %}</button>
+                </form>
+                <div class="small text-secondary mt-2">{% translate "Everything the company has, in one zip: give it to them before closing the company." %}</div>
+              </div>
+            </div>
+          </div>
+        {% endif %}
+
+        {% if user|can:"root.companies.suspend" or user|can:"root.companies.close" %}
+          <div class="col-12">
+            <div class="card border-danger-subtle">
+              <div class="card-header"><h3 class="card-title text-danger"><i class="ti ti-alert-triangle me-2"></i>{% translate "Access" %}</h3></div>
+              <div class="card-body d-grid gap-2">
+                {% if user|can:"root.companies.suspend" %}
+                  {% if c.status == "suspended" %}
+                    <form method="post" action="{% url 'root:company_status' c.public_id %}">{% csrf_token %}
+                      <input type="hidden" name="action" value="activate">
+                      <button class="btn btn-success w-100"><i class="ti ti-player-play me-1"></i>{% translate "Activate" %}</button>
+                    </form>
+                  {% elif c.status != "closed" %}
+                    <button type="button" class="btn btn-outline-warning w-100" data-bs-toggle="modal" data-bs-target="#suspend-modal"><i class="ti ti-player-pause me-1"></i>{% translate "Suspend" %}</button>
+                  {% endif %}
+                {% endif %}
+                {% if user|can:"root.companies.close" %}
+                  {% if c.status == "closed" %}
+                    <form method="post" action="{% url 'root:company_status' c.public_id %}">{% csrf_token %}
+                      <input type="hidden" name="action" value="restore">
+                      <button class="btn btn-success w-100"><i class="ti ti-restore me-1"></i>{% translate "Restore" %}</button>
+                    </form>
+                  {% else %}
+                    <button type="button" class="btn btn-outline-danger w-100" data-bs-toggle="modal" data-bs-target="#close-modal"><i class="ti ti-lock me-1"></i>{% translate "Close company" %}</button>
+                  {% endif %}
+                {% endif %}
+                <div class="small text-secondary">{% translate "Suspending or closing logs everyone in the company out at once." %}</div>
+              </div>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{# Modals stay outside the live-refreshed area. #}
+{% if user|can:"root.companies.suspend" %}
+<div class="modal fade" id="suspend-modal" tabindex="-1" aria-labelledby="suspend-title" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <form method="post" action="{% url 'root:company_status' c.public_id %}" class="modal-content">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="suspend">
+      <div class="modal-status bg-warning"></div>
+      <div class="modal-body">
+        <h3 id="suspend-title">{% blocktranslate trimmed with name=c.name %}Suspend {{ name }}?{% endblocktranslate %}</h3>
+        <p class="text-secondary">{% translate "Nobody in this company can log in until you activate it. Incoming messages are still stored; nothing is sent." %}</p>
+        <label class="form-label" for="suspend-reason">{% translate "Reason" %}</label>
+        <input id="suspend-reason" name="reason" class="form-control" maxlength="255" placeholder="{% translate 'For example: payment overdue' %}">
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-link" data-bs-dismiss="modal">{% translate "Cancel" %}</button>
+        <button class="btn btn-warning ms-auto">{% translate "Suspend" %}</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+{% if user|can:"root.companies.close" %}
+<div class="modal fade" id="close-modal" tabindex="-1" aria-labelledby="close-title" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <form method="post" action="{% url 'root:company_status' c.public_id %}" class="modal-content">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="close">
+      <div class="modal-status bg-danger"></div>
+      <div class="modal-body">
+        <h3 id="close-title">{% blocktranslate trimmed with name=c.name %}Close {{ name }}?{% endblocktranslate %}</h3>
+        <p class="text-secondary">{% blocktranslate trimmed with days=retention_days %}Everyone is logged out. The data is kept for {{ days }} days so you can restore it; after that it is deleted for good.{% endblocktranslate %}</p>
+        <label class="form-label" for="close-reason">{% translate "Reason" %}</label>
+        <input id="close-reason" name="reason" class="form-control" maxlength="255">
+        <label class="form-check mt-3 mb-0">
+          <input class="form-check-input" type="checkbox" name="export" value="1" checked>
+          <span class="form-check-label">{% translate "Make a data export first, so you can give the company its data" %}</span>
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-link" data-bs-dismiss="modal">{% translate "Cancel" %}</button>
+        <button class="btn btn-danger ms-auto">{% translate "Close company" %}</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

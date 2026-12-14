@@ -1,0 +1,20 @@
+{% extends "layouts/base.html" %}
+{% load i18n %}
+{# Pages for a company's customers (rating, unsubscribe): the company's name, no product pitch. #}
+{% block body_class %}public-body{% endblock %}
+{% block body %}
+<main class="public-shell">
+  <div class="public-top">
+    {% include "partials/language_switch.html" with style="segmented" %}
+  </div>
+  <div class="public-card-wrap">
+    <div class="text-center mb-4">
+      {% if company.logo %}<span class="avatar avatar-xl mb-2" style="background-image: url({{ company.logo.url }})"></span>{% else %}<span class="avatar avatar-xl mb-2 bg-primary-lt text-primary fs-1">{{ company.name|slice:":1"|upper }}</span>{% endif %}
+      <h2 class="mb-0">{{ company.name }}</h2>
+    </div>
+    <div class="card card-md">
+      <div class="card-body">{% block content %}{% endblock %}</div>
+    </div>
+  </div>
+</main>
+{% endblock %}

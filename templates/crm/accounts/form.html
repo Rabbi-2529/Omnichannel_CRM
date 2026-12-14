@@ -1,0 +1,38 @@
+{% extends "layouts/app.html" %}
+{% load i18n %}
+{% block title %}{{ title }}{% endblock %}
+{% block pretitle %}<a href="{% url 'app:accounts' %}">{% translate "Accounts" %}</a>{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block content %}
+<form method="post" novalidate class="row row-cards">
+  {% csrf_token %}
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-body">
+        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+        <div class="row">
+          <div class="col-md-8">{% include "partials/field.html" with field=form.name %}</div>
+          <div class="col-md-4">{% include "partials/field.html" with field=form.industry %}</div>
+          <div class="col-md-4">{% include "partials/field.html" with field=form.phone %}</div>
+          <div class="col-md-4">{% include "partials/field.html" with field=form.email %}</div>
+          <div class="col-md-4">{% include "partials/field.html" with field=form.website %}</div>
+          <div class="col-md-8">{% include "partials/field.html" with field=form.address %}</div>
+          <div class="col-md-4">{% include "partials/field.html" with field=form.owner %}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-header"><h3 class="card-title"><i class="ti ti-forms me-2 text-primary"></i>{% translate "More details" %}</h3></div>
+      <div class="card-body">
+        {% for field in form.custom_bound_fields %}{% include "partials/field.html" with field=field %}{% empty %}<div class="text-secondary small">{% translate "No custom fields yet." %}</div>{% endfor %}
+      </div>
+    </div>
+    <div class="d-flex gap-2 mt-3">
+      <a href="{% if account %}{% url 'app:account_detail' account.public_id %}{% else %}{% url 'app:accounts' %}{% endif %}" class="btn btn-link">{% translate "Cancel" %}</a>
+      <button type="submit" class="btn btn-primary ms-auto"><i class="ti ti-device-floppy me-1"></i>{% translate "Save" %}</button>
+    </div>
+  </div>
+</form>
+{% endblock %}

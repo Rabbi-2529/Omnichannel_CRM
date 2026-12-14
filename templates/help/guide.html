@@ -1,0 +1,30 @@
+{% extends layout %}
+{% load i18n %}
+{% block title %}{{ guide.title }}{% endblock %}
+{% block pretitle %}<a href="{% url 'help:index' %}">{% translate "Help" %}</a>{% endblock %}
+{% block page_title %}{{ guide.title }}{% endblock %}
+{% block page_actions %}
+  {% if guides|length > 1 %}
+    <div class="btn-list">
+      {% for g in guides %}{% if g.slug != guide.slug %}<a href="{% url 'help:guide' g.slug %}" class="btn"><i class="ti {{ g.icon }} me-1"></i>{{ g.title }}</a>{% endif %}{% endfor %}
+    </div>
+  {% endif %}
+{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-3 d-none d-lg-block">
+    <nav class="card help-toc" aria-label="{% translate 'Contents' %}">
+      <div class="card-header"><h3 class="card-title">{% translate "Contents" %}</h3></div>
+      <div class="card-body">{{ toc|safe }}</div>
+    </nav>
+  </div>
+  <div class="col-lg-9">
+    <article class="card">
+      <div class="card-body help-guide">{{ html|safe }}</div>
+    </article>
+    {% if user.is_company_user %}
+      <p class="text-secondary small mt-3">{% translate "Did not find it?" %} <a href="#" data-bs-toggle="modal" data-bs-target="#report-modal">{% translate "Ask the platform team" %}</a></p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

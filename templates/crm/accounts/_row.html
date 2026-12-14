@@ -1,0 +1,12 @@
+{% load ui %}{# One row of the account table. #}
+<div class="d-flex align-items-center gap-2">
+  <span class="avatar avatar-sm {{ obj|avatar_color }}">{{ obj.name|initials }}</span>
+  <div class="min-w-0">
+    <a href="{% url 'app:account_detail' obj.public_id %}" class="fw-medium text-reset text-truncate d-block">{{ obj.name }}</a>
+    {% if obj.website %}<div class="small text-secondary text-truncate">{{ obj.website }}</div>{% endif %}
+  </div>
+</div>
+<!--cell-->{{ obj.industry|default:"—" }}
+<!--cell-->{{ obj.contact_count }}
+<!--cell-->{{ obj.owner.full_name|default:"—" }}
+<!--cell--><span class="small text-secondary">{{ obj.created_at|date:"d M Y" }}</span>

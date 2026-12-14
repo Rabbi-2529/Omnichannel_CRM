@@ -1,0 +1,7 @@
+{% load i18n crm %}{# One row of the automation log. #}
+<span class="text-nowrap">{{ obj.created_at|date:"j M, H:i:s" }}</span>
+<!--cell-->{% if obj.rule %}<a href="{% url 'app:automation_rule' obj.rule.public_id %}" class="text-reset">{{ obj.rule.name }}</a>{% else %}<span class="text-secondary">{% translate "Deleted rule" %}</span>{% endif %}
+<!--cell--><span class="small">{{ trigger_labels|get_item:obj.trigger|default:obj.trigger }}</span>
+<!--cell--><span class="small text-secondary">{{ obj.object_type }}</span>
+<!--cell--><span class="badge bg-{% if obj.result == 'done' %}green{% elif obj.result == 'partly' %}yellow{% else %}red{% endif %}-lt">{{ obj.get_result_display }}</span>
+{% for step in obj.detail %}<div class="small {% if step.ok %}text-secondary{% else %}text-danger{% endif %}"><i class="ti {% if step.ok %}ti-check{% else %}ti-x{% endif %} me-1"></i>{{ action_labels|get_item:step.type|default:step.type }}{% if step.note %}: {{ step.note }}{% endif %}</div>{% endfor %}

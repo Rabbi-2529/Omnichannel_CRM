@@ -1,0 +1,28 @@
+{% extends "layouts/root.html" %}
+{% load i18n %}
+{% block title %}{{ title }}{% endblock %}
+{% block pretitle %}<a href="{% url 'root:staff' %}">{% translate "Root staff" %}</a>{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <form method="post" class="card" novalidate>
+      {% csrf_token %}
+      <div class="card-header">
+        <span class="stat-icon stat-icon-sm bg-indigo-lt text-indigo me-3"><i class="ti ti-shield-lock"></i></span>
+        <div>
+          <h3 class="card-title">{{ title }}</h3>
+          {% if not member %}<div class="small text-secondary">{% translate "They get an invite email, choose a password and set up two-factor login." %}</div>{% endif %}
+        </div>
+      </div>
+      <div class="card-body">{% include "partials/form_fields.html" %}</div>
+      <div class="card-footer d-flex">
+        <a href="{% url 'root:staff' %}" class="btn btn-link">{% translate "Cancel" %}</a>
+        <button type="submit" class="btn btn-primary ms-auto">
+          {% if member %}<i class="ti ti-device-floppy me-1"></i>{% translate "Save" %}{% else %}<i class="ti ti-send me-1"></i>{% translate "Send invite" %}{% endif %}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

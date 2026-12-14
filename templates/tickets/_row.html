@@ -1,0 +1,15 @@
+{% load i18n crm tickets %}{# One row of the tickets table. #}
+<a href="{% url 'app:ticket_detail' obj.public_id %}" class="font-monospace text-reset text-nowrap">{{ obj.code }}</a>
+<!--cell--><a href="{% url 'app:ticket_detail' obj.public_id %}" class="fw-medium text-reset">{{ obj.subject }}</a>{% if obj.category %}<div class="small text-secondary">{{ obj.category.name }}</div>{% endif %}
+<!--cell-->{% if obj.contact %}{{ obj.contact.full_name }}{% else %}<span class="text-secondary">—</span>{% endif %}
+<!--cell--><span class="badge bg-{{ obj.priority|priority_color }}-lt">{{ obj.get_priority_display }}</span>
+<!--cell--><span class="badge bg-{{ obj.status|ticket_status_color }}-lt">{{ obj.get_status_display }}</span>
+<!--cell-->{{ obj.assigned_to.full_name|default:"—" }}
+<!--cell-->{% with state=obj|sla_state:"resolve" first=obj|sla_state:"first" %}
+  {% if first == "breached" or state == "breached" %}<span class="badge bg-red-lt"><i class="ti ti-alarm me-1"></i>{% translate "SLA missed" %}</span>
+  {% elif obj.resolve_due and obj.is_active and state != "paused" %}<span class="text-{{ state|sla_color }}" title="{{ obj.resolve_due|date:'j M Y H:i' }}"><i class="ti {{ state|sla_icon }} me-1"></i>{{ obj.resolve_due|timeuntil }}</span>
+  {% elif state == "paused" %}<span class="text-secondary"><i class="ti ti-player-pause me-1"></i>{% translate "Paused" %}</span>
+  {% elif state == "met" %}<span class="text-green"><i class="ti ti-circle-check me-1"></i>{% translate "Met" %}</span>
+  {% else %}<span class="text-secondary">—</span>{% endif %}
+{% endwith %}
+<!--cell--><a href="{% url 'app:ticket_detail' obj.public_id %}" class="btn btn-sm"><i class="ti ti-eye me-1"></i>{% translate "Open" %}</a>

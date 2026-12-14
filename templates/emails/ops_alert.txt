@@ -1,0 +1,8 @@
+{% load i18n %}{% autoescape off %}{% blocktranslate with name=full_name %}Hello {{ name }},{% endblocktranslate %}
+
+{{ title }}
+{% if body %}
+{{ body }}
+{% endif %}
+{{ link }}
+{% endautoescape %}

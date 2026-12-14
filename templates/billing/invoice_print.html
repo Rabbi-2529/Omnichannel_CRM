@@ -1,0 +1,57 @@
+{% load i18n static billing %}<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+  <meta charset="utf-8">
+  <title>{{ invoice.number }} · {{ brand_name }}</title>
+  <link rel="stylesheet" href="{% static 'css/invoice-print.css' %}">
+</head>
+<body>
+  {% if auto_print %}<p class="screen-only hint">{% translate "Choose “Save as PDF” in the print window to keep this invoice as a file." %} <button type="button" data-print>{% translate "Print" %}</button></p>{% endif %}
+  <main class="sheet">
+    <header class="head">
+      <div class="from">
+        <div class="brand">{% if brand_logo_url %}<img src="{{ brand_logo_url }}" alt="" class="logo">{% endif %}{% if not brand_logo_has_name %}<span>{{ brand_name }}</span>{% endif %}</div>
+        {% for line in seller %}<div>{{ line }}</div>{% endfor %}
+        {% if support_email %}<div>{{ support_email }}</div>{% endif %}
+        {% if support_phone %}<div>{{ support_phone }}</div>{% endif %}
+      </div>
+      <div class="title">
+        <h1>{% translate "Invoice" %}</h1>
+        <div class="number">{{ invoice.number }}</div>
+        <div class="status status-{{ invoice.status }}">{{ invoice.get_status_display }}</div>
+      </div>
+    </header>
+
+    <section class="parties">
+      <div>
+        <h2>{% translate "Bill to" %}</h2>
+        <div class="strong">{{ invoice.bill_to.name }}</div>
+        {% if invoice.bill_to.contact %}<div>{{ invoice.bill_to.contact }}</div>{% endif %}
+        {% if invoice.bill_to.address %}<div class="pre">{{ invoice.bill_to.address }}</div>{% endif %}
+        <div>{{ invoice.bill_to.email }}{% if invoice.bill_to.phone %} · {{ invoice.bill_to.phone }}{% endif %}</div>
+      </div>
+      <dl>
+        <div><dt>{% translate "Date" %}</dt><dd>{{ invoice.issued_at|date:"j F Y" }}</dd></div>
+        {% if invoice.status == "open" %}<div><dt>{% translate "Due" %}</dt><dd>{{ invoice.due_date|date:"j F Y" }}</dd></div>{% endif %}
+        {% if invoice.paid_at %}<div><dt>{% translate "Paid" %}</dt><dd>{{ invoice.paid_at|date:"j F Y" }}</dd></div>{% endif %}
+        {% if invoice.period_start %}<div><dt>{% translate "Period" %}</dt><dd>{{ invoice.period_start|date:"j M Y" }} – {{ invoice.period_end|date:"j M Y" }}</dd></div>{% endif %}
+      </dl>
+    </section>
+
+    <table class="lines">
+      <thead><tr><th>{% translate "Description" %}</th><th class="num">{% translate "Amount" %}</th></tr></thead>
+      <tbody>
+        {% for line in invoice.lines %}<tr><td>{{ line|invoice_line }}</td><td class="num">{% if line.kind != "extra_days" %}{{ line.amount|taka }}{% endif %}</td></tr>{% endfor %}
+      </tbody>
+      <tfoot><tr><td class="num">{% translate "Total" %} ({{ invoice.currency }})</td><td class="num total">{{ invoice.amount|taka }}</td></tr></tfoot>
+    </table>
+
+    {% if payment %}
+      <p class="paid">{% blocktranslate trimmed with date=payment.paid_at|date:"j F Y" method=payment.get_gateway_display %}Paid on {{ date }} with {{ method }}.{% endblocktranslate %}{% if payment.transaction_id %} {% translate "Transaction" %}: {{ payment.transaction_id }}{% endif %}</p>
+    {% endif %}
+    {% if invoice.note %}<p class="note">{{ invoice.note }}</p>{% endif %}
+    <footer>{% translate "Thank you for your business." %}</footer>
+  </main>
+  {% if auto_print %}<script src="{% static 'js/report-print.js' %}"></script>{% endif %}
+</body>
+</html>
