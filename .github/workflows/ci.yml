@@ -82,4 +82,8 @@ jobs:
           LOG_FILE: /tmp/crm-app.log
           REQUIRE_2FA_FOR_ROOT: "True"
           ENABLE_DJANGO_ADMIN: "False"
-        run: python manage.py check --deploy --fail-level WARNING
+        # collectstatic too: production names files by their hash and rewrites the links inside CSS
+        # and JS, which fails on a link to a missing file (development never runs this step).
+        run: |
+          python manage.py check --deploy --fail-level WARNING
+          python manage.py collectstatic --noinput -v 0

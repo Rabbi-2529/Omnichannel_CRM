@@ -180,7 +180,6 @@ PY
     chown root:crm "$ENV_FILE.new"
     chmod 640 "$ENV_FILE.new"
     mv "$ENV_FILE.new" "$ENV_FILE"
-    FIRST_RUN=1
     ok "written with new secrets; email and off-site backup copies stay off until you set them"
 fi
 
@@ -376,10 +375,9 @@ cat <<EOF
    Inside     app 127.0.0.1:$APP_PORT, Redis 127.0.0.1:$REDIS_PORT, database omnichannel_crm
    Status     systemctl status crm.target         Logs   journalctl -u crm-web -u crm-worker -f
 EOF
-if [[ -n ${FIRST_RUN:-} ]]; then
-    cat <<EOF
+cat <<EOF
 
-   Now, once:
+   If not done yet:
    1. Make your root user (it asks for the password):
         sudo crm-manage create_root_user --email you@company.com --name "Your Name"
    2. Copy the two encryption keys to a password manager, away from this server. Without them
@@ -388,4 +386,3 @@ if [[ -n ${FIRST_RUN:-} ]]; then
    3. The CRM sends no email until you set EMAIL_URL in $ENV_FILE
       (then: sudo systemctl restart crm.target).
 EOF
-fi
