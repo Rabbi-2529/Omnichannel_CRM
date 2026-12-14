@@ -89,6 +89,13 @@ action and date.
 
 The full restore steps (for a real disaster) are in `docs/LAUNCH.md`.
 
+## Companies' channels
+
+WhatsApp, Messenger and Instagram of every company run through the platform's one Meta app. You
+set it up once, and then connect each company's page or number after they share it with the
+platform's business. Website chat and Telegram need only the CRM's public https:// address. The
+steps are in the guide **Connecting channels**, under "For the platform team".
+
 ## The pilot and the fix list
 
 Before launch, 2–3 real companies use the CRM for at least two weeks.

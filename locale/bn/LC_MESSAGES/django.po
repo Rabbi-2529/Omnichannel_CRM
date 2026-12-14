@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Omnichannel CRM VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-14 12:59+0600\n"
-"PO-Revision-Date: 2026-12-14 07:00+0000\n"
+"POT-Creation-Date: 2026-12-14 15:30+0600\n"
+"PO-Revision-Date: 2026-12-14 09:30+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: bn\n"
 "Language-Team: bn <LL@li.org>\n"
@@ -1228,10 +1228,6 @@ msgstr "ঠিকানা (https://...)"
 msgid "Admin"
 msgstr "অ্যাডমিন"
 
-#: templates/channels/settings/form.html:15
-msgid "After saving, set the webhook in your Meta app to the address shown on the next page."
-msgstr "সেভ করার পর পরের পেজে দেখানো ঠিকানাটি আপনার Meta অ্যাপের ওয়েবহুকে বসান।"
-
 #: apps/automation/forms.py:258
 msgid "After the customer chooses"
 msgstr "গ্রাহক বেছে নেওয়ার পর"
@@ -2385,7 +2381,7 @@ msgstr "কোম্পানি"
 msgid "Companies by status"
 msgstr "অবস্থা অনুযায়ী কোম্পানি"
 
-#: apps/help/views.py:49
+#: apps/help/views.py:55
 msgid "Companies, plans, billing, the System page and the pilot."
 msgstr "কোম্পানি, প্ল্যান, বিলিং, সিস্টেম পেজ আর পাইলট।"
 
@@ -2526,6 +2522,10 @@ msgstr "যুক্ত: %(number)s %(name)s"
 #, python-format
 msgid "Connected: @%(name)s"
 msgstr "যুক্ত: @%(name)s"
+
+#: apps/help/views.py:48
+msgid "Connecting channels"
+msgstr "চ্যানেল যুক্ত করা"
 
 #: apps/channels/widget_views.py:115 templates/companies/dashboard.html:20 templates/companies/dashboard.html:21
 #: templates/companies/dashboard.html:89 templates/companies/dashboard.html:90 templates/layouts/panel.html:114
@@ -3436,6 +3436,14 @@ msgstr "সব চ্যানেল এক জায়গায়। নত�
 msgid "Every company"
 msgstr "সব কোম্পানি"
 
+#: templates/channels/settings/form.html:15
+msgid ""
+"Every company connects through the platform's Meta app; the platform team sets its webhook once. Steps: "
+"Help → Connecting channels."
+msgstr ""
+"প্রতিটি কোম্পানি প্ল্যাটফর্মের Meta অ্যাপ দিয়ে যুক্ত হয়; প্ল্যাটফর্ম টিম এর ওয়েবহুক একবার সেট করে। ধাপ: "
+"সাহায্য → চ্যানেল যুক্ত করা।"
+
 #: templates/root/dashboard.html:16
 #, python-format
 msgid "Every company on %(brand)s at a glance."
@@ -3900,7 +3908,7 @@ msgstr "এজেন্টদের গাইড"
 msgid "Guide for company admins"
 msgstr "কোম্পানি অ্যাডমিনদের গাইড"
 
-#: apps/help/views.py:48
+#: apps/help/views.py:54
 msgid "Guide for the platform team"
 msgstr "প্ল্যাটফর্ম টিমের গাইড"
 
@@ -9221,6 +9229,10 @@ msgstr "নিয়ম মুছে ফেলা হয়েছে।"
 msgid "The rule is saved."
 msgstr "নিয়ম সংরক্ষিত হয়েছে।"
 
+#: apps/help/views.py:49
+msgid "The rules and steps for website chat, email, SMS, WhatsApp, Messenger, Instagram and Telegram."
+msgstr "ওয়েবসাইট চ্যাট, ইমেইল, SMS, WhatsApp, Messenger, Instagram আর Telegram-এর নিয়ম ও ধাপ।"
+
 #: templates/root/companies/detail.html:96
 msgid "The same numbers the plan limits are checked against. Storage is in MB, messages are those sent this month."
 msgstr "প্ল্যানের সীমা যে সংখ্যা দিয়ে যাচাই হয়, সেগুলোই। স্টোরেজ MB-তে, মেসেজ মানে এই মাসে পাঠানো মেসেজ।"
@@ -10406,8 +10418,8 @@ msgid "Webhook deleted."
 msgstr "ওয়েবহুক মুছে ফেলা হয়েছে।"
 
 #: templates/channels/settings/detail.html:121
-msgid "Webhook for your Meta app"
-msgstr "আপনার Meta অ্যাপের ওয়েবহুক"
+msgid "Webhook of the platform's Meta app (set once by the platform team)"
+msgstr "প্ল্যাটফর্মের Meta অ্যাপের ওয়েবহুক (প্ল্যাটফর্ম টিম একবার সেট করে)"
 
 #: apps/api/settings_views.py:200
 msgid "Webhook saved."

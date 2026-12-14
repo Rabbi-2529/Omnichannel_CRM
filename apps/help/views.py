@@ -44,6 +44,12 @@ GUIDES = [
         "ti-building",
     ),
     Guide(
+        "channels",
+        _("Connecting channels"),
+        _("The rules and steps for website chat, email, SMS, WhatsApp, Messenger, Instagram and Telegram."),
+        "ti-plug-connected",
+    ),
+    Guide(
         "root",
         _("Guide for the platform team"),
         _("Companies, plans, billing, the System page and the pilot."),
@@ -66,12 +72,15 @@ ALLOWED_ATTRIBUTES = {
 
 
 def guides_for(user) -> list[Guide]:
+    """Root staff connect Meta channels for companies, so they get the channels guide too."""
     if user.is_root_user:
-        return [g for g in GUIDES if g.slug == "root"]
+        return [g for g in GUIDES if g.slug in ("root", "channels")]
     from apps.company_admin.views import SETTINGS_PERMS
 
     admin = user.is_owner or any(user.can(code) for code in SETTINGS_PERMS)
-    return [g for g in GUIDES if g.slug == "agent" or (admin and g.slug == "admin")]
+    channels = user.is_owner or user.can("settings.channels")
+    allowed = {"agent"} | ({"admin"} if admin else set()) | ({"channels"} if channels else set())
+    return [g for g in GUIDES if g.slug in allowed]
 
 
 def _file(slug: str, language: str) -> Path:
@@ -87,6 +96,7 @@ def _render(path: str, mtime: float) -> tuple[str, str]:
     md = markdown.Markdown(
         extensions=["toc", "tables", "fenced_code", "sane_lists"],
         extension_configs={"toc": {"toc_depth": "2-2"}},
+        tab_length=2,  # nested lists indented by 2 (or 3 under "1."), as GitHub shows the same files
     )
     html = md.convert(Path(path).read_text(encoding="utf-8"))
     clean = nh3.clean(

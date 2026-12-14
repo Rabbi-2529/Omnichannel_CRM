@@ -12,7 +12,7 @@
   <div class="card-body">
     {% include "channels/settings/_fields.html" %}
     {% if channel_type == "whatsapp" or channel_type == "messenger" or channel_type == "instagram" %}
-      <div class="alert alert-info mb-0"><i class="ti ti-info-circle me-1"></i>{% translate "After saving, set the webhook in your Meta app to the address shown on the next page." %}</div>
+      <div class="alert alert-info mb-0"><i class="ti ti-info-circle me-1"></i>{% translate "Every company connects through the platform's Meta app; the platform team sets its webhook once. Steps: Help → Connecting channels." %}</div>
     {% elif channel_type == "telegram" %}
       <div class="alert alert-info mb-0"><i class="ti ti-info-circle me-1"></i>{% translate "Saving connects the bot: messages to it arrive in the inbox at once." %}</div>
     {% endif %}

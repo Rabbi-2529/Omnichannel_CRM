@@ -253,6 +253,27 @@ def test_each_person_sees_the_guides_for_their_work(owner, agent, root_user):
     assert root_client.get(reverse("help:guide", args=["agent"])).status_code == 404
 
 
+def test_channels_guide_is_for_people_who_connect_channels(owner, agent, root_user):
+    url = reverse("help:guide", args=["channels"])
+    agent_client = logged_in(agent)
+    assert not agent.can("settings.channels")
+    assert url not in agent_client.get(reverse("help:index")).content.decode()
+    assert agent_client.get(url).status_code == 404
+    owner_client = logged_in(owner)
+    assert url in owner_client.get(reverse("help:index")).content.decode()
+    page = owner_client.get(url).content.decode()
+    for heading in ("Website chat", "Email", "SMS", "WhatsApp", "Messenger", "Instagram", "Telegram"):
+        assert f">{heading}</h2>" in page, heading
+    # Lists indented by 2 nest, and no list item is swallowed into the paragraph before it.
+    assert "<li><em>Connected</em>: it works.</li>" in page and "\n- <strong>" not in page
+    root_client = logged_in(root_user)
+    assert "For the platform team" in root_client.get(url).content.decode()
+    owner.language = "bn"
+    owner.save(update_fields=["language"])
+    owner_client.cookies["django_language"] = "bn"
+    assert "চ্যানেল যুক্ত করা" in owner_client.get(url).content.decode()
+
+
 def test_guides_in_bangla(agent):
     client = logged_in(agent)
     client.cookies["django_language"] = "bn"

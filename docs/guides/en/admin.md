@@ -44,10 +44,12 @@ state; **Check now** tests it again.
 | Channel | What you need |
 |---|---|
 | Website chat | Copy the code into your website (before `</body>`). Choose its colour, greeting, the questions asked before the chat, and the websites it may run on. |
-| SMS | Your SMS API key and sender ID. Replies of customers arrive in the inbox. |
+| SMS | Your SMS API key and sender ID. SMS is for sending: customers' replies do not come into the inbox yet. |
 | Email | The mailbox's IMAP (receiving) and SMTP (sending) details. |
 | WhatsApp, Messenger, Instagram | Connect your Meta business account. WhatsApp also needs approved message templates. |
 | Telegram | A bot token from @BotFather. |
+
+The rules and the steps for each channel are in the guide **Connecting channels** (Help).
 
 A channel can be turned off for a while. A channel with conversations cannot be removed (turn
 it off instead), so history is never lost.
