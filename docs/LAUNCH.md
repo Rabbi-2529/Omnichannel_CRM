@@ -16,6 +16,12 @@ pilot companies, their clean days, and a launch checklist that turns green item 
 
 ## 1. Set up the server
 
+**A server that already runs other sites:** `sudo bash deploy/install_server.sh <domain>` (from a
+clone of the repository) does all of this section beside them: its own user, Redis (port 6380),
+database, app port (8100) and one nginx site for that domain, checked with `nginx -t` first. Run it
+again to finish the certificate once the domain points to the server; later, `sudo crm-update`
+deploys a new version.
+
 One Ubuntu 24.04 server to start (docs/PROJECT_PLAN.md §17). The load test (loadtest/README.md)
 showed about 55 ms of CPU per incoming message: for the full target (50 messages a second) plan
 **8 vCPU / 16 GB**, or 4 vCPU with PostgreSQL on its own server, and confirm with §5.
@@ -30,7 +36,9 @@ sudo apt install nginx postgresql-16 postgresql-client-16 redis-server python3.1
 sudo useradd --system --home /srv/crm --shell /usr/sbin/nologin crm
 sudo mkdir -p /srv/crm/app /srv/crm/data/{media,private_media,backups} /var/log/crm /etc/crm
 sudo chown -R crm:crm /srv/crm/data /var/log/crm
-sudo chmod 750 /srv/crm/data/private_media /srv/crm/data/backups
+sudo chmod 750 /srv/crm/data/backups
+# nginx sends private files itself (X-Accel-Redirect), so its group may read them
+sudo chgrp www-data /srv/crm/data/private_media && sudo chmod 2750 /srv/crm/data/private_media
 
 # PostgreSQL: CREATEDB is needed for the monthly restore drill (it restores into a scratch database)
 sudo -u postgres psql -c "CREATE ROLE crm LOGIN CREATEDB PASSWORD '<password>';"
@@ -120,7 +128,7 @@ sudo -u postgres dropdb omnichannel_crm && sudo -u postgres createdb -O crm omni
 pg_restore --no-owner --no-privileges --exit-on-error -h 127.0.0.1 -U crm -d omnichannel_crm /tmp/restore/database.dump
 sudo rsync -a /tmp/restore/media/ /srv/crm/data/media/
 sudo rsync -a /tmp/restore/private_media/ /srv/crm/data/private_media/
-sudo chown -R crm:crm /srv/crm/data
+sudo chown -R crm:crm /srv/crm/data && sudo chgrp -R www-data /srv/crm/data/private_media
 
 .venv/bin/python manage.py migrate                  # only if the code is newer than the backup
 sudo systemctl start crm.target
