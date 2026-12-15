@@ -53,7 +53,8 @@ def test_encryption_round_trip(size):
     key = streamcrypt.load_key(KEY)
     data = os.urandom(size)
     sealed = _seal(data, key)
-    assert data[:64] not in sealed or size == 0
+    if size >= 64:  # a single byte can be in the sealed file by chance
+        assert data[:64] not in sealed
     assert _open(sealed, key) == data
 
 

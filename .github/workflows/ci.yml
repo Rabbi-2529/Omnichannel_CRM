@@ -11,7 +11,9 @@ concurrency:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # Not ubuntu-latest: the backup test needs pg_dump and pg_restore of the same version as the database
+    # below. Tools of version 17 and later write a setting that PostgreSQL 16 refuses.
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
 
     services:
