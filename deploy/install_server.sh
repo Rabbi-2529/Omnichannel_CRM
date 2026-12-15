@@ -338,8 +338,22 @@ if [[ -f $CERT ]]; then
         -e '/listen \[::\]/d' -e 's/ ssl http2;/ ssl;/' \
         -e 's/\$connection_upgrade/$crm_connection_upgrade/g' \
         "$APP/deploy/nginx/crm.conf")"
-    https=$(curl -s -o /dev/null -w '%{http_code}' -m 10 "https://$DOMAIN/health/" || true)
-    ok "https://$DOMAIN (health check: $https)"
+    # The whole way in (certificate, nginx, the app), asked on this machine so old DNS cannot mislead.
+    # nginx needs a moment to switch to the new file, so ask more than once.
+    https=
+    for _ in $(seq 10); do
+        https=$(curl -s -o /dev/null -w '%{http_code}' -m 10 --resolve "$DOMAIN:443:127.0.0.1" \
+            "https://$DOMAIN/health/" || true)
+        [[ $https == 200 ]] && break
+        sleep 1
+    done
+    [[ $https == 200 ]] ||
+        die "https://$DOMAIN/health/ answers $https through nginx instead of 200; see:  tail /var/log/nginx/error.log"
+    ok "https://$DOMAIN answers through nginx with its certificate"
+    if [[ $(curl -s -o /dev/null -w '%{http_code}' -m 10 "https://$DOMAIN/health/" || true) != 200 ]]; then
+        points_to=$(getent ahostsv4 "$DOMAIN" | awk 'NR == 1 { print $1 }' || true)
+        note "but not yet by its DNS name: this server still finds $DOMAIN at ${points_to:-no address}"
+    fi
 fi
 
 # ------------------------------------------------------------------------------------------------
