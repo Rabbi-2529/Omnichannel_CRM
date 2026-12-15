@@ -13,7 +13,7 @@ from django.db.models import Q
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
-from apps.core.crypto import EncryptedJSONField
+from apps.core.crypto import EncryptedJSONField, EncryptedTextField
 from apps.core.models import TenantModel
 
 
@@ -115,6 +115,19 @@ CHANNEL_COLORS = {
 }
 
 
+class MetaApp(TenantModel):
+    """The company's own app at developers.facebook.com (see meta_app.py)."""
+
+    app_id = models.CharField(max_length=50)
+    app_secret = EncryptedTextField()
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["company"], name="uniq_meta_app_company")]
+
+    def __str__(self) -> str:
+        return self.app_id
+
+
 class WebhookEvent(models.Model):
     """Every webhook call as it arrived (kept 30 days). Saved first, answered at once, worked on by
     the "inbound" queue, so a slow step never makes the provider retry or give up."""
@@ -128,6 +141,10 @@ class WebhookEvent(models.Model):
     provider = models.CharField(max_length=20)
     channel_account = models.ForeignKey(
         ChannelAccount, null=True, blank=True, on_delete=models.SET_NULL, related_name="webhook_events"
+    )
+    # Set when the call came to a company's own callback URL: it may reach only this company's channels.
+    company = models.ForeignKey(
+        "companies.Company", null=True, blank=True, on_delete=models.CASCADE, related_name="+"
     )
     event_id = models.CharField(max_length=255, blank=True)
     headers = models.JSONField(default=dict, blank=True)

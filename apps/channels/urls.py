@@ -9,6 +9,7 @@ from . import settings_views, webhooks, widget_views
 webhook_urlpatterns = (
     [
         path("meta/", webhooks.meta, name="meta"),
+        path("meta/<uuid:company_id>/", webhooks.meta_company, name="meta_company"),
         path("telegram/<uuid:channel_id>/", webhooks.telegram, name="telegram"),
         *billing_webhooks,
     ],
@@ -34,6 +35,7 @@ settings_urlpatterns = [
         settings_views.channel_create,
         name="settings_channel_create",
     ),
+    path("settings/channels/meta-app/", settings_views.meta_app_settings, name="settings_meta_app"),
     path(
         "settings/channels/facebook/", settings_views.facebook_start, name="settings_channel_facebook_start"
     ),

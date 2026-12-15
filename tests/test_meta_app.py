@@ -1,4 +1,4 @@
-"""The platform's Meta app (Root -> Settings) and the "Continue with Facebook" button of Messenger.
+"""Each company's own Meta app (Settings -> Channels) and the "Continue with Facebook" button of Messenger.
 
 Facebook is replaced by `Facebook` below (httpx.MockTransport): no test reaches the internet.
 """
@@ -7,6 +7,7 @@ import hashlib
 import hmac
 import json
 import logging
+import uuid
 from urllib.parse import parse_qs, urlsplit
 
 import httpx
@@ -15,11 +16,12 @@ from django.db import connection
 from django.test import Client
 from django.urls import reverse
 
-from apps.accounts import impersonation
 from apps.channels import http as channel_http
 from apps.channels import meta_app, meta_login
-from apps.channels.models import ChannelAccount, WebhookEvent
-from apps.core.models import PlatformSettings
+from apps.channels.adapters import get_adapter
+from apps.channels.models import ChannelAccount, MetaApp, WebhookEvent
+from apps.core.models import AuditLog
+from apps.inbox.models import Message
 
 from .conftest import logged_in
 
@@ -93,16 +95,17 @@ def facebook():
 
 
 @pytest.fixture
-def app(settings):
-    settings.META_APP_ID, settings.META_APP_SECRET = APP_ID, APP_SECRET
-
-
-@pytest.fixture
-def shop(company, plan):
-    plan.features = {"messenger": True, "whatsapp": True}
+def shop(company, plan, settings):
+    settings.META_APP_ID = settings.META_APP_SECRET = settings.META_VERIFY_TOKEN = ""
+    plan.features = {"messenger": True, "whatsapp": True, "instagram": True}
     plan.max_channels = 3
     plan.save()
     return company
+
+
+@pytest.fixture
+def app(shop):
+    return MetaApp.objects.create(company=shop, app_id=APP_ID, app_secret=APP_SECRET)
 
 
 def go_to_facebook(client) -> dict:
@@ -264,22 +267,27 @@ def test_the_token_can_still_be_typed(shop, owner, app, facebook):
     assert ChannelAccount.objects.get().external_id == "600"
 
 
-def test_a_login_configuration_replaces_the_permission_names(shop, owner, app, settings):
-    settings.META_LOGIN_CONFIG_ID = "777"
-    sent = go_to_facebook(logged_in(owner))
-    assert sent["config_id"] == "777" and "scope" not in sent
-
-
-def test_the_button_needs_the_app_and_the_permission(shop, owner, agent, settings):
-    settings.META_APP_ID = settings.META_APP_SECRET = ""
+def test_the_button_needs_the_app_and_the_permission(shop, owner, agent):
     start = reverse("app:settings_channel_facebook_start")
     html = logged_in(owner).get(CREATE).content.decode()
-    assert "Not available yet" in html and f'href="{start}"' not in html
+    assert "First save the App ID" in html and f'href="{start}"' not in html
     assert logged_in(owner).get(start).status_code == 404
-    settings.META_APP_ID, settings.META_APP_SECRET = APP_ID, APP_SECRET
-    for name in ("app:settings_channel_facebook_start", "app:settings_channel_facebook_return"):
-        assert logged_in(agent).get(reverse(name)).status_code == 403
-        assert Client().get(reverse(name))["Location"].startswith("/login/")
+    MetaApp.objects.create(company=shop, app_id=APP_ID, app_secret=APP_SECRET)
+    assert f'href="{start}"' in logged_in(owner).get(CREATE).content.decode()
+    names = ("settings_channel_facebook_start", "settings_channel_facebook_return", "settings_meta_app")
+    for name in names:
+        assert logged_in(agent).get(reverse(f"app:{name}")).status_code == 403
+        assert Client().get(reverse(f"app:{name}"))["Location"].startswith("/login/")
+
+
+def test_a_shared_app_of_the_server_is_used_when_the_company_has_none(shop, owner, settings):
+    settings.META_APP_ID, settings.META_APP_SECRET = "777", "shared"
+    settings.META_LOGIN_CONFIG_ID = "55"
+    sent = go_to_facebook(logged_in(owner))
+    assert sent["client_id"] == "777" and sent["config_id"] == "55" and "scope" not in sent
+    MetaApp.objects.create(company=shop, app_id=APP_ID, app_secret=APP_SECRET)
+    sent = go_to_facebook(logged_in(owner))  # its own app wins; the configuration belongs to the other
+    assert sent["client_id"] == APP_ID and "config_id" not in sent and "scope" in sent
 
 
 def test_provider_addresses_are_not_logged(settings):
@@ -288,83 +296,142 @@ def test_provider_addresses_are_not_logged(settings):
     assert not logging.getLogger("httpx").isEnabledFor(logging.INFO)
 
 
-# --- Root -> Settings -> Meta app -------------------------------------------------------------------
-def save_settings(client, **extra):
-    data = {"smtp_port": 587, "smtp_security": "tls", "default_trial_days": 14}
-    data |= {"closed_retention_days": 30, "grace_days": 7}
-    return client.post(reverse("root:settings"), data | extra)
+# --- The company's app and its webhook ---------------------------------------------------------------
+SAVE = "/app/settings/channels/meta-app/"
 
 
-def verify(client, token):
+def save_app(client, app_id=APP_ID, app_secret=APP_SECRET, back="messenger"):
+    return client.post(SAVE, {"app_id": app_id, "app_secret": app_secret, "back": back})
+
+
+def verify(client, company, token):
     query = {"hub.mode": "subscribe", "hub.verify_token": token, "hub.challenge": "42"}
-    return client.get(reverse("webhooks:meta"), query)
+    return client.get(reverse("webhooks:meta_company", args=[company.public_id]), query)
 
 
-def test_root_copies_made_values_and_facebook_can_check_them(root_user, no_root_2fa, client, settings):
-    settings.META_VERIFY_TOKEN = ""
-    html = logged_in(root_user).get(reverse("root:settings")).content.decode()
-    token = meta_app.verify_token()
-    assert len(token) == 40 and f'value="{token}"' in html
-    assert f'value="{settings.SITE_URL}/webhooks/meta/"' in html
-    assert f'value="{meta_app.login_return_url()}"' in html
-    assert verify(client, token).content == b"42"  # works before anything is saved
-    assert verify(client, "").status_code == 403 and verify(client, "guess").status_code == 403
-    settings.META_VERIFY_TOKEN = "from-env"
-    assert verify(client, "from-env").content == b"42" and verify(client, token).status_code == 403
+def deliver(client, company, page_id="900", mid="m_1", secret=APP_SECRET):
+    event = {"sender": {"id": "psid-1"}, "recipient": {"id": page_id}, "timestamp": 1765700000000}
+    event["message"] = {"mid": mid, "text": f"Hello {page_id}"}
+    body = json.dumps({"object": "page", "entry": [{"id": page_id, "messaging": [event]}]}).encode()
+    signed = "sha256=" + hmac.new(secret.encode(), body, hashlib.sha256).hexdigest()
+    url = reverse("webhooks:meta_company", args=[company.public_id])
+    return client.post(url, body, content_type="application/json", HTTP_X_HUB_SIGNATURE_256=signed)
 
 
-def test_the_app_is_typed_once_and_used_everywhere(
-    root_user, no_root_2fa, shop, owner, facebook, client, settings
-):
-    settings.META_APP_ID = settings.META_APP_SECRET = ""
+def messenger(company, page_id):
+    return ChannelAccount.objects.create(
+        company=company, type="messenger", name="Page", external_id=page_id, credentials={"access_token": "t"}
+    )
+
+
+def test_every_company_has_its_own_address_and_verify_token(shop, other_company, owner, client):
+    html = logged_in(owner).get(CREATE).content.decode()
+    address, token = meta_app.callback_url(shop), meta_app.verify_token(shop)
+    assert address == f"http://testserver/webhooks/meta/{shop.public_id}/"
+    for value in (address, token, meta_app.login_return_url()):
+        assert f'value="{value}"' in html
+    assert len(token) == 40
+    theirs = meta_app.verify_token(other_company)
+    assert theirs != token and theirs not in html and str(other_company.public_id) not in html
+
+    assert verify(client, shop, token).content == b"42"  # before anything is saved
+    for wrong in (theirs, "", "guess"):
+        assert verify(client, shop, wrong).status_code == 403
+    assert client.get(f"/webhooks/meta/{uuid.uuid4()}/").status_code == 404
+
+
+@pytest.mark.parametrize("kind", ["messenger", "whatsapp", "instagram"])
+def test_the_card_is_on_every_meta_channel(shop, owner, kind):
+    client = logged_in(owner)
+    html = client.get(reverse("app:settings_channel_create", args=[kind])).content.decode()
+    assert meta_app.callback_url(shop) in html and 'name="app_secret"' in html
+    channel = ChannelAccount.objects.create(company=shop, type=kind, name="C", external_id="1")
+    html = client.get(reverse("app:settings_channel", args=[channel.public_id])).content.decode()
+    assert meta_app.verify_token(shop) in html and SAVE in html
+
+
+def test_the_company_saves_its_app(shop, owner, facebook):
     facebook(listed=[page("900")])
-    root = logged_in(root_user)
-    body = b'{"object": "page", "entry": []}'
-    signed = "sha256=" + hmac.new(APP_SECRET.encode(), body, hashlib.sha256).hexdigest()
-
-    def deliver():
-        return client.post(
-            reverse("webhooks:meta"), body, content_type="application/json", HTTP_X_HUB_SIGNATURE_256=signed
-        ).status_code
-
-    assert deliver() == 403 and not meta_app.linked()
-    assert save_settings(root, meta_app_id=APP_ID, meta_app_secret=APP_SECRET).status_code == 302
-    assert deliver() == 200 and WebhookEvent.objects.count() == 1
+    client = logged_in(owner)
+    assert save_app(client)["Location"] == CREATE
     with connection.cursor() as cursor:
-        cursor.execute("SELECT meta_app_secret FROM core_platformsettings")
+        cursor.execute("SELECT app_secret FROM crm_channels_metaapp")
         assert APP_SECRET not in cursor.fetchone()[0]  # stored encrypted
-    assert APP_SECRET not in root.get(reverse("root:settings")).content.decode()
+    html = client.get(CREATE).content.decode()
+    assert APP_SECRET not in html and f'value="{APP_ID}"' in html
+    assert "Page 900 (900)" in log_in_to_facebook(client).content.decode()
+    assert save_app(client, app_secret="", back="")["Location"] == SAVE  # empty secret = keep
+    assert MetaApp.objects.get().app_secret == APP_SECRET
+    entry = AuditLog.objects.filter(action="channel.meta_app_saved").first()
+    assert entry.company == shop and APP_SECRET not in json.dumps(entry.changes)
 
-    assert save_settings(root, meta_app_id=APP_ID).status_code == 302  # empty secret = keep
-    assert meta_app.app_secret() == APP_SECRET
-    assert "Page 900 (900)" in log_in_to_facebook(logged_in(owner)).content.decode()
 
-    save_settings(root, meta_app_id="")
-    assert PlatformSettings.objects.get().meta_app_secret == "" and not meta_app.linked()
-
-
-def test_a_wrong_app_is_not_saved(root_user, no_root_2fa, facebook):
-    fake = facebook()
-    fake.app_ok = False
-    root = logged_in(root_user)
+def test_a_wrong_app_is_not_saved(shop, owner, facebook):
+    facebook().app_ok = False
+    client = logged_in(owner)
     for data, text in (
-        ({"meta_app_id": APP_ID, "meta_app_secret": "wrong"}, "does not accept this App ID"),
-        ({"meta_app_id": APP_ID}, "Type the App secret too."),
-        ({"meta_app_secret": "x"}, "Type the App ID too."),
-        ({"meta_app_id": "my app", "meta_app_secret": "x"}, "only digits"),
+        ({"app_secret": "wrong"}, "does not accept this App ID"),
+        ({"app_secret": ""}, "This field is required"),
+        ({"app_id": ""}, "This field is required"),
+        ({"app_id": "my app"}, "only digits"),
     ):
-        response = save_settings(root, **data)
+        response = save_app(client, **data)
         assert response.status_code == 200 and text in response.content.decode()
-    assert not PlatformSettings.objects.exclude(meta_app_id="").exists()
+    assert not MetaApp.objects.exists()
     facebook(down=True)  # Facebook cannot be asked: saving still works
-    assert save_settings(root, meta_app_id=APP_ID, meta_app_secret=APP_SECRET).status_code == 302
+    assert save_app(client).status_code == 302
 
 
-def test_company_people_do_not_see_the_verify_token(shop, owner, root_user, no_root_2fa, settings):
-    settings.META_VERIFY_TOKEN = ""
-    token = meta_app.verify_token()
-    assert token not in logged_in(owner).get(CREATE).content.decode()
-    root = logged_in(root_user)
-    root.post(reverse("root:company_login_as", args=[shop.public_id, owner.public_id]))
-    assert impersonation.IMPERSONATOR_SESSION_KEY in root.session
-    assert token in root.get(CREATE).content.decode()
+def test_messages_come_in_through_the_companys_own_app(
+    shop, client, django_capture_on_commit_callbacks, facebook
+):
+    facebook()
+    messenger(shop, "900")
+    assert deliver(client, shop).status_code == 403  # no app yet
+    MetaApp.objects.create(company=shop, app_id=APP_ID, app_secret=APP_SECRET)
+    assert deliver(client, shop, secret="wrong").status_code == 403
+    assert not WebhookEvent.objects.exists()
+    with django_capture_on_commit_callbacks(execute=True):
+        assert deliver(client, shop).status_code == 200
+        assert deliver(client, shop).status_code == 200  # Meta sends it again
+    assert Message.objects.get().body == "Hello 900" and Message.objects.get().company == shop
+
+
+def test_an_app_cannot_reach_another_companys_channels(
+    shop, other_company, client, django_capture_on_commit_callbacks, facebook
+):
+    """Company A knows its own App secret, so it can sign anything, also "a message for B's page"."""
+    facebook()
+    MetaApp.objects.create(company=shop, app_id=APP_ID, app_secret=APP_SECRET)
+    MetaApp.objects.create(company=other_company, app_id="5555", app_secret="their-secret")
+    messenger(other_company, "900")
+    with django_capture_on_commit_callbacks(execute=True):
+        assert deliver(client, shop).status_code == 200
+    assert WebhookEvent.objects.get().status == "ignored" and not Message.objects.exists()
+    assert deliver(client, other_company).status_code == 403  # A's secret at B's address
+    with django_capture_on_commit_callbacks(execute=True):  # the same call from B's app still counts
+        body = deliver(client, other_company, secret="their-secret")
+    assert body.status_code == 200 and Message.objects.get().company == other_company
+
+
+def test_one_companys_wrong_secret_does_not_shut_facebook_out_for_others(
+    shop, other_company, client, facebook, django_capture_on_commit_callbacks
+):
+    """Facebook calls every company from the same addresses."""
+    facebook()
+    MetaApp.objects.create(company=other_company, app_id="5555", app_secret="their-secret")
+    messenger(other_company, "900")
+    answers = [deliver(client, shop).status_code for _ in range(31)]  # this one saved no App secret yet
+    assert answers[0] == 403 and answers[-1] == 429
+    with django_capture_on_commit_callbacks(execute=True):
+        assert deliver(client, other_company, secret="their-secret").status_code == 200
+    assert Message.objects.get().company == other_company
+
+
+def test_own_replies_are_recognised_by_the_companys_app(shop, app):
+    channel = messenger(shop, "900")
+    echo = {"sender": {"id": "900"}, "recipient": {"id": "psid-1"}, "timestamp": 1765700000000}
+    for app_id, saved in ((APP_ID, 0), ("999", 1)):  # ours is saved already; Business Suite's is new
+        message = {"mid": "m_2", "text": "Hi", "is_echo": True, "app_id": int(app_id)}
+        entry = {"id": "900", "messaging": [{**echo, "message": message}]}
+        assert len(get_adapter(channel).parse_webhook(entry).messages) == saved

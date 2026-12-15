@@ -1,0 +1,52 @@
+{% load i18n %}{# The company's own Meta app: what to copy there and back. Needs meta_setup, meta_form, channel_type. #}
+<form method="post" action="{% url 'app:settings_meta_app' %}" class="card mb-3" id="meta-app" novalidate autocomplete="off">
+  {% csrf_token %}
+  <input type="hidden" name="back" value="{{ channel_type }}">
+  <div class="card-header">
+    <span class="stat-icon stat-icon-sm bg-blue-lt text-blue me-3"><i class="ti ti-brand-meta"></i></span>
+    <div>
+      <h3 class="card-title">{% translate "Your Meta app" %}</h3>
+      <div class="text-secondary small">{% translate "Your own app at developers.facebook.com. Set it up once for Messenger, WhatsApp and Instagram." %}</div>
+    </div>
+    <div class="card-actions">{% if meta_setup.linked %}<span class="badge bg-green-lt">{% translate "Linked" %}</span>{% else %}<span class="badge bg-orange-lt">{% translate "Not linked" %}</span>{% endif %}</div>
+  </div>
+  <div class="card-body">
+    <div class="fw-semibold mb-2">{% translate "1. Copy these into your Meta app" %}</div>
+    <div class="mb-3">
+      <label class="form-label" for="meta-callback-url">{% translate "Callback URL" %}</label>
+      <div class="input-group">
+        <input type="text" class="form-control font-monospace" id="meta-callback-url" value="{{ meta_setup.callback_url }}" readonly>
+        <button type="button" class="btn" data-copy="#meta-callback-url" data-copied="{% translate 'Copied' %}"><i class="ti ti-copy me-1"></i><span data-copy-label>{% translate "Copy" %}</span></button>
+      </div>
+    </div>
+    <div class="mb-3">
+      <label class="form-label" for="meta-verify-token">{% translate "Verify token" %}</label>
+      <div class="input-group">
+        <input type="text" class="form-control font-monospace" id="meta-verify-token" value="{{ meta_setup.verify_token }}" readonly>
+        <button type="button" class="btn" data-copy="#meta-verify-token" data-copied="{% translate 'Copied' %}"><i class="ti ti-copy me-1"></i><span data-copy-label>{% translate "Copy" %}</span></button>
+      </div>
+      <small class="form-hint">
+        {% if channel_type == "whatsapp" %}{% translate "Paste both under WhatsApp → Configuration, then click “Verify and save”." %}{% elif channel_type == "instagram" %}{% translate "Paste both under Instagram settings → Configure webhooks, then click “Verify and save”." %}{% else %}{% translate "Paste both under Messenger API Settings → Configure webhooks, then click “Verify and save”." %}{% endif %}
+        {% if channel_type == "whatsapp" or channel_type == "instagram" %}{% translate "Subscribe to: messages." %}{% else %}{% translate "Subscribe to: messages, message_echoes, message_deliveries, message_reads, messaging_postbacks." %}{% endif %}
+      </small>
+    </div>
+    {% if channel_type != "whatsapp" and channel_type != "instagram" %}
+    <div class="mb-3">
+      <label class="form-label" for="meta-login-url">{% translate "Address for “Continue with Facebook”" %}</label>
+      <div class="input-group">
+        <input type="text" class="form-control font-monospace" id="meta-login-url" value="{{ meta_setup.login_return_url }}" readonly>
+        <button type="button" class="btn" data-copy="#meta-login-url" data-copied="{% translate 'Copied' %}"><i class="ti ti-copy me-1"></i><span data-copy-label>{% translate "Copy" %}</span></button>
+      </div>
+      <small class="form-hint">{% translate "Paste it under Facebook Login for Business → Settings → Valid OAuth Redirect URIs." %}</small>
+    </div>
+    {% endif %}
+    <hr class="my-3">
+    <div class="fw-semibold">{% translate "2. Copy these from your Meta app and save" %}</div>
+    <div class="small text-secondary mb-2">{% translate "They are in App settings → Basic. Without them, messages from Facebook are refused." %}</div>
+    <div class="row">
+      <div class="col-md-6">{% include "partials/field.html" with field=meta_form.app_id %}</div>
+      <div class="col-md-6">{% include "partials/field.html" with field=meta_form.app_secret %}</div>
+    </div>
+  </div>
+  <div class="card-footer d-flex"><button type="submit" class="btn btn-primary ms-auto"><i class="ti ti-device-floppy me-1"></i>{% translate "Save Meta app" %}</button></div>
+</form>

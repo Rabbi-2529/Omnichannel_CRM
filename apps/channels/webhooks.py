@@ -1,7 +1,9 @@
 """Incoming webhooks. Each checks the provider's signature / secret, saves the raw call and answers
 at once (well under a second); the "inbound" queue does the rest.
 
-    /webhooks/meta/                     WhatsApp, Messenger, Instagram (signed with the Meta app secret)
+    /webhooks/meta/<company id>/        WhatsApp, Messenger, Instagram of one company (signed with the secret
+                                        of that company's Meta app)
+    /webhooks/meta/                     the same for the server's shared Meta app (META_APP_ID), if any
     /webhooks/telegram/<channel id>/    Telegram (secret token header set when the bot was connected)
 """
 
@@ -9,12 +11,14 @@ import hashlib
 import hmac
 import json
 
+from django.conf import settings
 from django.http import HttpResponse, HttpResponseBadRequest, HttpResponseForbidden, JsonResponse
 from django.shortcuts import get_object_or_404
 from django.utils.crypto import constant_time_compare
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods, require_POST
 
+from apps.companies.models import Company
 from apps.core.ratelimit import limit_failures
 
 from . import meta_app
@@ -30,8 +34,7 @@ def _json(request):
     return data if isinstance(data, dict) else None
 
 
-def meta_signature_ok(body: bytes, header: str) -> bool:
-    secret = meta_app.app_secret()
+def meta_signature_ok(body: bytes, header: str, secret: str) -> bool:
     if not secret or not header.startswith("sha256="):
         return False
     expected = hmac.new(secret.encode(), body, hashlib.sha256).hexdigest()
@@ -42,14 +45,33 @@ def meta_signature_ok(body: bytes, header: str) -> bool:
 @limit_failures("webhook-meta")
 @require_http_methods(["GET", "POST"])
 def meta(request):
+    return _meta(request, settings.META_VERIFY_TOKEN, lambda: settings.META_APP_SECRET)
+
+
+@csrf_exempt
+@limit_failures("webhook-meta", per="company_id")
+@require_http_methods(["GET", "POST"])
+def meta_company(request, company_id):
+    company = get_object_or_404(Company, public_id=company_id)
+
+    def secret():
+        app = meta_app.own(company)
+        return app.app_secret if app else ""
+
+    return _meta(request, meta_app.verify_token(company), secret, company)
+
+
+def _meta(request, verify_token: str, get_secret, company=None):
     if request.method == "GET":  # Meta checks the URL once when it is saved in the app
         token = request.GET.get("hub.verify_token", "")
-        if request.GET.get("hub.mode") == "subscribe" and constant_time_compare(
-            token, meta_app.verify_token()
+        if (
+            request.GET.get("hub.mode") == "subscribe"
+            and verify_token
+            and constant_time_compare(token, verify_token)
         ):
             return HttpResponse(request.GET.get("hub.challenge", ""), content_type="text/plain")
         return HttpResponseForbidden("verify token mismatch")
-    if not meta_signature_ok(request.body, request.headers.get("X-Hub-Signature-256", "")):
+    if not meta_signature_ok(request.body, request.headers.get("X-Hub-Signature-256", ""), get_secret()):
         return HttpResponseForbidden("bad signature")
     payload = _json(request)
     if payload is None:
@@ -58,7 +80,9 @@ def meta(request):
         "meta",
         payload,
         headers={"object": payload.get("object", "")},
-        event_id="sha256:" + hashlib.sha256(request.body).hexdigest(),  # Meta re-sends the same body
+        # Meta re-sends the same body. Per company: nobody can use up another company's event.
+        event_id=(f"{company.pk}:" if company else "") + "sha256:" + hashlib.sha256(request.body).hexdigest(),
+        company=company,
     )
     return HttpResponse("EVENT_RECEIVED", content_type="text/plain")
 

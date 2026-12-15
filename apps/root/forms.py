@@ -12,7 +12,6 @@ from django.utils.text import slugify
 from django.utils.translation import gettext_lazy as _
 
 from apps.accounts.models import User
-from apps.channels import meta_login
 from apps.companies.models import FEATURES, LIMIT_LABELS, Company, Plan
 from apps.core import platform
 from apps.core.choices import country_choices, timezone_choices
@@ -386,7 +385,6 @@ class PlatformSettingsForm(forms.ModelForm):
     SECRET_FIELDS = (
         "smtp_password",
         "sms_api_key",
-        "meta_app_secret",
         "bkash_app_secret",
         "bkash_password",
         "sslcommerz_store_password",
@@ -403,9 +401,6 @@ class PlatformSettingsForm(forms.ModelForm):
         label=_("SMS API key"),
         required=False,
         widget=forms.PasswordInput(attrs={"autocomplete": "off"}),
-    )
-    meta_app_secret = forms.CharField(
-        label=_("App secret"), required=False, widget=forms.PasswordInput(attrs={"autocomplete": "off"})
     )
     bkash_app_secret = forms.CharField(
         label=_("bKash app secret"), required=False, widget=forms.PasswordInput(attrs={"autocomplete": "off"})
@@ -445,8 +440,6 @@ class PlatformSettingsForm(forms.ModelForm):
             "sms_api_url",
             "sms_api_key",
             "sms_sender_id",
-            "meta_app_id",
-            "meta_app_secret",
             "default_trial_days",
             "closed_retention_days",
             "bkash_enabled",
@@ -481,7 +474,6 @@ class PlatformSettingsForm(forms.ModelForm):
             "from_email": _("Send emails from"),
             "sms_api_url": _("SMS API URL"),
             "sms_sender_id": _("SMS sender ID"),
-            "meta_app_id": _("App ID"),
             "default_trial_days": _("Trial days for new companies"),
             "closed_retention_days": _("Days to keep a closed company's data"),
             "bkash_enabled": _("On"),
@@ -509,7 +501,6 @@ class PlatformSettingsForm(forms.ModelForm):
                 "For example: Omnichannel CRM <no-reply@example.com>. Empty = the server setting."
             ),
             "sms_api_url": _("Used for login codes and alerts by SMS, and as the default SMS channel."),
-            "meta_app_id": _("Empty = the app in the server settings (.env), if any."),
             "closed_retention_days": _("After this, the company and all its data are deleted for good."),
             "invoice_from": _(
                 "Name, address, VAT / BIN number: one per line, printed at the top of invoices."
@@ -539,31 +530,6 @@ class PlatformSettingsForm(forms.ModelForm):
     def clean_favicon(self):
         return self._image("favicon", MAX_FAVICON_BYTES, _("The tab icon must be smaller than 512 KB."))
 
-    def clean_meta_app_id(self):
-        value = self.cleaned_data["meta_app_id"].strip()
-        if value and not (value.isascii() and value.isdigit()):
-            raise forms.ValidationError(_("The App ID has only digits."))
-        return value
-
-    def _check_meta_app(self, data) -> None:
-        app_id, typed = data.get("meta_app_id"), data.get("meta_app_secret")
-        secret = typed or self._saved_secrets["meta_app_secret"]
-        if "meta_app_id" in self.errors:
-            return
-        if typed and not app_id:
-            self.add_error("meta_app_id", _("Type the App ID too."))
-        elif app_id and not secret:
-            self.add_error("meta_app_secret", _("Type the App secret too."))
-        elif (
-            app_id
-            and (typed or "meta_app_id" in self.changed_data)
-            and not meta_login.app_accepted(app_id, secret)
-        ):
-            self.add_error(
-                "meta_app_secret",
-                _("Facebook does not accept this App ID and App secret together. Copy both again."),
-            )
-
     def clean_default_trial_days(self):
         value = self.cleaned_data["default_trial_days"]
         if not 1 <= value <= 365:
@@ -572,7 +538,6 @@ class PlatformSettingsForm(forms.ModelForm):
 
     def clean(self):
         data = super().clean()
-        self._check_meta_app(data)
         saved = self._saved_secrets
         if data.get("bkash_enabled"):
             secret = data.get("bkash_app_secret") or saved.get("bkash_app_secret")
@@ -604,8 +569,6 @@ class PlatformSettingsForm(forms.ModelForm):
                 setattr(row, name, "")
             elif not self.cleaned_data.get(name):
                 setattr(row, name, self._saved_secrets[name])
-        if not row.meta_app_id:
-            row.meta_app_secret = ""
         for name in self.FILE_FIELDS:
             if self.cleaned_data.get(f"remove_{name}") and name not in self.files:
                 setattr(row, name, None)

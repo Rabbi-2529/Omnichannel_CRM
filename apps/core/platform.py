@@ -15,7 +15,7 @@ from django.db.models.fields.files import FieldFile
 from django.db.utils import DatabaseError
 from django.templatetags.static import static
 
-CACHE_KEY = "platform-settings:v3"
+CACHE_KEY = "platform-settings:v4"
 CACHE_SECONDS = 300
 PUBLIC_FIELDS = (
     "brand_name",
@@ -37,7 +37,6 @@ PUBLIC_FIELDS = (
     "bkash_sandbox",
     "sslcommerz_enabled",
     "sslcommerz_sandbox",
-    "meta_app_id",
     "invoice_from",
     "grace_days",
 )

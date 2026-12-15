@@ -1,8 +1,8 @@
 """WhatsApp Business Cloud API, Messenger and Instagram messaging (Meta Graph API).
 
-One webhook URL for all three (/webhooks/meta/). Every POST is signed by Meta with the app secret
-(X-Hub-Signature-256) and may hold events for several companies; `split_events()` cuts it into one
-piece per channel (WhatsApp phone number id, Facebook page id, Instagram account id).
+Each company has one webhook URL for all three (../meta_app.py). Every POST is signed by Meta with the
+app secret (X-Hub-Signature-256) and may hold events for several accounts; `split_events()` cuts it into
+one piece per channel (WhatsApp phone number id, Facebook page id, Instagram account id).
 
 Window rules:
 - WhatsApp: free text only within 24 hours of the customer's last message; after that only an
@@ -378,7 +378,8 @@ class MessengerAdapter(GraphAdapter):
     def parse_webhook(self, entry: dict) -> ParsedEvents:
         events = ParsedEvents()
         account_id = str(entry.get("id") or "")
-        own_app = meta_app.app_id()
+        app = meta_app.for_company(self.channel.company)
+        own_app = app.app_id if app else ""
         for item in entry.get("messaging") or []:
             sender = str((item.get("sender") or {}).get("id") or "")
             recipient = str((item.get("recipient") or {}).get("id") or "")

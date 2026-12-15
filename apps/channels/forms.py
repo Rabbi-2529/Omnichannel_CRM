@@ -12,7 +12,8 @@ from django.utils.translation import gettext_lazy as _
 from apps.core import platform
 from apps.rbac.models import Team
 
-from .models import ChannelAccount, WebWidget
+from . import meta_login
+from .models import ChannelAccount, MetaApp, WebWidget
 
 SECURITY_CHOICES = [("ssl", "SSL/TLS"), ("starttls", "STARTTLS"), ("none", _("None (not safe)"))]
 
@@ -158,6 +159,44 @@ class ChannelForm(forms.Form):
             credentials["from_email"] = external_id.lower()
             external_id = external_id.lower()
         return {"credentials": credentials, "settings": settings, "external_id": external_id}
+
+
+class MetaAppForm(forms.Form):
+    """The company's own Meta app. The secret is checked with Facebook before it is saved."""
+
+    app_id = forms.CharField(label=_("App ID"), max_length=50)
+    app_secret = forms.CharField(
+        label=_("App secret"),
+        max_length=200,
+        required=False,
+        widget=forms.PasswordInput(render_value=False, attrs={"autocomplete": "off"}),
+    )
+
+    def __init__(self, *args, saved: MetaApp | None = None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.saved = saved
+        self.fields["app_secret"].required = saved is None
+        if saved:
+            self.initial["app_id"] = saved.app_id
+            self.fields["app_secret"].help_text = _("Saved. Leave empty to keep it.")
+
+    def clean_app_id(self):
+        value = self.cleaned_data["app_id"].strip()
+        if not (value.isascii() and value.isdigit()):
+            raise forms.ValidationError(_("The App ID has only digits."))
+        return value
+
+    def clean(self):
+        data = super().clean()
+        app_id = data.get("app_id")
+        secret = data.get("app_secret") or (self.saved.app_secret if self.saved else "")
+        data["app_secret"] = secret
+        if app_id and secret and self.has_changed() and not meta_login.app_accepted(app_id, secret):
+            self.add_error(
+                "app_secret",
+                _("Facebook does not accept this App ID and App secret together. Copy both again."),
+            )
+        return data
 
 
 class WidgetForm(forms.ModelForm):

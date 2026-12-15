@@ -281,13 +281,16 @@ for _ in $(seq 75); do # the first heartbeat of the workers comes within a minut
 done
 printf '   /health/ answers: %s\n' "${health:-nothing}"
 [[ $health == *'"status": "ok"'* ]] || die "the app does not answer; see:  journalctl -u crm-web -u crm-worker -n 80"
-# Did they all stay up? systemd restarts a service that stops, and counts it (from 0 at each start).
-sleep 10
+# Do they all stay up? systemd restarts a service that stops, and counts it. Only new restarts matter: a
+# service that kept stopping before this update still has its old count.
+restarts() { systemctl show -p NRestarts --value "$1.service"; }
+declare -A before
+for unit in crm-web crm-worker crm-worker-bulk crm-beat; do before[$unit]=$(restarts "$unit"); done
+sleep 15
 for unit in crm-web crm-worker crm-worker-bulk crm-beat; do
     state=$(systemctl is-active "$unit.service" || true)
-    restarts=$(systemctl show -p NRestarts --value "$unit.service")
-    [[ $state == active && $restarts == 0 ]] ||
-        die "$unit does not stay up ($state, restarted $restarts times); see:  journalctl -u $unit -n 50"
+    [[ $state == active && $(restarts "$unit") == "${before[$unit]}" ]] ||
+        die "$unit does not stay up (now: $state); see:  journalctl -u $unit -n 50"
 done
 [[ $health == *'"workers": "ok"'* ]] ||
     die "the workers run but do not report in; see:  journalctl -u crm-beat -u crm-worker -n 80"

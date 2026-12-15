@@ -9,7 +9,6 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_POST
 
-from apps.accounts.impersonation import impersonator_id, is_impersonating, valid_impersonator
 from apps.company_admin.views import render_settings
 from apps.core import audit
 from apps.core.access import company_required
@@ -19,10 +18,11 @@ from apps.rbac.decorators import require_perm
 from . import meta_app, meta_login, services
 from .adapters import ADAPTERS, get_adapter
 from .adapters.base import ConnectError, SendError
-from .forms import ChannelForm, WidgetForm
-from .models import CHANNEL_COLORS, CHANNEL_ICONS, ChannelAccount
+from .forms import ChannelForm, MetaAppForm, WidgetForm
+from .models import CHANNEL_COLORS, CHANNEL_ICONS, ChannelAccount, MetaApp
 
 PERM = "settings.channels"
+META_TYPES = ("messenger", "whatsapp", "instagram")
 
 TYPE_HINTS = {
     "webchat": gettext_lazy("A chat bubble on your website. Copy one line of code into the site."),
@@ -41,12 +41,14 @@ def _channel(request, channel_id) -> ChannelAccount:
     )
 
 
-def _meta_setup(request, channel_type: str):
-    """What to copy into the Meta app, for a root user who is logged in as this company."""
-    if channel_type not in ("whatsapp", "messenger", "instagram") or not is_impersonating(request):
-        return None
-    root = valid_impersonator(impersonator_id(request))
-    return meta_app.setup() if root and root.can("root.settings.manage") else None
+def _meta_context(request, channel_type: str) -> dict:
+    """The company's Meta app card, for the channels that work through one."""
+    if channel_type not in META_TYPES:
+        return {}
+    return {
+        "meta_setup": meta_app.setup(request.company),
+        "meta_form": MetaAppForm(saved=meta_app.own(request.company)),
+    }
 
 
 @company_required
@@ -168,8 +170,37 @@ def channel_create(request, channel_type):
             "hint": TYPE_HINTS[channel_type],
             "title": _("Connect %(type)s") % {"type": label},
             "facebook_pages": pages,
-            "facebook_ready": meta_app.linked(),
-            "meta_setup": _meta_setup(request, channel_type),
+            "facebook_ready": channel_type == "messenger" and meta_app.for_company(company) is not None,
+            **_meta_context(request, channel_type),
+        },
+    )
+
+
+@company_required
+@require_perm(PERM)
+def meta_app_settings(request):
+    """The company's Meta app. The same card is on the connect pages; `back` says which one to return to."""
+    company = request.company
+    back = request.POST.get("back", "")
+    form = MetaAppForm(request.POST or None, saved=meta_app.own(company))
+    if request.method == "POST" and form.is_valid():
+        data = form.cleaned_data
+        MetaApp.objects.update_or_create(
+            company=company, defaults={"app_id": data["app_id"], "app_secret": data["app_secret"]}
+        )
+        audit.log("channel.meta_app_saved", request=request, changes={"app_id": data["app_id"]})
+        messages.success(request, _("Your Meta app is linked."))
+        if back in META_TYPES:
+            return redirect("app:settings_channel_create", back)
+        return redirect("app:settings_meta_app")
+    return render_settings(
+        request,
+        "channels/settings/meta_app.html",
+        {
+            "title": _("Your Meta app"),
+            "meta_setup": meta_app.setup(company),
+            "meta_form": form,
+            "channel_type": back if back in META_TYPES else "",
         },
     )
 
@@ -178,19 +209,21 @@ def channel_create(request, channel_type):
 @require_perm(PERM)
 def facebook_start(request):
     """The "Continue with Facebook" button."""
-    if not meta_app.linked():
+    app = meta_app.for_company(request.company)
+    if app is None:
         raise Http404
-    return redirect(meta_login.start(request))
+    return redirect(meta_login.start(request, app))
 
 
 @company_required
 @require_perm(PERM)
 def facebook_return(request):
     """Facebook sends the person back here. The next page has a clean address, without the code."""
-    if not meta_app.linked():
+    app = meta_app.for_company(request.company)
+    if app is None:
         raise Http404
     try:
-        meta_login.finish(request)
+        meta_login.finish(request, app)
     except meta_login.LoginError as exc:
         messages.error(request, str(exc))
     else:
@@ -272,9 +305,8 @@ def channel_detail(request, channel_id):
         context["embed_url"] = request.build_absolute_uri(f"/widget/{channel.widget.key}.js")
     if channel.type == "telegram":
         context["webhook_url"] = adapter.webhook_url()
-    if channel.type in ("whatsapp", "messenger", "instagram"):
-        context["meta_webhook_url"] = meta_app.callback_url()
-        context["meta_setup"] = _meta_setup(request, channel.type)
+    if channel.type in META_TYPES:
+        context["meta_setup"] = meta_app.setup(request.company)
     return render_settings(request, "channels/settings/detail.html", context)
 
 

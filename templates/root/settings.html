@@ -73,29 +73,6 @@
           </div>
         </div>
       </div>
-      <div class="card mt-3" id="meta-app">
-        <div class="card-header">
-          <span class="stat-icon stat-icon-sm bg-blue-lt text-blue me-3"><i class="ti ti-brand-meta"></i></span>
-          <div>
-            <h3 class="card-title">{% translate "Meta app" %}</h3>
-            <div class="small text-secondary">{% translate "One app for the Messenger, WhatsApp and Instagram channels of every company." %}</div>
-          </div>
-          <div class="card-actions">
-            {% if meta_linked %}<span class="badge bg-green-lt">{% translate "Linked" %}</span>{% else %}<span class="badge bg-orange-lt">{% translate "Not linked" %}</span>{% endif %}
-          </div>
-        </div>
-        <div class="card-body">
-          <div class="fw-semibold mb-2">{% translate "1. Copy these into the Meta app" %}</div>
-          {% include "partials/meta_app_values.html" with setup=meta_setup %}
-          <hr class="my-3">
-          <div class="fw-semibold">{% translate "2. Copy these from the Meta app and save" %}</div>
-          <div class="small text-secondary mb-2">{% translate "They are in App settings → Basic. Without them, messages from Facebook are refused." %}</div>
-          <div class="row">
-            <div class="col-md-6">{% include "partials/field.html" with field=form.meta_app_id %}</div>
-            <div class="col-md-6">{% include "partials/field.html" with field=form.meta_app_secret %}</div>
-          </div>
-        </div>
-      </div>
     </div>
 
     <div class="col-lg-6">

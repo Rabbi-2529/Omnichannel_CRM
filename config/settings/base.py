@@ -263,7 +263,8 @@ SPECTACULAR_SETTINGS = {
 }
 
 # --- Channels (phases 5 and 6) ------------------------------------------------------------------
-# One Meta app for every company (decision 7). Webhook: <SITE_URL>/webhooks/meta/
+# Each company has its own Meta app (apps/channels/meta_app.py). These are for an optional shared one, for
+# companies without their own. Its webhook: <SITE_URL>/webhooks/meta/
 META_APP_ID = env("META_APP_ID", default="")
 META_APP_SECRET = env("META_APP_SECRET", default="")  # checks X-Hub-Signature-256 on every webhook
 META_VERIFY_TOKEN = env("META_VERIFY_TOKEN", default="")  # the "verify token" typed in the Meta app

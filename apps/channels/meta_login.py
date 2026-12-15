@@ -10,8 +10,8 @@ Facebook password, removes the app or loses the page; then they press the button
 Only the page tokens are kept, encrypted, in the person's session for a few minutes, until the form is
 saved. The user token is never saved, and no token is ever sent to the browser.
 
-Needed once, by the platform team: the Meta app in Root -> Settings, and meta_app.login_return_url() in the
-Meta app under Facebook Login for Business -> Settings -> Valid OAuth Redirect URIs.
+Needed once: the company's Meta app (meta_app.py), with meta_app.login_return_url() in that app under
+Facebook Login for Business -> Settings -> Valid OAuth Redirect URIs.
 """
 
 from __future__ import annotations
@@ -51,26 +51,26 @@ class Unreachable(LoginError):
 
 
 # --- To Facebook and back ---------------------------------------------------------------------------
-def start(request) -> str:
+def start(request, app: meta_app.App) -> str:
     """The Facebook address to send this person to."""
     state = secrets.token_urlsafe(32)
     request.session[STATE_KEY] = {"state": state, "company": request.company.pk, "at": time.time()}
     request.session.pop(PAGES_KEY, None)
     params = {
-        "client_id": meta_app.app_id(),
+        "client_id": app.app_id,
         "redirect_uri": meta_app.login_return_url(),
         "state": state,
         "response_type": "code",
     }
-    if settings.META_LOGIN_CONFIG_ID:  # the permissions are in the configuration
-        params["config_id"] = settings.META_LOGIN_CONFIG_ID
+    if app.login_config_id:  # the permissions are in the configuration
+        params["config_id"] = app.login_config_id
     else:
         params["scope"] = ",".join(SCOPES)
         params["auth_type"] = "rerequest"  # ask again for what was refused last time
     return f"{settings.META_LOGIN_URL}?{urlencode(params)}"
 
 
-def finish(request) -> list[dict]:
+def finish(request, app: meta_app.App) -> list[dict]:
     """Facebook sent the person back: fetch their pages and keep them for the form."""
     saved = request.session.pop(STATE_KEY, None)
     if (
@@ -85,7 +85,7 @@ def finish(request) -> list[dict]:
     if not code:
         reason = request.GET.get("error_description") or request.GET.get("error_message") or "?"
         raise LoginError(_("Facebook answered: %(error)s") % {"error": reason[:300]})
-    pages = fetch_pages(code)
+    pages = fetch_pages(app, code)
     if not pages:
         raise LoginError(
             _(
@@ -163,12 +163,12 @@ def _token(client: httpx.Client, data: dict) -> str:
     return str(token)
 
 
-def fetch_pages(code: str) -> list[dict]:
-    app = {"client_id": meta_app.app_id(), "client_secret": meta_app.app_secret()}
+def fetch_pages(app: meta_app.App, code: str) -> list[dict]:
+    keys = {"client_id": app.app_id, "client_secret": app.app_secret}
     with http.client() as client:
         # POST: the secret and the tokens stay out of the address, and so out of every log.
-        short = _token(client, {**app, "redirect_uri": meta_app.login_return_url(), "code": code})
-        user_token = _token(client, {**app, "grant_type": "fb_exchange_token", "fb_exchange_token": short})
+        short = _token(client, {**keys, "redirect_uri": meta_app.login_return_url(), "code": code})
+        user_token = _token(client, {**keys, "grant_type": "fb_exchange_token", "fb_exchange_token": short})
         listed = _call(
             client,
             "GET",
@@ -179,7 +179,7 @@ def fetch_pages(code: str) -> list[dict]:
         found = {str(page.get("id")): page for page in listed.get("data") or []}
         # Pages that belong to a Meta business are often missing from that list, although the person
         # allowed them. The token itself names every page it may use.
-        for page_id in _allowed_page_ids(client, user_token):
+        for page_id in _allowed_page_ids(client, app, user_token):
             if page_id not in found and len(found) < MAX_PAGES:
                 try:
                     found[page_id] = _call(
@@ -195,13 +195,13 @@ def fetch_pages(code: str) -> list[dict]:
     return sorted(pages, key=lambda page: page["name"].lower())
 
 
-def _allowed_page_ids(client: httpx.Client, user_token: str) -> list[str]:
+def _allowed_page_ids(client: httpx.Client, app: meta_app.App, user_token: str) -> list[str]:
     try:
         data = _call(
             client,
             "GET",
             "debug_token",
-            token=f"{meta_app.app_id()}|{meta_app.app_secret()}",
+            token=f"{app.app_id}|{app.app_secret}",
             params={"input_token": user_token},
         ).get("data")
     except LoginError:

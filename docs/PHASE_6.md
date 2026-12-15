@@ -2,7 +2,8 @@
 
 The four messaging channels plug into the Phase 5 inbox. They use the same conversations,
 composer, assignment rules and real-time events. Each company connects its own accounts in
-**Settings → Channels**. The platform runs one Meta app for every company.
+**Settings → Channels**. Each company has its own Meta app, callback URL and verify token
+(`apps/channels/meta_app.py`).
 
 > **Honest status.** There are no real Meta or Telegram accounts behind this work yet. Every
 > provider call is tested against **mocked HTTP responses** shaped like the providers' documented
@@ -20,25 +21,26 @@ composer, assignment rules and real-time events. Each company connects its own a
 | Window rules are enforced and tested | Done | `test_whatsapp_window_rules`, `test_whatsapp_send_view_enforces_the_window`, `test_messenger_inbound_profile_name_and_24h_tag`, `test_instagram_window_closes_after_24h`, `test_telegram_has_no_window` |
 | Works on staging with real accounts | **Not done** | Needs the accounts and the setup below |
 
-## Platform setup (root, once)
+## Setup
 
 In `.env` (see `.env.example`):
 
 | Setting | What it is |
 |---|---|
 | `SITE_URL` | Public HTTPS address of the CRM; webhook URLs are built from it |
-| `META_APP_ID` | The Meta app's id. Echoes of replies sent through this app are recognised and not saved twice |
-| `META_APP_SECRET` | Checks `X-Hub-Signature-256` on every Meta webhook. **Without it every Meta webhook is refused** |
-| `META_VERIFY_TOKEN` | Optional. Empty = the CRM makes one (shown in Root → Settings → Meta app) |
-| `META_LOGIN_CONFIG_ID` | Optional, for "Continue with Facebook" on the Messenger form (`apps/channels/meta_login.py`) |
+| `META_APP_ID` | Optional: a shared Meta app for companies that have none of their own |
+| `META_APP_SECRET` | The secret of the shared app; checks `X-Hub-Signature-256` on `/webhooks/meta/` |
+| `META_VERIFY_TOKEN` | The verify token of the shared app. Empty = `/webhooks/meta/` cannot be verified |
+| `META_LOGIN_CONFIG_ID` | Optional, shared app only: for "Continue with Facebook" on the Messenger form (`apps/channels/meta_login.py`) |
 | `META_GRAPH_URL` | Default `https://graph.facebook.com/v23.0` |
 | `TELEGRAM_API_URL` | Default `https://api.telegram.org` |
 
-In the Meta app (developers.facebook.com):
+In each company's Meta app (developers.facebook.com), by the company itself:
 
 1. Add the products **WhatsApp**, **Messenger** and **Instagram**.
-2. Webhook callback URL and verify token: copy both from Root → Settings → Meta app. Type the App ID and
-   App secret there too; `META_APP_ID` and `META_APP_SECRET` are used only while that card is empty.
+2. Webhook callback URL and verify token: copy both from the card **Your Meta app** on the connect page of
+   Messenger, WhatsApp or Instagram. Type the App ID and App secret there too; **without the secret every
+   webhook of the company is refused**.
 3. Subscribe:
    - WhatsApp Business Account: `messages`.
    - Page: `messages`, `message_echoes`, `message_deliveries`, `message_reads`,
@@ -50,7 +52,9 @@ In the Meta app (developers.facebook.com):
    - `instagram_basic`, `instagram_manage_messages`;
    - optionally the Human Agent feature for Messenger and Instagram.
 
-One webhook URL serves every company. Each entry is routed by its account id: the WhatsApp phone
+Each company has its own webhook URL, `/webhooks/meta/<company id>/`, signed with its own App secret. What
+arrives there can only reach that company's channels
+(`test_an_app_cannot_reach_another_companys_channels`). Each entry is routed by its account id: the WhatsApp phone
 number id, the Facebook page id or the Instagram account id. That id is the channel's
 `external_id`, and one account can be connected to only one company
 (`test_meta_webhook_for_another_companys_page_is_not_mixed`).
@@ -93,7 +97,7 @@ bodies are deleted after a while by `purge-webhook-events`.
   it), replies are allowed up to 7 days and go out with `MESSAGE_TAG` / `HUMAN_AGENT`.
 - **Echoes:** a reply typed in Meta Business Suite or the Instagram app shows in the inbox as
   "Sent elsewhere". An echo of a reply sent from this CRM is skipped. It is recognised by
-  `app_id` = `META_APP_ID`, or matched by message id if it arrives before our send call returns.
+  `app_id` = the company's App ID, or matched by message id if it arrives before our send call returns.
   This race was found in the Phase 5 live run and is fixed and tested
   (`test_echo_of_our_own_reply_is_not_saved_twice`,
   `test_echo_that_arrives_before_the_send_returns_is_merged`).
@@ -121,9 +125,9 @@ bodies are deleted after a while by `purge-webhook-events`.
 
 ## Staging checklist (to close the open goal)
 
-1. A server reachable over HTTPS, with `SITE_URL` set, the Meta app linked in Root → Settings, and the
+1. A server reachable over HTTPS, with `SITE_URL` set, the company's Meta app saved, and the
    Celery worker listening to `default,inbound,outbound`.
-2. Webhook verified in the Meta app (Meta calls `GET /webhooks/meta/` with the verify token).
+2. Webhook verified in the Meta app (Meta calls `GET /webhooks/meta/<company id>/` with the verify token).
 3. Per channel: connect it in Settings → Channels, then:
    - write to it from a phone → the message appears in the inbox;
    - reply → it arrives on the phone, and the ticks move;
@@ -133,7 +137,7 @@ bodies are deleted after a while by `purge-webhook-events`.
 ## Files
 
 - `apps/channels/adapters/meta.py` (WhatsApp, Messenger, Instagram), `adapters/telegram.py`.
-- `apps/channels/webhooks.py` (`/webhooks/meta/`, `/webhooks/telegram/<id>/`), `services.py`
+- `apps/channels/webhooks.py` (`/webhooks/meta/<company id>/`, `/webhooks/telegram/<id>/`), `services.py`
   (routing, connect and check, template sync), `tasks.py`.
 - `apps/inbox/services.py`: window rules `check_can_send`, `deliver`, echo handling.
 - `templates/inbox/_composer.html` (template panel), `templates/inbox/_new_modal.html`,

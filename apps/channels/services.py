@@ -209,7 +209,13 @@ def delete_channel(channel: ChannelAccount, *, by, request=None) -> None:
 
 # --- Webhooks -------------------------------------------------------------------------------------
 def store_webhook(
-    provider: str, payload: dict, *, headers: dict | None = None, event_id: str = "", channel=None
+    provider: str,
+    payload: dict,
+    *,
+    headers: dict | None = None,
+    event_id: str = "",
+    channel=None,
+    company=None,
 ) -> WebhookEvent | None:
     """Save a webhook call and queue it. A repeated call (same provider event id) is ignored."""
     try:
@@ -217,6 +223,7 @@ def store_webhook(
             event = WebhookEvent.objects.create(
                 provider=provider,
                 channel_account=channel,
+                company=company,
                 event_id=event_id[:255],
                 headers=headers or {},
                 payload=payload,
@@ -234,13 +241,13 @@ def process_webhook(event: WebhookEvent) -> None:
 
     pieces: list[tuple[ChannelAccount, dict]] = []
     if event.provider == "meta":
+        channels = ChannelAccount.objects.select_related("company__settings").exclude(
+            status=ChannelAccount.Status.DISABLED
+        )
+        if event.company_id:  # signed by this company's own app: it says nothing about other companies
+            channels = channels.filter(company_id=event.company_id)
         for channel_type, account_id, piece in split_events(event.payload):
-            channel = (
-                ChannelAccount.objects.select_related("company__settings")
-                .filter(type=channel_type, external_id=account_id)
-                .exclude(status=ChannelAccount.Status.DISABLED)
-                .first()
-            )
+            channel = channels.filter(type=channel_type, external_id=account_id).first()
             if channel is None:
                 log.info("meta webhook for unknown %s account %s", channel_type, account_id)
                 continue

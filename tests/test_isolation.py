@@ -47,6 +47,7 @@ TOKEN_URLS |= {
     "widget:upload",
     "widget:file",
     "webhooks:telegram",
+    "webhooks:meta_company",  # tests/test_meta_app.py
 }
 
 # Customer pages of Phases 7-8: the value is a long random token (rating) or the id of one

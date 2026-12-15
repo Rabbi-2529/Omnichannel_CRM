@@ -52,10 +52,13 @@ def too_many(window: int) -> HttpResponse:
 FAILED = (400, 401, 403, 404)
 
 
-def limit_failures(scope: str, *, limit: int = 30, window: int = 60):
+def limit_failures(scope: str, *, limit: int = 30, window: int = 60, per: str = ""):
     """For public endpoints anyone can call (provider webhooks, payment returns, unsubscribe links):
     an address whose calls keep failing (bad signature, unknown id: 400/401/403/404) gets 429 for
-    the rest of the window. Calls that work are never slowed down."""
+    the rest of the window. Calls that work are never slowed down.
+
+    `per`: count per value of this URL argument too. For a provider that calls many companies from the
+    same addresses: one company's wrong setup must not shut the provider out for the others."""
     from functools import wraps
 
     from django.http import Http404
@@ -65,16 +68,18 @@ def limit_failures(scope: str, *, limit: int = 30, window: int = 60):
     def decorator(view):
         @wraps(view)
         def wrapped(request, *args, **kwargs):
-            ip = get_client_ip(request) or "?"
-            if over(scope, ip, limit=limit, window=window):
+            who = get_client_ip(request) or "?"
+            if per:
+                who = f"{who}:{kwargs[per]}"
+            if over(scope, who, limit=limit, window=window):
                 return too_many(window)
             try:
                 response = view(request, *args, **kwargs)
             except Http404:
-                hit(scope, ip, window)
+                hit(scope, who, window)
                 raise
             if response.status_code in FAILED:
-                hit(scope, ip, window)
+                hit(scope, who, window)
             return response
 
         return wrapped

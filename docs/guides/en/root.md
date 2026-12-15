@@ -91,10 +91,10 @@ The full restore steps (for a real disaster) are in `docs/LAUNCH.md`.
 
 ## Companies' channels
 
-WhatsApp, Messenger and Instagram of every company run through the platform's one Meta app. You
-set it up once, and then connect each company's page or number after they share it with the
-platform's business. Website chat and Telegram need only the CRM's public https:// address. The
-steps are in the guide **Connecting channels**, under "For the platform team".
+Companies connect their channels themselves. For WhatsApp, Messenger and Instagram each company uses its own
+Meta app; the CRM makes a Callback URL and a Verify token for every company. You have nothing to set up for
+it. Website chat and Telegram need only the CRM's public https:// address. The steps are in the guide
+**Connecting channels**.
 
 ## The pilot and the fix list
 

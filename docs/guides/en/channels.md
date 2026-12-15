@@ -35,9 +35,9 @@ Channels → Connect a channel**, by the owner or anyone whose role may "Manage 
 | Website chat | Nothing | You | No, the visitor starts | None |
 | Email | A mailbox with IMAP and SMTP | You | Yes | None |
 | SMS | An SMS account: API key and sender ID | You | Yes (sending only) | None |
-| WhatsApp | A WhatsApp Business account and a number | You and the platform team | Only with an approved template | 24 hours, then templates only |
-| Messenger | A Facebook page | You and the platform team | No | 24 hours (7 days with the human agent tag) |
-| Instagram | An Instagram professional account, linked to your Facebook page | You and the platform team | No | 24 hours (7 days with the human agent tag) |
+| WhatsApp | A WhatsApp Business account, a number and your Meta app | You | Only with an approved template | 24 hours, then templates only |
+| Messenger | A Facebook page and your Meta app | You | No | 24 hours (7 days with the human agent tag) |
+| Instagram | An Instagram professional account, linked to your Facebook page, and your Meta app | You | No | 24 hours (7 days with the human agent tag) |
 | Telegram | A bot made with @BotFather | You | No, the customer starts | None |
 
 ## Website chat
@@ -149,6 +149,47 @@ ID**.
 - A masking (name) sender allows at most 500 characters per message.
 - Campaigns skip everyone who asked to stop receiving them.
 
+## Your Meta app
+
+WhatsApp, Messenger and Instagram reach the CRM through **your company's own Meta app**. You set it up
+once, for all three.
+
+- The CRM makes a **Callback URL** and a **Verify token** for your company. No other company has the
+  same ones.
+- You copy these two into your Meta app, and copy the app's **App ID** and **App secret** back.
+- Everything is on one card, **Your Meta app**. It is on the connect page of WhatsApp, Messenger and
+  Instagram.
+
+**Steps**
+
+1. On developers.facebook.com, open **My Apps → Create app**. Add what you need: Messenger, WhatsApp,
+   Instagram.
+2. In the CRM, open **Settings → Channels → Connect a channel** and choose the channel.
+3. In the Meta app, open **App settings → Basic**. Copy the **App ID** and the **App secret** into part 2
+   of the card and click **Save Meta app**. The card shows "Linked".
+4. Copy the **Callback URL** and the **Verify token** from part 1 into the Meta app and click **Verify and
+   save**:
+   - Messenger: **Messenger API Settings → Configure webhooks**;
+   - WhatsApp: **WhatsApp → Configuration**;
+   - Instagram: **Instagram settings → Configure webhooks**.
+5. Subscribe to the fields:
+   - Messenger: `messages`, `message_echoes`, `message_deliveries`, `message_reads` and
+     `messaging_postbacks`;
+   - WhatsApp and Instagram: `messages`.
+6. Only for Messenger's **Continue with Facebook** button: copy **Address for "Continue with Facebook"**
+   into **Facebook Login for Business → Settings → Valid OAuth Redirect URIs**.
+
+**Before real customers can write to you**
+
+- A new Meta app works only for people with a role on it (admin, developer or tester). That is enough to
+  test.
+- For everybody else, Meta wants to verify your business and approve the app (**App Review**). Ask for
+  advanced access to `pages_messaging`, `pages_manage_metadata` and `pages_show_list`; for Instagram also
+  `instagram_basic` and `instagram_manage_messages`. Then switch the app to **Live**.
+
+**Keep the App secret secret.** Never send it in a chat or an email. If you make a new one in Facebook, save
+it on the card at once: until then, messages are refused.
+
 ## WhatsApp
 
 WhatsApp is connected through **Meta's WhatsApp Business Platform (Cloud API)**. Read these
@@ -161,35 +202,25 @@ rules first:
 - **Meta charges for template messages.** You need a payment method in WhatsApp Manager.
 - **Your display name must be approved by Meta.** It must match your business. Meta may ask you
   to verify your business.
-- **All companies use the platform's Meta app.** You share your WhatsApp account with the
-  platform's business, and the platform team connects it (see below). You never make your own
-  Meta app.
 
-**Your part**
+**Steps**
 
-1. Have a **Meta Business account** for your company (business.facebook.com).
+1. Set up **Your Meta app** (above) and have a **Meta Business account** for your company
+   (business.facebook.com).
 2. In **WhatsApp Manager**:
    - create a **WhatsApp Business account**;
    - add your phone number and verify it with the code Meta sends by SMS or call;
    - set the display name;
    - add a payment method.
-3. **Share the account with the platform:**
-   - Go to **Meta Business settings → Accounts → WhatsApp accounts** and choose your account.
-   - Under **Partners**, add the platform's **Business ID** (the platform team gives it to you)
-     with full control.
-4. Tell the platform team your **phone number ID** and **WhatsApp Business account ID**. Both
-   are shown in WhatsApp Manager.
-
-**The platform team's part**
-
-1. In the platform's Meta Business settings, open **Users → System users** and give the system
-   user the shared WhatsApp account and the platform's app.
-2. **Generate a token** for the platform's app:
-   - expiry: never;
+3. Make a token that does not stop. In **Meta Business settings → Users → System users**:
+   - add a system user and give it your WhatsApp account and your Meta app;
+   - click **Generate token**, choose your app, expiry: never;
    - permissions: `whatsapp_business_messaging` and `whatsapp_business_management`.
-3. **Root → Companies →** your company **→ Log in as** an owner or admin.
+
+   Do not use the temporary token on the API Setup page: it stops after 24 hours.
 4. **Settings → Channels → Connect a channel → WhatsApp.** Fill in the phone number ID, the
-   WhatsApp Business account ID and the token, then click **Connect and check**.
+   WhatsApp Business account ID (both are shown in WhatsApp Manager) and the token, then click
+   **Connect and check**.
    - It shows "Connected:" with the number and your business name.
    - It also tells Meta to send this number's messages to the CRM.
 
@@ -224,44 +255,37 @@ Messages to your **Facebook page** arrive in the inbox.
 
 **The quick way: Continue with Facebook**
 
-1. Open **Settings → Channels → Connect a channel → Messenger** and click **Continue with
+1. Set up **Your Meta app** (above).
+2. Open **Settings → Channels → Connect a channel → Messenger** and click **Continue with
    Facebook**.
-2. Log in with a Facebook account that has full control of the page. Choose the page and leave all
+3. Log in with a Facebook account that has full control of the page. Choose the page and leave all
    permissions on.
-3. Back in the CRM, choose the page from the list and click **Connect and check**. It shows
+4. Back in the CRM, choose the page from the list and click **Connect and check**. It shows
    "Connected:" with the page name.
 
-- The button is grey until the platform team has linked its Meta app.
-- Until Meta has approved that app, only people with a role on the app can use the button.
+- The button is grey until you have saved your Meta app (see **Your Meta app** above).
+- Until Meta has approved your app, only people with a role on the app can use the button.
 - The token belongs to the person who logged in. It stops when they change their Facebook password or
   lose the page. Press the button again and choose the same page: it gets a new token and keeps its
   conversations.
 
-The steps below are the other way: a token that does not depend on one person.
+**The other way: a token that does not depend on one person**
 
-**Your part**
-
-1. You need a **Facebook page**, and you must have full control of it in your Meta Business
-   account.
-2. **Share the page with the platform:**
-   - Go to **Meta Business settings → Accounts → Pages** and choose the page.
-   - Under **Partners**, add the platform's **Business ID** with full control.
-3. Tell the platform team your **page ID**. It is shown in Meta Business settings → Pages, and on
-   the page under About → Page transparency.
-
-**The platform team's part**
-
-1. Give the platform's system user the shared page and the platform's app. Generate a token with
-   `pages_messaging`, `pages_manage_metadata` and `pages_show_list`.
-2. Turn it into a **page access token**:
-   - Open Meta's **Graph API Explorer** and choose the platform's app.
+1. In **Meta Business settings → Users → System users**, add a system user. Give it your page and your Meta
+   app.
+2. Generate a token for your app with `pages_messaging`, `pages_manage_metadata` and `pages_show_list`.
+3. Turn it into a **page access token**:
+   - Open Meta's **Graph API Explorer** and choose your app.
    - Paste the system-user token.
    - Run `GET <page ID>?fields=access_token` and copy the `access_token` from the answer.
-3. **Log in as** the company → **Settings → Channels → Connect a channel → Messenger.** Fill in
-   the Facebook page ID and the page access token, then click **Connect and check**.
+4. **Settings → Channels → Connect a channel → Messenger.** Fill in the Facebook page ID and the page
+   access token, then click **Connect and check**.
    - It shows "Connected:" with the page name.
    - It also tells Meta to send the page's messages to the CRM.
    - "This token belongs to another page" means it is the token of a different page.
+
+The **page ID** is shown in Meta Business settings → Pages, and on the page under About → Page
+transparency.
 
 **Test it:** write to your page from a personal Facebook account. The message appears in the
 inbox.
@@ -271,8 +295,8 @@ inbox.
 - **The customer writes first.** Messenger does not let a page start a conversation.
 - **24-hour window:** you can reply for 24 hours after the customer's last message.
 - **Up to 7 days with the human agent tag:**
-  - Tick "Use the human agent tag" only after Meta approved the "Human Agent" permission for the
-    platform's app.
+  - Tick "Use the human agent tag" only after Meta approved the "Human Agent" permission for your
+    Meta app.
   - Use it only for real answers by a person, never for advertising.
 - A reply typed in Meta Business Suite also appears in the inbox, marked "Sent elsewhere".
 - Files you send can be up to 25 MB each.
@@ -281,23 +305,18 @@ inbox.
 
 Direct messages to your **Instagram account** arrive in the inbox.
 
-**Your part**
+**Steps**
 
-1. Your Instagram account must be a **professional account** (Business), linked to your
+1. Set up **Your Meta app** (above).
+2. Your Instagram account must be a **professional account** (Business), linked to your
    **Facebook page**. Link it in the page's settings, under Linked accounts → Instagram.
-2. In the Instagram app, turn on access for the CRM: **Settings → Messages and story replies →
+3. In the Instagram app, turn on access for the CRM: **Settings → Messages and story replies →
    Message controls → Connected tools → Allow access to messages**.
-3. **Share the Facebook page** with the platform, as for Messenger (above).
-4. Tell the platform team your **Instagram account ID**. It is shown in Meta Business settings →
-   Accounts → Instagram accounts.
-
-**The platform team's part**
-
-1. Make a page access token as for Messenger. Its system-user token also needs
+4. Make a page access token as for Messenger (the other way). Its system-user token also needs
    `instagram_basic` and `instagram_manage_messages`.
-2. **Log in as** the company → **Settings → Channels → Connect a channel → Instagram.** Fill in
-   the Instagram professional account ID and the page access token, then click **Connect and
-   check**. It shows "Connected: @yourname".
+5. **Settings → Channels → Connect a channel → Instagram.** Fill in the Instagram professional account ID and
+   the page access token, then click **Connect and check**. It shows "Connected: @yourname". The account ID is
+   shown in Meta Business settings → Accounts → Instagram accounts.
 
 **Test it:** send a direct message to your account from another Instagram account. It appears in
 the inbox.
@@ -348,7 +367,9 @@ Customers write to your company's **Telegram bot**.
 | WhatsApp: you cannot send free text | The 24-hour window is closed: send an approved template |
 | WhatsApp: no templates to choose from | Create them in WhatsApp Manager, wait for approval, then click **Copy from WhatsApp** |
 | Messenger: "This token belongs to another page" | The token is for a different page: make one for the right page |
-| Messenger, Instagram or WhatsApp: messages do not arrive | Ask the platform team to check the Meta webhook and that your page or account is shared with the platform |
+| "Facebook does not accept this App ID and App secret together" | Copy both again from App settings → Basic of the same Meta app |
+| Facebook: "The callback URL or verify token couldn't be validated" | Copy both again with the **Copy** buttons. Each company has its own: do not use another company's |
+| Messenger, Instagram or WhatsApp: messages do not arrive | Check that **Your Meta app** shows "Linked", that Facebook saved the Callback URL and that you subscribed to the fields. Before Meta's App Review only people with a role on the app can write |
 | Telegram: messages stopped arriving | The bot was probably connected somewhere else. Open the channel and click **Save and check** again |
 | *Needs attention* on a channel | Open the channel: it shows the last error |
 
@@ -361,40 +382,12 @@ Done once, for every company:
    - Website chat, WhatsApp, Messenger, Instagram and Telegram reach the CRM over the internet,
      so they cannot work on a computer that is not reachable.
    - Email and SMS sending work anywhere.
-2. **One Meta app for the platform.**
-   - On developers.facebook.com, create an app of type **Business** and add **WhatsApp**,
-     **Messenger** and **Instagram**.
-   - Copy the **App ID** and **App secret** (App settings → Basic) into **Root panel → Settings → Meta
-     app** and save. The CRM checks them with Facebook.
-   - Every Meta message is checked against this app's secret. That is why companies share their
-     accounts with the platform instead of using their own apps.
-3. **Webhooks in the Meta app.** Copy the **Callback URL** and the **Verify token** from **Root panel →
-   Settings → Meta app**; the CRM makes both. Subscribe to:
-   - **WhatsApp Business Account:** `messages`.
-   - **Page:** `messages`, `message_echoes`, `message_deliveries`, `message_reads` and
-     `messaging_postbacks`.
-   - **Instagram:** `messages`.
-4. **The "Continue with Facebook" button (Messenger).**
-   - In the Meta app, open **Facebook Login for Business → Settings**.
-   - Copy **Address for "Continue with Facebook"** from **Root panel → Settings → Meta app** into
-     **Valid OAuth Redirect URIs** and save.
-   - Only if Facebook asks for a configuration: make one under **Configurations** (user access token,
-     the three `pages_` permissions below) and put its ID in the server setting
-     `META_LOGIN_CONFIG_ID`.
-5. **Business verification and App Review.**
-   - Verify the platform's business with Meta.
-   - Ask for advanced access to:
-     - `whatsapp_business_messaging`, `whatsapp_business_management`;
-     - `pages_messaging`, `pages_manage_metadata`, `pages_show_list`;
-     - `instagram_basic`, `instagram_manage_messages`;
-     - optionally the Human Agent feature.
-   - Then switch the app to **Live**. Until then, only people with a role on the app can use it.
-6. **Give companies the platform's Business ID** (Meta Business settings → Business info), so
-   they can share their accounts.
-7. **Tokens for companies.** Use one system user of the platform's business. Its tokens never
-   expire, and it gets each company's shared accounts.
-   - Never use the temporary token on the API Setup page: it stops after 24 hours.
-   - A personal login's token stops when that person changes their password. The Facebook button
-     gives such a token: good to start with, but use a system user for a page that must never stop.
-8. **Test on the test server first,** with a real page, number and Instagram account. Meta
+2. **Nothing to set up for Meta.** Every company uses its own Meta app, its own Callback URL and its own
+   Verify token. What one company's app sends can never reach another company.
+3. **Optional: a shared Meta app.** Companies without an app of their own can use yours.
+   - Put `META_APP_ID`, `META_APP_SECRET` and `META_VERIFY_TOKEN` in the server's settings. Its Callback URL
+     is the CRM's address followed by `/webhooks/meta/`.
+   - A company that saves its own app uses its own from then on.
+   - The companies then share their pages and accounts with your Meta business, and Meta must approve your app.
+4. **Test on the test server first,** with a real page, number and Instagram account. Meta
    renames its screens often; the names above may differ slightly.
