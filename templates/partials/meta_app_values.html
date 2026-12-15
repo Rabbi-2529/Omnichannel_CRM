@@ -1,0 +1,24 @@
+{% load i18n %}{# What root copies into the Meta app: {% include "partials/meta_app_values.html" with setup=meta_setup %} #}
+<div class="mb-3">
+  <label class="form-label" for="meta-callback-url">{% translate "Callback URL" %}</label>
+  <div class="input-group">
+    <input type="text" class="form-control font-monospace" id="meta-callback-url" value="{{ setup.callback_url }}" readonly>
+    <button type="button" class="btn" data-copy="#meta-callback-url" data-copied="{% translate 'Copied' %}"><i class="ti ti-copy me-1"></i><span data-copy-label>{% translate "Copy" %}</span></button>
+  </div>
+</div>
+<div class="mb-3">
+  <label class="form-label" for="meta-verify-token">{% translate "Verify token" %}</label>
+  <div class="input-group">
+    <input type="text" class="form-control font-monospace" id="meta-verify-token" value="{{ setup.verify_token }}" readonly>
+    <button type="button" class="btn" data-copy="#meta-verify-token" data-copied="{% translate 'Copied' %}"><i class="ti ti-copy me-1"></i><span data-copy-label>{% translate "Copy" %}</span></button>
+  </div>
+  <small class="form-hint">{% translate "Paste both in the Meta app: Messenger API Settings → Configure webhooks, then click “Verify and save”." %}</small>
+</div>
+<div class="mb-3">
+  <label class="form-label" for="meta-login-url">{% translate "Address for “Continue with Facebook”" %}</label>
+  <div class="input-group">
+    <input type="text" class="form-control font-monospace" id="meta-login-url" value="{{ setup.login_return_url }}" readonly>
+    <button type="button" class="btn" data-copy="#meta-login-url" data-copied="{% translate 'Copied' %}"><i class="ti ti-copy me-1"></i><span data-copy-label>{% translate "Copy" %}</span></button>
+  </div>
+  <small class="form-hint">{% translate "Paste it in the Meta app: Facebook Login for Business → Settings → Valid OAuth Redirect URIs." %}</small>
+</div>

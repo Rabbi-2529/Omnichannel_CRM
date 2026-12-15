@@ -91,7 +91,11 @@ class ChannelForm(forms.Form):
         empty_label=_("No team"),
     )
 
-    def __init__(self, *args, company, channel_type: str, instance: ChannelAccount | None = None, **kwargs):
+    def __init__(
+        self, *args, company, channel_type: str, instance: ChannelAccount | None = None, pages=(), **kwargs
+    ):
+        """pages: from "Continue with Facebook" (meta_login.saved_pages); they replace the page ID and
+        token boxes with a list to choose from."""
         self.company = company
         self.channel_type = channel_type
         self.instance = instance
@@ -117,6 +121,14 @@ class ChannelForm(forms.Form):
             if channel_type == "sms":
                 self.initial.setdefault("api_url", platform.value("sms_api_url"))
                 self.initial.setdefault("sender_id", platform.value("sms_sender_id"))
+        self.page_tokens = {page["id"]: page["token"] for page in pages}
+        if pages:
+            self.fields["page_id"] = forms.ChoiceField(
+                label=_("Facebook page"),
+                choices=[(page["id"], f"{page['name']} ({page['id']})") for page in pages],
+                help_text=_("Facebook gave the access token of this page. It is saved when you connect."),
+            )
+            del self.fields["access_token"]
 
     def secret_fields(self):
         return [name for name, _f, where in SPEC[self.channel_type] if where == "secret"]
@@ -140,6 +152,8 @@ class ChannelForm(forms.Form):
                 settings[name] = value
             elif where == "external":
                 external_id = str(value or "").strip()
+        if external_id in self.page_tokens:
+            credentials["access_token"] = self.page_tokens[external_id]
         if self.channel_type == "email":
             credentials["from_email"] = external_id.lower()
             external_id = external_id.lower()

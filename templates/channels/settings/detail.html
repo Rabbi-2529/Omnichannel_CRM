@@ -120,7 +120,7 @@
       <div class="alert alert-info mb-0">
         <div class="fw-semibold mb-1"><i class="ti ti-webhook me-1"></i>{% translate "Webhook of the platform's Meta app (set once by the platform team)" %}</div>
         <div class="small">{% translate "Callback URL" %}: <code>{{ meta_webhook_url }}</code></div>
-        <div class="small">{% translate "Verify token: the META_VERIFY_TOKEN value of this server (ask the platform admin)." %}</div>
+        <div class="small">{% if meta_setup %}{% translate "Verify token" %}: <code>{{ meta_setup.verify_token }}</code>{% else %}{% translate "Verify token: the platform team sees it in Root panel → Settings → Meta app." %}{% endif %}</div>
         <div class="small">{% if channel.type == "whatsapp" %}{% translate "Subscribe to: messages." %}{% else %}{% translate "Subscribe to: messages, message_echoes, message_deliveries, message_reads, messaging_postbacks." %}{% endif %}</div>
       </div>
     {% endif %}

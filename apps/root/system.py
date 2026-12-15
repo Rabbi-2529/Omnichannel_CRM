@@ -10,6 +10,7 @@ from django.utils.html import format_html
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
+from apps.channels import meta_app
 from apps.companies.models import Company
 from apps.core import audit, platform
 from apps.core.access import root_required
@@ -35,7 +36,16 @@ def settings_view(request):
         audit.log("settings.updated", request=request, changes={"fields": form.changed_fields()})
         messages.success(request, _("The settings are saved."))
         return redirect("root:settings")
-    return render(request, "root/settings.html", {"form": form, "row": form.instance})
+    return render(
+        request,
+        "root/settings.html",
+        {
+            "form": form,
+            "row": form.instance,
+            "meta_setup": meta_app.setup(),
+            "meta_linked": meta_app.linked(),
+        },
+    )
 
 
 @root_required

@@ -21,7 +21,7 @@ from django.conf import settings
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
-from .. import http
+from .. import http, meta_app
 from .base import (
     ChannelAdapter,
     ConnectError,
@@ -378,7 +378,7 @@ class MessengerAdapter(GraphAdapter):
     def parse_webhook(self, entry: dict) -> ParsedEvents:
         events = ParsedEvents()
         account_id = str(entry.get("id") or "")
-        own_app = str(settings.META_APP_ID or "")
+        own_app = meta_app.app_id()
         for item in entry.get("messaging") or []:
             sender = str((item.get("sender") or {}).get("id") or "")
             recipient = str((item.get("recipient") or {}).get("id") or "")

@@ -4,6 +4,7 @@ import re
 from pathlib import Path
 
 import pytest
+from celery.utils.nodenames import host_format
 from django.core.exceptions import DisallowedHost
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -46,3 +47,14 @@ def test_django_refuses_the_host_nginx_sends_without_the_header(rf, settings):
     assert rf.get("/", headers={"host": "crm.example.com"}).get_host() == "crm.example.com"
     with pytest.raises(DisallowedHost):
         rf.get("/", headers={"host": "crm_app"}).get_host()
+
+
+@pytest.mark.parametrize("unit", sorted((ROOT / "deploy/systemd").glob("*.service")), ids=lambda p: p.stem)
+def test_worker_names_are_ones_celery_accepts(unit):
+    """systemd turns %% into %; Celery then fills in %h and stops at a code it does not know."""
+    command = re.search(r"^ExecStart=((?:.*\\\n)*.*)", unit.read_text(encoding="utf-8"), re.M).group(1)
+    assert not re.search(r"%[^%]", command.replace("%%", "")), "a single % is systemd's own code"
+    names = re.findall(r"\s-n\s+(\S+)", command.replace("%%", "%"))
+    assert len(names) == (1 if "worker" in unit.stem else 0)
+    for name in names:
+        assert host_format(name, host="server", name="server", domain="") == name.replace("%h", "server")

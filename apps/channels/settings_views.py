@@ -9,13 +9,14 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_POST
 
+from apps.accounts.impersonation import impersonator_id, is_impersonating, valid_impersonator
 from apps.company_admin.views import render_settings
 from apps.core import audit
 from apps.core.access import company_required
 from apps.core.shortcuts import get_for_company_or_404
 from apps.rbac.decorators import require_perm
 
-from . import services
+from . import meta_app, meta_login, services
 from .adapters import ADAPTERS, get_adapter
 from .adapters.base import ConnectError, SendError
 from .forms import ChannelForm, WidgetForm
@@ -38,6 +39,14 @@ def _channel(request, channel_id) -> ChannelAccount:
     return get_for_company_or_404(
         ChannelAccount.objects.select_related("default_team"), request.company, public_id=channel_id
     )
+
+
+def _meta_setup(request, channel_type: str):
+    """What to copy into the Meta app, for a root user who is logged in as this company."""
+    if channel_type not in ("whatsapp", "messenger", "instagram") or not is_impersonating(request):
+        return None
+    root = valid_impersonator(impersonator_id(request))
+    return meta_app.setup() if root and root.can("root.settings.manage") else None
 
 
 @company_required
@@ -95,11 +104,31 @@ def channel_create(request, channel_type):
         raise Http404
     company = request.company
     label = dict(ChannelAccount.Type.choices)[channel_type]
-    form = ChannelForm(request.POST or None, company=company, channel_type=channel_type)
+    # Pages from "Continue with Facebook"; ?by_hand=1 shows the boxes for the page ID and token instead.
+    pages = []
+    if channel_type == "messenger" and not request.GET.get("by_hand"):
+        pages = meta_login.saved_pages(request)
+    form = ChannelForm(request.POST or None, company=company, channel_type=channel_type, pages=pages)
     if not request.POST:
         form.initial.setdefault("name", label)
     if request.method == "POST" and form.is_valid():
         values = form.values()
+        if pages:
+            connected = (
+                services.live_channels(company)
+                .filter(type=channel_type, external_id=values["external_id"])
+                .first()
+            )
+            if connected:  # the same page again: the person wants a working token
+                token = values["credentials"]["access_token"]
+                ok, text = services.renew_token(connected, token, by=request.user, request=request)
+                meta_login.forget(request)
+                if ok:
+                    text = _("This page was connected already. It has a new token now. %(result)s") % {
+                        "result": text
+                    }
+                (messages.success if ok else messages.warning)(request, text)
+                return redirect("app:settings_channel", connected.public_id)
         try:
             channel = services.create_channel(
                 company,
@@ -114,6 +143,7 @@ def channel_create(request, channel_type):
         except ValidationError as exc:
             form.add_error(None, exc.messages[0])
         else:
+            meta_login.forget(request)
             if form.cleaned_data.get("default_team"):
                 ChannelAccount.objects.filter(pk=channel.pk).update(
                     default_team=form.cleaned_data["default_team"]
@@ -137,8 +167,37 @@ def channel_create(request, channel_type):
             "color": CHANNEL_COLORS[channel_type],
             "hint": TYPE_HINTS[channel_type],
             "title": _("Connect %(type)s") % {"type": label},
+            "facebook_pages": pages,
+            "facebook_ready": meta_app.linked(),
+            "meta_setup": _meta_setup(request, channel_type),
         },
     )
+
+
+@company_required
+@require_perm(PERM)
+def facebook_start(request):
+    """The "Continue with Facebook" button."""
+    if not meta_app.linked():
+        raise Http404
+    return redirect(meta_login.start(request))
+
+
+@company_required
+@require_perm(PERM)
+def facebook_return(request):
+    """Facebook sends the person back here. The next page has a clean address, without the code."""
+    if not meta_app.linked():
+        raise Http404
+    try:
+        meta_login.finish(request)
+    except meta_login.LoginError as exc:
+        messages.error(request, str(exc))
+    else:
+        messages.success(
+            request, _("Facebook gave the token. Choose your page, then click “Connect and check”.")
+        )
+    return redirect("app:settings_channel_create", "messenger")
 
 
 @company_required
@@ -214,7 +273,8 @@ def channel_detail(request, channel_id):
     if channel.type == "telegram":
         context["webhook_url"] = adapter.webhook_url()
     if channel.type in ("whatsapp", "messenger", "instagram"):
-        context["meta_webhook_url"] = request.build_absolute_uri("/webhooks/meta/")
+        context["meta_webhook_url"] = meta_app.callback_url()
+        context["meta_setup"] = _meta_setup(request, channel.type)
     return render_settings(request, "channels/settings/detail.html", context)
 
 

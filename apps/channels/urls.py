@@ -34,6 +34,14 @@ settings_urlpatterns = [
         settings_views.channel_create,
         name="settings_channel_create",
     ),
+    path(
+        "settings/channels/facebook/", settings_views.facebook_start, name="settings_channel_facebook_start"
+    ),
+    path(
+        "settings/channels/facebook/return/",
+        settings_views.facebook_return,
+        name="settings_channel_facebook_return",
+    ),
     path("settings/channels/<uuid:channel_id>/", settings_views.channel_detail, name="settings_channel"),
     path(
         "settings/channels/<uuid:channel_id>/test/", settings_views.channel_test, name="settings_channel_test"

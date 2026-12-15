@@ -9,7 +9,6 @@ import hashlib
 import hmac
 import json
 
-from django.conf import settings
 from django.http import HttpResponse, HttpResponseBadRequest, HttpResponseForbidden, JsonResponse
 from django.shortcuts import get_object_or_404
 from django.utils.crypto import constant_time_compare
@@ -18,6 +17,7 @@ from django.views.decorators.http import require_http_methods, require_POST
 
 from apps.core.ratelimit import limit_failures
 
+from . import meta_app
 from .models import ChannelAccount
 from .services import store_webhook
 
@@ -31,7 +31,7 @@ def _json(request):
 
 
 def meta_signature_ok(body: bytes, header: str) -> bool:
-    secret = settings.META_APP_SECRET
+    secret = meta_app.app_secret()
     if not secret or not header.startswith("sha256="):
         return False
     expected = hmac.new(secret.encode(), body, hashlib.sha256).hexdigest()
@@ -44,10 +44,8 @@ def meta_signature_ok(body: bytes, header: str) -> bool:
 def meta(request):
     if request.method == "GET":  # Meta checks the URL once when it is saved in the app
         token = request.GET.get("hub.verify_token", "")
-        if (
-            request.GET.get("hub.mode") == "subscribe"
-            and settings.META_VERIFY_TOKEN
-            and constant_time_compare(token, settings.META_VERIFY_TOKEN)
+        if request.GET.get("hub.mode") == "subscribe" and constant_time_compare(
+            token, meta_app.verify_token()
         ):
             return HttpResponse(request.GET.get("hub.challenge", ""), content_type="text/plain")
         return HttpResponseForbidden("verify token mismatch")

@@ -222,6 +222,23 @@ and the ticks show sent, delivered and read.
 
 Messages to your **Facebook page** arrive in the inbox.
 
+**The quick way: Continue with Facebook**
+
+1. Open **Settings → Channels → Connect a channel → Messenger** and click **Continue with
+   Facebook**.
+2. Log in with a Facebook account that has full control of the page. Choose the page and leave all
+   permissions on.
+3. Back in the CRM, choose the page from the list and click **Connect and check**. It shows
+   "Connected:" with the page name.
+
+- The button is grey until the platform team has linked its Meta app.
+- Until Meta has approved that app, only people with a role on the app can use the button.
+- The token belongs to the person who logged in. It stops when they change their Facebook password or
+  lose the page. Press the button again and choose the same page: it gets a new token and keeps its
+  conversations.
+
+The steps below are the other way: a token that does not depend on one person.
+
 **Your part**
 
 1. You need a **Facebook page**, and you must have full control of it in your Meta Business
@@ -347,18 +364,24 @@ Done once, for every company:
 2. **One Meta app for the platform.**
    - On developers.facebook.com, create an app of type **Business** and add **WhatsApp**,
      **Messenger** and **Instagram**.
-   - Put these in the server's settings and restart:
-     - `META_APP_ID` and `META_APP_SECRET` (App settings → Basic);
-     - `META_VERIFY_TOKEN`: any long random text.
+   - Copy the **App ID** and **App secret** (App settings → Basic) into **Root panel → Settings → Meta
+     app** and save. The CRM checks them with Facebook.
    - Every Meta message is checked against this app's secret. That is why companies share their
      accounts with the platform instead of using their own apps.
-3. **Webhooks in the Meta app.** Callback URL `https://<your domain>/webhooks/meta/`, verify
-   token = `META_VERIFY_TOKEN`. Subscribe to:
+3. **Webhooks in the Meta app.** Copy the **Callback URL** and the **Verify token** from **Root panel →
+   Settings → Meta app**; the CRM makes both. Subscribe to:
    - **WhatsApp Business Account:** `messages`.
    - **Page:** `messages`, `message_echoes`, `message_deliveries`, `message_reads` and
      `messaging_postbacks`.
    - **Instagram:** `messages`.
-4. **Business verification and App Review.**
+4. **The "Continue with Facebook" button (Messenger).**
+   - In the Meta app, open **Facebook Login for Business → Settings**.
+   - Copy **Address for "Continue with Facebook"** from **Root panel → Settings → Meta app** into
+     **Valid OAuth Redirect URIs** and save.
+   - Only if Facebook asks for a configuration: make one under **Configurations** (user access token,
+     the three `pages_` permissions below) and put its ID in the server setting
+     `META_LOGIN_CONFIG_ID`.
+5. **Business verification and App Review.**
    - Verify the platform's business with Meta.
    - Ask for advanced access to:
      - `whatsapp_business_messaging`, `whatsapp_business_management`;
@@ -366,11 +389,12 @@ Done once, for every company:
      - `instagram_basic`, `instagram_manage_messages`;
      - optionally the Human Agent feature.
    - Then switch the app to **Live**. Until then, only people with a role on the app can use it.
-5. **Give companies the platform's Business ID** (Meta Business settings → Business info), so
+6. **Give companies the platform's Business ID** (Meta Business settings → Business info), so
    they can share their accounts.
-6. **Tokens for companies.** Use one system user of the platform's business. Its tokens never
+7. **Tokens for companies.** Use one system user of the platform's business. Its tokens never
    expire, and it gets each company's shared accounts.
    - Never use the temporary token on the API Setup page: it stops after 24 hours.
-   - Never use a personal login's token.
-7. **Test on the test server first,** with a real page, number and Instagram account. Meta
+   - A personal login's token stops when that person changes their password. The Facebook button
+     gives such a token: good to start with, but use a system user for a page that must never stop.
+8. **Test on the test server first,** with a real page, number and Instagram account. Meta
    renames its screens often; the names above may differ slightly.

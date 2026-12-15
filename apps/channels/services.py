@@ -133,6 +133,21 @@ def connect_and_test(channel: ChannelAccount) -> tuple[bool, str]:
     return ok, str(text)
 
 
+def renew_token(channel: ChannelAccount, token: str, *, by, request=None) -> tuple[bool, str]:
+    """A new access token for a channel that is connected already (the old one may have stopped)."""
+    channel.credentials = {**(channel.credentials or {}), "access_token": token}
+    channel.save(update_fields=["credentials", "updated_at"])
+    audit.log(
+        "channel.updated",
+        actor=by,
+        company=channel.company,
+        obj=channel,
+        request=request,
+        changes={"name": channel.name, "secret_changed": True},
+    )
+    return connect_and_test(channel)
+
+
 def mark_channel_error(channel: ChannelAccount, text: str) -> None:
     if channel.status == ChannelAccount.Status.DISABLED:
         return

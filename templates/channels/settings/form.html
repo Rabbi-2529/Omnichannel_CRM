@@ -10,9 +10,34 @@
     <div><h3 class="card-title">{{ type_label }}</h3><div class="text-secondary small">{{ hint }}</div></div>
   </div>
   <div class="card-body">
+    {% if channel_type == "messenger" %}
+      <div class="border rounded p-3 mb-3">
+        {% if facebook_pages %}
+          <div class="fw-semibold text-green"><i class="ti ti-circle-check me-1"></i>{% translate "Facebook gave the token" %}</div>
+          <div class="text-secondary small mt-1">
+            {% translate "Your page is not in the list?" %} <a href="{% url 'app:settings_channel_facebook_start' %}">{% translate "Ask Facebook again" %}</a>
+            · <a href="?by_hand=1">{% translate "Enter the page ID and token by hand" %}</a>
+          </div>
+        {% else %}
+          <div class="d-flex flex-wrap align-items-center gap-3">
+            <div class="flex-fill">
+              <div class="fw-semibold">{% translate "Get the token automatically" %}</div>
+              <div class="text-secondary small">{% if facebook_ready %}{% translate "Log in to Facebook and choose your page. The page ID and token are filled in for you." %}{% else %}{% translate "Not available yet: the platform team has to link its Meta app first (Root panel → Settings → Meta app)." %}{% endif %}</div>
+            </div>
+            <a {% if facebook_ready %}href="{% url 'app:settings_channel_facebook_start' %}" class="btn btn-facebook"{% else %}class="btn btn-facebook disabled" aria-disabled="true"{% endif %}><i class="ti ti-brand-facebook me-1"></i>{% translate "Continue with Facebook" %}</a>
+          </div>
+        {% endif %}
+      </div>
+    {% endif %}
     {% include "channels/settings/_fields.html" %}
     {% if channel_type == "whatsapp" or channel_type == "messenger" or channel_type == "instagram" %}
       <div class="alert alert-info mb-0"><i class="ti ti-info-circle me-1"></i>{% translate "Every company connects through the platform's Meta app; the platform team sets its webhook once. Steps: Help → Connecting channels." %}</div>
+      {% if meta_setup %}
+        <div class="border rounded p-3 mt-3">
+          <div class="fw-semibold mb-2"><i class="ti ti-webhook me-1"></i>{% translate "Copy these into the Meta app (only you see this, as root)" %}</div>
+          {% include "partials/meta_app_values.html" with setup=meta_setup %}
+        </div>
+      {% endif %}
     {% elif channel_type == "telegram" %}
       <div class="alert alert-info mb-0"><i class="ti ti-info-circle me-1"></i>{% translate "Saving connects the bot: messages to it arrive in the inbox at once." %}</div>
     {% endif %}

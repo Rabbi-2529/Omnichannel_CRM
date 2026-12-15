@@ -24,7 +24,8 @@ RestrictSUIDSGID=true
 LockPersonality=true
 ReadWritePaths=/srv/crm/data /var/log/crm
 # Live chat must never wait behind bulk work: campaigns and imports have their own worker.
-ExecStart=/srv/crm/app/.venv/bin/celery -A config worker -l info -n live@%%H \
+# %%h reaches Celery as %h, its own code for the host name (%H is not one: the worker would not start).
+ExecStart=/srv/crm/app/.venv/bin/celery -A config worker -l info -n live@%%h \
     -Q inbound,outbound,default --concurrency ${WORKER_LIVE_CONCURRENCY} --max-tasks-per-child 2000
 KillMode=mixed
 # A running task finishes (or goes back to the queue: tasks are acknowledged late).

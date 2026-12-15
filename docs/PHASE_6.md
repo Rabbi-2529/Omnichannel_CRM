@@ -29,14 +29,16 @@ In `.env` (see `.env.example`):
 | `SITE_URL` | Public HTTPS address of the CRM; webhook URLs are built from it |
 | `META_APP_ID` | The Meta app's id. Echoes of replies sent through this app are recognised and not saved twice |
 | `META_APP_SECRET` | Checks `X-Hub-Signature-256` on every Meta webhook. **Without it every Meta webhook is refused** |
-| `META_VERIFY_TOKEN` | Any long random text; typed into the Meta app's webhook settings |
+| `META_VERIFY_TOKEN` | Optional. Empty = the CRM makes one (shown in Root → Settings → Meta app) |
+| `META_LOGIN_CONFIG_ID` | Optional, for "Continue with Facebook" on the Messenger form (`apps/channels/meta_login.py`) |
 | `META_GRAPH_URL` | Default `https://graph.facebook.com/v23.0` |
 | `TELEGRAM_API_URL` | Default `https://api.telegram.org` |
 
 In the Meta app (developers.facebook.com):
 
 1. Add the products **WhatsApp**, **Messenger** and **Instagram**.
-2. Webhook callback URL: `<SITE_URL>/webhooks/meta/`, verify token = `META_VERIFY_TOKEN`.
+2. Webhook callback URL and verify token: copy both from Root → Settings → Meta app. Type the App ID and
+   App secret there too; `META_APP_ID` and `META_APP_SECRET` are used only while that card is empty.
 3. Subscribe:
    - WhatsApp Business Account: `messages`.
    - Page: `messages`, `message_echoes`, `message_deliveries`, `message_reads`,
@@ -119,7 +121,7 @@ bodies are deleted after a while by `purge-webhook-events`.
 
 ## Staging checklist (to close the open goal)
 
-1. A server reachable over HTTPS, with `SITE_URL` and the three `META_*` values set, and the
+1. A server reachable over HTTPS, with `SITE_URL` set, the Meta app linked in Root → Settings, and the
    Celery worker listening to `default,inbound,outbound`.
 2. Webhook verified in the Meta app (Meta calls `GET /webhooks/meta/` with the verify token).
 3. Per channel: connect it in Settings → Channels, then:

@@ -23,7 +23,8 @@ ProtectControlGroups=true
 RestrictSUIDSGID=true
 LockPersonality=true
 ReadWritePaths=/srv/crm/data /var/log/crm
-ExecStart=/srv/crm/app/.venv/bin/celery -A config worker -l info -n bulk@%%H \
+# %%h reaches Celery as %h, its own code for the host name (%H is not one: the worker would not start).
+ExecStart=/srv/crm/app/.venv/bin/celery -A config worker -l info -n bulk@%%h \
     -Q campaigns,imports --concurrency ${WORKER_BULK_CONCURRENCY} --max-tasks-per-child 200
 KillMode=mixed
 # Backups and exports can run for a while; they are acknowledged late and start again if cut.

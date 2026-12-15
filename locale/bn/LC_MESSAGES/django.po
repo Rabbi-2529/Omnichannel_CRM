@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Omnichannel CRM VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-14 15:30+0600\n"
-"PO-Revision-Date: 2026-12-14 09:30+0000\n"
+"POT-Creation-Date: 2026-12-15 10:22+0600\n"
+"PO-Revision-Date: 2026-12-15 04:22+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: bn\n"
 "Language-Team: bn <LL@li.org>\n"
@@ -113,7 +113,7 @@ msgstr "%(company)s: আমাদের সেবা কেমন ছিল?"
 msgid "%(contact)s, by %(name)s"
 msgstr "%(contact)s, %(name)s-এর কাছ থেকে"
 
-#: apps/channels/settings_views.py:275
+#: apps/channels/settings_views.py:335
 #, python-format
 msgid "%(count)s templates copied from WhatsApp."
 msgstr "WhatsApp থেকে %(count)sটি টেমপ্লেট আনা হয়েছে।"
@@ -211,7 +211,7 @@ msgstr[1] "%(length)s অক্ষর · প্রতিটি %(n)sটি SMS"
 msgid "%(length)s characters · %(parts)s SMS"
 msgstr "%(length)s অক্ষর · %(parts)sটি SMS"
 
-#: apps/channels/forms.py:225
+#: apps/channels/forms.py:239
 #, python-format
 msgid "%(line)s is not a website address."
 msgstr "%(line)s কোনো ওয়েবসাইটের ঠিকানা নয়।"
@@ -557,7 +557,9 @@ msgstr "%(plan)s আবার কোম্পানির জন্য বেছ
 #: apps/root/plans.py:73
 #, python-format
 msgid "%(plan)s is disabled. Companies already on it keep it; new companies cannot choose it."
-msgstr "%(plan)s বন্ধ করা হয়েছে। যেসব কোম্পানি এটি ব্যবহার করছে তারা রাখবে; নতুন কোম্পানি এটি বেছে নিতে পারবে না।"
+msgstr ""
+"%(plan)s বন্ধ করা হয়েছে। যেসব কোম্পানি এটি ব্যবহার করছে তারা রাখবে; নতুন কোম্পানি এটি বেছে নিতে "
+"পারবে না।"
 
 #: apps/billing/services.py:177
 #, python-format
@@ -629,11 +631,11 @@ msgstr "%(limit)sটির মধ্যে %(used)sটি ব্যবহৃত"
 #: apps/billing/limits.py:297
 #, python-format
 msgid ""
-"%(what)s: you have %(used)s, %(plan)s allows %(allowed)s. Nothing is removed, but you cannot add more until"
-" you are below the limit."
+"%(what)s: you have %(used)s, %(plan)s allows %(allowed)s. Nothing is removed, but you cannot add "
+"more until you are below the limit."
 msgstr ""
-"%(what)s: আপনার আছে %(used)s, %(plan)s-এ চলে %(allowed)s। কিছুই মোছা হবে না, তবে সীমার নিচে না নামা পর্যন্ত"
-" নতুন যোগ করা যাবে না।"
+"%(what)s: আপনার আছে %(used)s, %(plan)s-এ চলে %(allowed)s। কিছুই মোছা হবে না, তবে সীমার নিচে না "
+"নামা পর্যন্ত নতুন যোগ করা যাবে না।"
 
 #: apps/inbox/templatetags/inbox.py:156
 #, python-format
@@ -737,9 +739,17 @@ msgstr "1 = খারাপ, 5 = খুব ভালো। পরের পে�
 msgid "1 year"
 msgstr "১ বছর"
 
+#: templates/root/settings.html:88
+msgid "1. Copy these into the Meta app"
+msgstr "১. এগুলো কপি করে Meta অ্যাপে দিন"
+
 #: apps/inbox/views.py:177
 msgid "10 files at most."
 msgstr "সর্বোচ্চ ১০টি ফাইল।"
+
+#: templates/root/settings.html:91
+msgid "2. Copy these from the Meta app and save"
+msgstr "২. এগুলো Meta অ্যাপ থেকে কপি করে সেভ করুন"
 
 #: templates/root/companies/subscription.html:27
 msgid "30 days"
@@ -757,7 +767,7 @@ msgstr "৬ সংখ্যার কোড"
 msgid "90 days at most."
 msgstr "সর্বোচ্চ ৯০ দিন।"
 
-#: apps/channels/settings_views.py:33
+#: apps/channels/settings_views.py:34
 msgid "A Telegram bot made with @BotFather."
 msgstr "@BotFather দিয়ে বানানো একটি Telegram বট।"
 
@@ -765,7 +775,7 @@ msgstr "@BotFather দিয়ে বানানো একটি Telegram ব�
 msgid "A backup or restore drill is already running."
 msgstr "একটি ব্যাকআপ বা রিস্টোর মহড়া এখনই চলছে।"
 
-#: apps/channels/settings_views.py:27
+#: apps/channels/settings_views.py:28
 msgid "A chat bubble on your website. Copy one line of code into the site."
 msgstr "আপনার ওয়েবসাইটে একটি চ্যাট বাবল। সাইটে এক লাইনের কোড বসিয়ে দিন।"
 
@@ -894,30 +904,32 @@ msgstr "এই ইনভয়েসের একটি পেমেন্ট �
 
 #: apps/channels/forms.py:60
 msgid "A permanent system-user token with whatsapp_business_messaging and whatsapp_business_management."
-msgstr "whatsapp_business_messaging ও whatsapp_business_management অনুমতিসহ একটি স্থায়ী সিস্টেম-ইউজার টোকেন।"
+msgstr ""
+"whatsapp_business_messaging ও whatsapp_business_management অনুমতিসহ একটি স্থায়ী সিস্টেম-ইউজার "
+"টোকেন।"
 
 #: templates/ops/pilot.html:37
 #, python-format
 msgid ""
-"A pilot passes after %(days)s day of real work with no blocking bug. A blocking report stops the clock; "
-"fixing it starts the count again."
+"A pilot passes after %(days)s day of real work with no blocking bug. A blocking report stops the "
+"clock; fixing it starts the count again."
 msgid_plural ""
-"A pilot passes after %(days)s days of real work with no blocking bug. A blocking report stops the clock; "
-"fixing it starts the count again."
+"A pilot passes after %(days)s days of real work with no blocking bug. A blocking report stops the"
+" clock; fixing it starts the count again."
 msgstr[0] ""
-"কাজ আটকে দেওয়া সমস্যা ছাড়া %(days)s দিন আসল কাজের পর পাইলট পাস করে। কাজ আটকে দেওয়া রিপোর্ট এলে গণনা "
-"থামে; সেটি ঠিক হলে গণনা আবার শুরু হয়।"
+"কাজ আটকে দেওয়া সমস্যা ছাড়া %(days)s দিন আসল কাজের পর পাইলট পাস করে। কাজ আটকে দেওয়া রিপোর্ট এলে"
+" গণনা থামে; সেটি ঠিক হলে গণনা আবার শুরু হয়।"
 msgstr[1] ""
-"কাজ আটকে দেওয়া সমস্যা ছাড়া %(days)s দিন আসল কাজের পর পাইলট পাস করে। কাজ আটকে দেওয়া রিপোর্ট এলে গণনা "
-"থামে; সেটি ঠিক হলে গণনা আবার শুরু হয়।"
+"কাজ আটকে দেওয়া সমস্যা ছাড়া %(days)s দিন আসল কাজের পর পাইলট পাস করে। কাজ আটকে দেওয়া রিপোর্ট এলে"
+" গণনা থামে; সেটি ঠিক হলে গণনা আবার শুরু হয়।"
 
 #: templates/sales/settings/pipelines.html:9
 msgid ""
-"A pipeline is the road a deal travels, stage by stage. Most companies need one; add more for very different"
-" sales (for example shop and wholesale)."
+"A pipeline is the road a deal travels, stage by stage. Most companies need one; add more for very"
+" different sales (for example shop and wholesale)."
 msgstr ""
-"পাইপলাইন হলো ডিলের পথ, ধাপে ধাপে। বেশিরভাগ কোম্পানির একটিই যথেষ্ট; খুব আলাদা ধরনের বিক্রির জন্য (যেমন দোকান"
-" ও পাইকারি) আরও যোগ করুন।"
+"পাইপলাইন হলো ডিলের পথ, ধাপে ধাপে। বেশিরভাগ কোম্পানির একটিই যথেষ্ট; খুব আলাদা ধরনের বিক্রির জন্য "
+"(যেমন দোকান ও পাইকারি) আরও যোগ করুন।"
 
 #: apps/ops/models.py:162 templates/ops/report_modal.html:17
 msgid "A question"
@@ -932,17 +944,17 @@ msgstr "গত %(days)s দিনে একটি রিস্টোর মহ�
 msgid "A role with this name already exists."
 msgstr "এই নামে একটি রোল আগে থেকেই আছে।"
 
-#: apps/root/forms.py:360
+#: apps/root/forms.py:361
 msgid "A root role with this name already exists."
 msgstr "এই নামে একটি রুট রোল আগে থেকেই আছে।"
 
 #: templates/automation/list.html:100
 msgid ""
-"A rule does something by itself when something happens: send “price” questions to Sales, tag VIP customers,"
-" open a ticket for complaints, call your own system…"
+"A rule does something by itself when something happens: send “price” questions to Sales, tag VIP "
+"customers, open a ticket for complaints, call your own system…"
 msgstr ""
-"কিছু ঘটলে নিয়ম নিজে থেকেই কাজ করে: “দাম”-এর প্রশ্ন সেলস টিমে পাঠায়, VIP গ্রাহককে ট্যাগ দেয়, অভিযোগে "
-"টিকেট খোলে, আপনার নিজের সিস্টেমে খবর দেয়…"
+"কিছু ঘটলে নিয়ম নিজে থেকেই কাজ করে: “দাম”-এর প্রশ্ন সেলস টিমে পাঠায়, VIP গ্রাহককে ট্যাগ দেয়, "
+"অভিযোগে টিকেট খোলে, আপনার নিজের সিস্টেমে খবর দেয়…"
 
 #: apps/campaigns/models.py:28
 msgid "A saved view of contacts"
@@ -952,7 +964,7 @@ msgstr "কন্টাক্টের একটি সংরক্ষিত ভ
 msgid "A sent message is delivered, read or fails"
 msgstr "পাঠানো মেসেজ পৌঁছায়, পড়া হয় বা ব্যর্থ হয়"
 
-#: apps/root/forms.py:498
+#: apps/root/forms.py:506
 msgid "A small square image, at most 512 KB (an .ico works too). Empty = the logo."
 msgstr "ছোট বর্গাকার ছবি, সর্বোচ্চ 512 KB (.ico-ও চলে)। খালি = লোগো।"
 
@@ -972,7 +984,7 @@ msgstr "এই নামে একটি ট্যাগ আগে থেকে�
 msgid "A team with this name already exists."
 msgstr "এই নামে একটি টিম আগে থেকেই আছে।"
 
-#: apps/root/system.py:57
+#: apps/root/system.py:67
 #, python-format
 msgid "A test email was sent to %(email)s."
 msgstr "%(email)s-এ একটি টেস্ট ইমেইল পাঠানো হয়েছে।"
@@ -985,22 +997,22 @@ msgstr "টিকেট তৈরি হলে"
 msgid "A ticket's status changes"
 msgstr "একটি টিকিটের অবস্থা বদলায়"
 
-#: apps/companies/services.py:300 apps/root/forms.py:251
+#: apps/companies/services.py:300 apps/root/forms.py:252
 msgid "A trial needs an end date."
 msgstr "ট্রায়ালের একটি শেষ তারিখ দরকার।"
 
 #: apps/accounts/services.py:207 apps/companies/services.py:94 apps/company_admin/forms.py:224
-#: apps/company_admin/services.py:107 apps/root/forms.py:128 apps/root/forms.py:334
+#: apps/company_admin/services.py:107 apps/root/forms.py:129 apps/root/forms.py:335
 msgid "A user with this email already exists."
 msgstr "এই ইমেইলে একজন ইউজার আগে থেকেই আছে।"
 
 #: templates/api/webhooks.html:12
 msgid ""
-"A webhook tells your own system the moment something happens here (a message arrives, a deal is won, …). We"
-" POST signed JSON to your address and try again if it does not answer."
+"A webhook tells your own system the moment something happens here (a message arrives, a deal is "
+"won, …). We POST signed JSON to your address and try again if it does not answer."
 msgstr ""
-"এখানে কিছু ঘটলেই (মেসেজ আসে, ডিল জেতা হয়, …) ওয়েবহুক সঙ্গে সঙ্গে আপনার নিজের সিস্টেমকে জানায়। আমরা আপনার"
-" ঠিকানায় সাইন করা JSON POST করি এবং উত্তর না পেলে আবার চেষ্টা করি।"
+"এখানে কিছু ঘটলেই (মেসেজ আসে, ডিল জেতা হয়, …) ওয়েবহুক সঙ্গে সঙ্গে আপনার নিজের সিস্টেমকে জানায়। "
+"আমরা আপনার ঠিকানায় সাইন করা JSON POST করি এবং উত্তর না পেলে আবার চেষ্টা করি।"
 
 #: apps/api/webhooks.py:289
 msgid "A webhook was turned off"
@@ -1051,9 +1063,10 @@ msgstr "অ্যাক্সেস"
 msgid "Access token"
 msgstr "অ্যাক্সেস টোকেন"
 
-#: apps/crm/exports.py:21 apps/crm/forms.py:120 apps/sales/forms.py:35 templates/accounts/profile.html:4
-#: templates/channels/settings/list.html:24 templates/crm/accounts/list.html:24
-#: templates/crm/contacts/detail.html:58 templates/crm/contacts/list.html:87 templates/crm/contacts/list.html:164
+#: apps/crm/exports.py:21 apps/crm/forms.py:120 apps/sales/forms.py:35
+#: templates/accounts/profile.html:4 templates/channels/settings/list.html:24
+#: templates/crm/accounts/list.html:24 templates/crm/contacts/detail.html:58
+#: templates/crm/contacts/list.html:87 templates/crm/contacts/list.html:164
 #: templates/crm/contacts/merge.html:24 templates/crm/tasks/form.html:55 templates/sales/detail.html:62
 msgid "Account"
 msgstr "অ্যাকাউন্ট"
@@ -1067,7 +1080,8 @@ msgid "Account created"
 msgstr "অ্যাকাউন্ট তৈরি হয়েছে"
 
 #: apps/core/menus.py:58 apps/crm/models.py:62 templates/crm/accounts/detail.html:4
-#: templates/crm/accounts/form.html:4 templates/crm/accounts/list.html:3 templates/crm/accounts/list.html:5
+#: templates/crm/accounts/form.html:4 templates/crm/accounts/list.html:3
+#: templates/crm/accounts/list.html:5
 msgid "Accounts"
 msgstr "অ্যাকাউন্ট"
 
@@ -1084,8 +1098,9 @@ msgstr "কাজ, নাম, ইমেইল বা IP"
 msgid "Activate"
 msgstr "চালু করুন"
 
-#: apps/accounts/models.py:85 apps/companies/models.py:71 apps/companies/models.py:191 templates/api/keys.html:88
-#: templates/billing/partials/status.html:9 templates/root/plans/list.html:20
+#: apps/accounts/models.py:85 apps/companies/models.py:71 apps/companies/models.py:191
+#: templates/api/keys.html:88 templates/billing/partials/status.html:9
+#: templates/root/plans/list.html:20
 msgid "Active"
 msgstr "সক্রিয়"
 
@@ -1095,10 +1110,12 @@ msgid "Add"
 msgstr "যোগ করুন"
 
 #: templates/ops/pilot.html:86
-msgid "Add 2–3 real companies. They report problems with “Report a problem”; you fix them from the Fix list."
+msgid ""
+"Add 2–3 real companies. They report problems with “Report a problem”; you fix them from the Fix "
+"list."
 msgstr ""
-"২–৩টি আসল কোম্পানি যোগ করুন। তারা “সমস্যা জানান” দিয়ে সমস্যা জানায়; আপনি সমাধানের তালিকা থেকে সেগুলো ঠিক "
-"করেন।"
+"২–৩টি আসল কোম্পানি যোগ করুন। তারা “সমস্যা জানান” দিয়ে সমস্যা জানায়; আপনি সমাধানের তালিকা থেকে "
+"সেগুলো ঠিক করেন।"
 
 #: templates/automation/menu_bot.html:43
 msgid "Add a choice"
@@ -1193,8 +1210,9 @@ msgstr "নিয়মটি কী করবে তা যোগ করুন�
 msgid "Add, change and delete contacts"
 msgstr "কন্টাক্ট যোগ, পরিবর্তন ও মুছে ফেলা"
 
-#: templates/crm/accounts/list.html:28 templates/crm/contacts/detail.html:66 templates/crm/contacts/list.html:167
-#: templates/crm/contacts/merge.html:28 templates/crm/imports/list.html:31 templates/sales/detail.html:70
+#: templates/crm/accounts/list.html:28 templates/crm/contacts/detail.html:66
+#: templates/crm/contacts/list.html:167 templates/crm/contacts/merge.html:28
+#: templates/crm/imports/list.html:31 templates/sales/detail.html:70
 msgid "Added"
 msgstr "যোগ হয়েছে"
 
@@ -1215,14 +1233,18 @@ msgstr "টাইমলাইনে যোগ হয়েছে।"
 msgid "Added under every reply. {agent} = the name of the person answering."
 msgstr "প্রতিটি উত্তরের নিচে যোগ হয়। {agent} = যিনি উত্তর দিচ্ছেন তাঁর নাম।"
 
-#: apps/api/forms.py:54 apps/company_admin/forms.py:55 apps/crm/forms.py:249 apps/root/forms.py:61
-#: apps/root/forms.py:179 templates/api/webhooks.html:15 templates/crm/accounts/detail.html:28
+#: apps/api/forms.py:54 apps/company_admin/forms.py:55 apps/crm/forms.py:249 apps/root/forms.py:62
+#: apps/root/forms.py:180 templates/api/webhooks.html:15 templates/crm/accounts/detail.html:28
 msgid "Address"
 msgstr "ঠিকানা"
 
 #: apps/automation/forms.py:74
 msgid "Address (https://...)"
 msgstr "ঠিকানা (https://...)"
+
+#: templates/partials/meta_app_values.html:18
+msgid "Address for “Continue with Facebook”"
+msgstr "“Facebook দিয়ে এগিয়ে যান”-এর ঠিকানা"
 
 #: apps/rbac/permissions.py:159
 msgid "Admin"
@@ -1232,7 +1254,7 @@ msgstr "অ্যাডমিন"
 msgid "After the customer chooses"
 msgstr "গ্রাহক বেছে নেওয়ার পর"
 
-#: apps/root/forms.py:504
+#: apps/root/forms.py:513
 msgid "After this, the company and all its data are deleted for good."
 msgstr "এর পরে কোম্পানি ও তার সব ডেটা চিরতরে মুছে ফেলা হয়।"
 
@@ -1426,6 +1448,14 @@ msgstr "যে কেউ"
 msgid "Anything to add? (optional)"
 msgstr "আর কিছু বলবেন? (ঐচ্ছিক)"
 
+#: apps/root/forms.py:484
+msgid "App ID"
+msgstr "অ্যাপ আইডি"
+
+#: apps/root/forms.py:408
+msgid "App secret"
+msgstr "অ্যাপ সিক্রেট"
+
 #: templates/accounts/profile.html:31 templates/partials/appearance.html:7
 #: templates/partials/topbar_items.html:23 templates/partials/topbar_items.html:80
 msgid "Appearance"
@@ -1443,7 +1473,11 @@ msgstr "দিনরাত ২৪ ঘণ্টা"
 msgid "As soon as the payment goes through, everyone can log in again. No waiting for us."
 msgstr "পেমেন্ট হওয়ামাত্র সবাই আবার লগ ইন করতে পারবেন। আমাদের জন্য অপেক্ষা করতে হবে না।"
 
-#: apps/channels/forms.py:179
+#: templates/channels/settings/form.html:18
+msgid "Ask Facebook again"
+msgstr "Facebook-কে আবার জিজ্ঞাসা করুন"
+
+#: apps/channels/forms.py:193
 msgid "Ask for details before the chat starts"
 msgstr "চ্যাট শুরুর আগে তথ্য চান"
 
@@ -1463,7 +1497,7 @@ msgstr "প্ল্যাটফর্ম টিমকে বলুন আপন
 msgid "Ask your administrator if you need it."
 msgstr "দরকার হলে আপনার অ্যাডমিনিস্ট্রেটরকে বলুন।"
 
-#: apps/channels/forms.py:192
+#: apps/channels/forms.py:206
 msgid "Ask, not required"
 msgstr "জিজ্ঞেস করুন, বাধ্যতামূলক নয়"
 
@@ -1579,7 +1613,8 @@ msgstr "গড় রেটিং"
 msgid "Average time to resolve"
 msgstr "সমাধানের গড় সময়"
 
-#: apps/accounts/models.py:90 templates/partials/presence_row.html:15 templates/partials/topbar_items.html:71
+#: apps/accounts/models.py:90 templates/partials/presence_row.html:15
+#: templates/partials/topbar_items.html:71
 msgid "Away"
 msgstr "দূরে"
 
@@ -1595,7 +1630,7 @@ msgstr "আকাশি"
 msgid "BACKUP_UPLOAD_COMMAND is not set: backups stay only on this server."
 msgstr "BACKUP_UPLOAD_COMMAND সেট করা নেই: ব্যাকআপ শুধু এই সার্ভারেই থাকে।"
 
-#: templates/channels/settings/form.html:21 templates/root/billing/invoice_form.html:24
+#: templates/channels/settings/form.html:46 templates/root/billing/invoice_form.html:24
 #: templates/sales/settings/pipeline_form.html:16
 msgid "Back"
 msgstr "পেছনে"
@@ -1649,7 +1684,7 @@ msgstr "খারাপ"
 msgid "Balance"
 msgstr "ব্যালান্স"
 
-#: config/settings/base.py:341
+#: config/settings/base.py:349
 msgid "Bangla"
 msgstr "বাংলা"
 
@@ -1714,10 +1749,10 @@ msgstr "ভুটান"
 msgid "Bill to"
 msgstr "বিল প্রাপক"
 
-#: apps/company_admin/views.py:121 apps/core/menus.py:44 apps/core/menus.py:69 apps/root/forms.py:604
+#: apps/company_admin/views.py:121 apps/core/menus.py:44 apps/core/menus.py:69 apps/root/forms.py:638
 #: templates/billing/_layout.html:3 templates/billing/home.html:3 templates/billing/home.html:4
-#: templates/billing/invoice.html:7 templates/root/billing/billing.html:3 templates/root/billing/billing.html:5
-#: templates/root/billing/invoice.html:4
+#: templates/billing/invoice.html:7 templates/root/billing/billing.html:3
+#: templates/root/billing/billing.html:5 templates/root/billing/invoice.html:4
 msgid "Billing"
 msgstr "বিলিং"
 
@@ -1766,7 +1801,7 @@ msgstr "বট"
 msgid "Bot token"
 msgstr "বট টোকেন"
 
-#: apps/root/forms.py:464
+#: apps/root/forms.py:471
 msgid "Brand name"
 msgstr "ব্র্যান্ডের নাম"
 
@@ -1774,7 +1809,7 @@ msgstr "ব্র্যান্ডের নাম"
 msgid "Branding"
 msgstr "ব্র্যান্ডিং"
 
-#: apps/root/forms.py:467 templates/root/settings.html:24
+#: apps/root/forms.py:474 templates/root/settings.html:24
 msgid "Browser tab icon"
 msgstr "ব্রাউজার ট্যাবের আইকন"
 
@@ -1782,7 +1817,8 @@ msgstr "ব্রাউজার ট্যাবের আইকন"
 msgid "Bug"
 msgstr "ত্রুটি"
 
-#: apps/company_admin/views.py:42 templates/company_admin/hours.html:3 templates/company_admin/hours.html:4
+#: apps/company_admin/views.py:42 templates/company_admin/hours.html:3
+#: templates/company_admin/hours.html:4
 msgid "Business hours"
 msgstr "কাজের সময়"
 
@@ -1791,14 +1827,16 @@ msgid "Business hours are saved."
 msgstr "কাজের সময় সংরক্ষণ করা হয়েছে।"
 
 #: templates/inbox/settings/inbox.html:23
-msgid "Business hours come from Settings → Business hours. Each person's chat limit is on their user page."
+msgid ""
+"Business hours come from Settings → Business hours. Each person's chat limit is on their user "
+"page."
 msgstr "অফিস সময় আসে সেটিংস → অফিস সময় থেকে। প্রত্যেকের চ্যাট সীমা তাঁর ইউজার পেজে আছে।"
 
 #: templates/tickets/settings/helpdesk.html:69
 msgid "Business hours only"
 msgstr "শুধু কাজের সময়ে"
 
-#: apps/company_admin/forms.py:52 apps/root/forms.py:58 apps/root/forms.py:176
+#: apps/company_admin/forms.py:52 apps/root/forms.py:59 apps/root/forms.py:177
 msgid "Business type"
 msgstr "ব্যবসার ধরন"
 
@@ -1831,7 +1869,8 @@ msgstr "ইমেইলে"
 msgid "By team"
 msgstr "টিম অনুযায়ী"
 
-#: templates/crm/accounts/list.html:4 templates/crm/contacts/list.html:4 templates/crm/tasks/list.html:4
+#: templates/crm/accounts/list.html:4 templates/crm/contacts/list.html:4
+#: templates/crm/tasks/list.html:4
 msgid "CRM"
 msgstr "CRM"
 
@@ -1863,7 +1902,7 @@ msgstr "তাদের কাছ থেকে কল"
 msgid "Call to them"
 msgstr "তাদেরকে কল"
 
-#: templates/channels/settings/detail.html:122
+#: templates/channels/settings/detail.html:122 templates/partials/meta_app_values.html:3
 msgid "Callback URL"
 msgstr "কলব্যাক URL"
 
@@ -1893,10 +1932,11 @@ msgstr "ক্যাম্পেইন “%(name)s” স্থগিত"
 msgid "Campaign “%(name)s” is sent"
 msgstr "ক্যাম্পেইন “%(name)s” পাঠানো হয়েছে"
 
-#: apps/companies/models.py:21 apps/core/menus.py:62 apps/rbac/permissions.py:64 apps/rbac/permissions.py:65
-#: apps/reports/builders.py:789 apps/reports/views.py:54 templates/campaigns/detail.html:4
-#: templates/campaigns/form.html:4 templates/campaigns/list.html:3 templates/campaigns/list.html:5
-#: templates/campaigns/optouts.html:4 templates/crm/contacts/detail.html:114
+#: apps/companies/models.py:21 apps/core/menus.py:62 apps/rbac/permissions.py:64
+#: apps/rbac/permissions.py:65 apps/reports/builders.py:789 apps/reports/views.py:54
+#: templates/campaigns/detail.html:4 templates/campaigns/form.html:4 templates/campaigns/list.html:3
+#: templates/campaigns/list.html:5 templates/campaigns/optouts.html:4
+#: templates/crm/contacts/detail.html:114
 msgid "Campaigns"
 msgstr "ক্যাম্পেইন"
 
@@ -1905,14 +1945,16 @@ msgid "Campaigns are not part of your plan."
 msgstr "ক্যাম্পেইন আপনার প্ল্যানে নেই।"
 
 #: templates/campaigns/list.html:14
-msgid "Campaigns go out through an SMS, WhatsApp or email channel. Connect one first in Settings → Channels."
+msgid ""
+"Campaigns go out through an SMS, WhatsApp or email channel. Connect one first in Settings → "
+"Channels."
 msgstr "ক্যাম্পেইন SMS, WhatsApp বা ইমেইল চ্যানেল দিয়ে যায়। আগে সেটিংস → চ্যানেল-এ একটি যুক্ত করুন।"
 
 #: apps/reports/builders.py:721
 msgid "Campaigns have no agent or team, so only the channel filter is used here."
 msgstr "ক্যাম্পেইনের কোনো এজেন্ট বা টিম নেই, তাই এখানে শুধু চ্যানেল ফিল্টার কাজ করে।"
 
-#: apps/channels/services.py:186
+#: apps/channels/services.py:201
 msgid "Campaigns were sent from this channel. Turn it off instead, so their reports are kept."
 msgstr "এই চ্যানেল থেকে ক্যাম্পেইন পাঠানো হয়েছে। তার বদলে এটি বন্ধ করুন, যাতে সেগুলোর রিপোর্ট থেকে যায়।"
 
@@ -1920,7 +1962,7 @@ msgstr "এই চ্যানেল থেকে ক্যাম্পেইন
 msgid "Can be added to deals"
 msgstr "ডিলে যোগ করা যায়"
 
-#: apps/root/forms.py:291
+#: apps/root/forms.py:292
 msgid "Can be chosen for companies"
 msgstr "কোম্পানির জন্য বেছে নেওয়া যায়"
 
@@ -1937,21 +1979,23 @@ msgid "Canada"
 msgstr "কানাডা"
 
 #: templates/api/keys.html:62 templates/api/webhook_form.html:41 templates/automation/form.html:133
-#: templates/automation/menu_bot.html:51 templates/campaigns/detail.html:29 templates/campaigns/form.html:61
-#: templates/company_admin/roles/form.html:41 templates/company_admin/teams/form.html:18
-#: templates/company_admin/users/form.html:42 templates/crm/accounts/form.html:33
-#: templates/crm/contacts/detail.html:222 templates/crm/contacts/form.html:39
-#: templates/crm/contacts/list.html:195 templates/crm/contacts/merge.html:36
-#: templates/crm/imports/mapping.html:54 templates/crm/settings/field_form.html:21
-#: templates/crm/settings/tag_form.html:30 templates/crm/tasks/form.html:41 templates/inbox/_new_modal.html:61
+#: templates/automation/menu_bot.html:51 templates/campaigns/detail.html:29
+#: templates/campaigns/form.html:61 templates/company_admin/roles/form.html:41
+#: templates/company_admin/teams/form.html:18 templates/company_admin/users/form.html:42
+#: templates/crm/accounts/form.html:33 templates/crm/contacts/detail.html:222
+#: templates/crm/contacts/form.html:39 templates/crm/contacts/list.html:195
+#: templates/crm/contacts/merge.html:36 templates/crm/imports/mapping.html:54
+#: templates/crm/settings/field_form.html:21 templates/crm/settings/tag_form.html:30
+#: templates/crm/tasks/form.html:41 templates/inbox/_new_modal.html:61
 #: templates/inbox/settings/canned_form.html:19 templates/ops/report_modal.html:34
 #: templates/root/companies/create.html:84 templates/root/companies/detail.html:358
 #: templates/root/companies/detail.html:383 templates/root/companies/form.html:17
 #: templates/root/companies/plan.html:43 templates/root/companies/subscription.html:52
-#: templates/root/plans/form.html:55 templates/root/staff/form.html:20 templates/root/staff/role_form.html:27
-#: templates/sales/board.html:57 templates/sales/detail.html:135 templates/sales/form.html:24
-#: templates/sales/settings/product_form.html:19 templates/tickets/form.html:22
-#: templates/tickets/settings/category_form.html:18 templates/tickets/settings/sla_form.html:36
+#: templates/root/plans/form.html:55 templates/root/staff/form.html:20
+#: templates/root/staff/role_form.html:27 templates/sales/board.html:57 templates/sales/detail.html:135
+#: templates/sales/form.html:24 templates/sales/settings/product_form.html:19
+#: templates/tickets/form.html:22 templates/tickets/settings/category_form.html:18
+#: templates/tickets/settings/sla_form.html:36
 msgid "Cancel"
 msgstr "বাতিল"
 
@@ -1971,8 +2015,8 @@ msgstr "এই ইনভয়েস বাতিল করুন"
 msgid "Cancel this invoice?"
 msgstr "এই ইনভয়েস বাতিল করবেন?"
 
-#: apps/billing/models.py:60 apps/billing/models.py:115 apps/campaigns/models.py:24 apps/companies/models.py:194
-#: apps/root/billing.py:23 templates/billing/partials/invoice_badge.html:1
+#: apps/billing/models.py:60 apps/billing/models.py:115 apps/campaigns/models.py:24
+#: apps/companies/models.py:194 apps/root/billing.py:23 templates/billing/partials/invoice_badge.html:1
 msgid "Cancelled"
 msgstr "বাতিল"
 
@@ -1980,7 +2024,8 @@ msgstr "বাতিল"
 msgid "Cancelled by the company"
 msgstr "কোম্পানি বাতিল করেছে"
 
-#: apps/company_admin/views.py:98 templates/inbox/settings/canned.html:3 templates/inbox/settings/canned.html:4
+#: apps/company_admin/views.py:98 templates/inbox/settings/canned.html:3
+#: templates/inbox/settings/canned.html:4
 msgid "Canned replies"
 msgstr "তৈরি উত্তর"
 
@@ -2001,7 +2046,8 @@ msgid "Categories"
 msgstr "ধরন"
 
 #: apps/automation/forms.py:70 apps/reports/builders.py:482 apps/tickets/forms.py:37
-#: templates/channels/settings/detail.html:142 templates/tickets/detail.html:80 templates/tickets/list.html:60
+#: templates/channels/settings/detail.html:142 templates/tickets/detail.html:80
+#: templates/tickets/list.html:60
 msgid "Category"
 msgstr "ধরন"
 
@@ -2038,14 +2084,15 @@ msgstr "পাসওয়ার্ড পরিবর্তন"
 msgid "Changes show at once and follow you to every device."
 msgstr "পরিবর্তন সঙ্গে সঙ্গে দেখা যায় এবং আপনার সব ডিভাইসে চলে যায়।"
 
-#: apps/root/forms.py:184
+#: apps/root/forms.py:185
 msgid "Changing it changes the chat widget link of this company."
 msgstr "এটি বদলালে এই কোম্পানির চ্যাট উইজেটের লিংক বদলে যাবে।"
 
-#: apps/automation/engine.py:93 apps/crm/forms.py:209 apps/reports/builders.py:220 apps/reports/builders.py:288
-#: apps/reports/builders.py:363 apps/reports/builders.py:792 apps/reports/forms.py:46
-#: templates/campaigns/optouts.html:12 templates/channels/settings/list.html:24
-#: templates/inbox/_new_modal.html:29 templates/inbox/inbox.html:37
+#: apps/automation/engine.py:93 apps/crm/forms.py:209 apps/reports/builders.py:220
+#: apps/reports/builders.py:288 apps/reports/builders.py:363 apps/reports/builders.py:792
+#: apps/reports/forms.py:46 templates/campaigns/optouts.html:12
+#: templates/channels/settings/list.html:24 templates/inbox/_new_modal.html:29
+#: templates/inbox/inbox.html:37
 msgid "Channel"
 msgstr "চ্যানেল"
 
@@ -2068,10 +2115,12 @@ msgid "Check now"
 msgstr "এখনই যাচাই করুন"
 
 #: templates/api/webhook.html:48
-msgid "Check the <code>X-Webhook-Signature</code> header with it, so you know a request really came from us."
+msgid ""
+"Check the <code>X-Webhook-Signature</code> header with it, so you know a request really came from"
+" us."
 msgstr ""
-"এটি দিয়ে <code>X-Webhook-Signature</code> হেডার যাচাই করুন, যাতে নিশ্চিত হন যে অনুরোধটি সত্যিই আমাদের কাছ "
-"থেকে এসেছে।"
+"এটি দিয়ে <code>X-Webhook-Signature</code> হেডার যাচাই করুন, যাতে নিশ্চিত হন যে অনুরোধটি সত্যিই "
+"আমাদের কাছ থেকে এসেছে।"
 
 #: apps/api/settings_views.py:76
 msgid "Check the key's details below."
@@ -2109,7 +2158,7 @@ msgstr "এই পেজে 1 (খারাপ) থেকে 5 (খুব ভা
 msgid "Choose 30 days or one year."
 msgstr "৩০ দিন বা এক বছর বেছে নিন।"
 
-#: apps/channels/forms.py:210
+#: apps/channels/forms.py:224
 msgid "Choose a color."
 msgstr "একটি রং বেছে নিন।"
 
@@ -2140,7 +2189,8 @@ msgstr "একজনকে বেছে নিন"
 msgid "Choose a person."
 msgstr "একজনকে বেছে নিন।"
 
-#: apps/billing/context_processors.py:47 templates/billing/home.html:26 templates/emails/billing.html:12
+#: apps/billing/context_processors.py:47 templates/billing/home.html:26
+#: templates/emails/billing.html:12
 msgid "Choose a plan"
 msgstr "একটি প্ল্যান বেছে নিন"
 
@@ -2216,7 +2266,7 @@ msgstr "অন্তত নাম, মোবাইল নম্বর বা ই
 msgid "Choose at least two contacts to merge."
 msgstr "একত্র করতে অন্তত দুটি কন্টাক্ট বেছে নিন।"
 
-#: apps/root/forms.py:556
+#: apps/root/forms.py:588
 msgid "Choose between 0 and 60 days."
 msgstr "০ থেকে ৬০ দিনের মধ্যে বেছে নিন।"
 
@@ -2225,7 +2275,7 @@ msgstr "০ থেকে ৬০ দিনের মধ্যে বেছে ন
 msgid "Choose between 1 and %(n)s months."
 msgstr "১ থেকে %(n)s মাসের মধ্যে বেছে নিন।"
 
-#: apps/root/forms.py:536
+#: apps/root/forms.py:567
 msgid "Choose between 1 and 365 days."
 msgstr "১ থেকে ৩৬৫ দিনের মধ্যে বেছে নিন।"
 
@@ -2251,11 +2301,11 @@ msgstr "কোন কন্টাক্ট রাখবেন বেছে ন�
 
 #: templates/crm/contacts/merge.html:10
 msgid ""
-"Choose the contact to keep. The others' channel identities, tasks, timeline and tags move to it, and their "
-"details fill its empty ones. The others are then removed."
+"Choose the contact to keep. The others' channel identities, tasks, timeline and tags move to it, "
+"and their details fill its empty ones. The others are then removed."
 msgstr ""
-"কোন কন্টাক্ট রাখবেন বেছে নিন। বাকিগুলোর চ্যানেল পরিচয়, টাস্ক, টাইমলাইন ও ট্যাগ এতে চলে আসবে, এবং তাদের "
-"তথ্য এর খালি ঘরগুলো পূরণ করবে। এরপর বাকিগুলো সরিয়ে দেওয়া হবে।"
+"কোন কন্টাক্ট রাখবেন বেছে নিন। বাকিগুলোর চ্যানেল পরিচয়, টাস্ক, টাইমলাইন ও ট্যাগ এতে চলে আসবে, এবং"
+" তাদের তথ্য এর খালি ঘরগুলো পূরণ করবে। এরপর বাকিগুলো সরিয়ে দেওয়া হবে।"
 
 #: apps/companies/services.py:298
 msgid "Choose trial or paid."
@@ -2286,8 +2336,9 @@ msgid "Clear filters"
 msgstr "ফিল্টার মুছুন"
 
 #: templates/api/partials/delivery.html:3 templates/api/partials/delivery.html:19
-#: templates/crm/contacts/detail.html:216 templates/crm/contacts/list.html:181 templates/inbox/_new_modal.html:16
-#: templates/ops/report_modal.html:10 templates/partials/appearance.html:10
+#: templates/crm/contacts/detail.html:216 templates/crm/contacts/list.html:181
+#: templates/inbox/_new_modal.html:16 templates/ops/report_modal.html:10
+#: templates/partials/appearance.html:10
 msgid "Close"
 msgstr "বন্ধ করুন"
 
@@ -2337,7 +2388,7 @@ msgstr "বন্ধ।"
 msgid "Closing must be after opening."
 msgstr "বন্ধের সময় খোলার সময়ের পরে হতে হবে।"
 
-#: apps/root/forms.py:287
+#: apps/root/forms.py:288
 msgid "Code"
 msgstr "কোড"
 
@@ -2345,7 +2396,7 @@ msgstr "কোড"
 msgid "Code (SKU)"
 msgstr "কোড (SKU)"
 
-#: apps/channels/forms.py:177 apps/crm/forms.py:359
+#: apps/channels/forms.py:191 apps/crm/forms.py:359
 msgid "Color"
 msgstr "রং"
 
@@ -2369,11 +2420,12 @@ msgstr "কমান্ড"
 msgid "Comment"
 msgstr "মন্তব্য"
 
-#: apps/core/menus.py:42 apps/rbac/permissions.py:25 apps/rbac/permissions.py:26 apps/rbac/permissions.py:27
-#: apps/rbac/permissions.py:28 apps/rbac/permissions.py:29 apps/rbac/permissions.py:30 apps/root/forms.py:602
-#: apps/root/reports.py:35 apps/root/reports.py:89 templates/root/companies/create.html:4
-#: templates/root/companies/detail.html:4 templates/root/companies/list.html:3
-#: templates/root/companies/list.html:5 templates/root/dashboard.html:45 templates/root/settings.html:48
+#: apps/core/menus.py:42 apps/rbac/permissions.py:25 apps/rbac/permissions.py:26
+#: apps/rbac/permissions.py:27 apps/rbac/permissions.py:28 apps/rbac/permissions.py:29
+#: apps/rbac/permissions.py:30 apps/root/forms.py:636 apps/root/reports.py:35 apps/root/reports.py:89
+#: templates/root/companies/create.html:4 templates/root/companies/detail.html:4
+#: templates/root/companies/list.html:3 templates/root/companies/list.html:5
+#: templates/root/dashboard.html:45 templates/root/settings.html:48
 msgid "Companies"
 msgstr "কোম্পানি"
 
@@ -2386,8 +2438,9 @@ msgid "Companies, plans, billing, the System page and the pilot."
 msgstr "কোম্পানি, প্ল্যান, বিলিং, সিস্টেম পেজ আর পাইলট।"
 
 #: apps/accounts/models.py:81 apps/ops/feedback_views.py:50 apps/root/reports.py:116
-#: templates/company_admin/company.html:9 templates/ops/feedback_list.html:22 templates/root/audit_log.html:27
-#: templates/root/audit_log.html:40 templates/root/billing/billing.html:44 templates/root/billing/billing.html:66
+#: templates/company_admin/company.html:9 templates/ops/feedback_list.html:22
+#: templates/root/audit_log.html:27 templates/root/audit_log.html:40
+#: templates/root/billing/billing.html:44 templates/root/billing/billing.html:66
 #: templates/root/companies/create.html:23 templates/root/companies/list.html:48
 #: templates/root/reports/reports.html:36
 msgid "Company"
@@ -2417,7 +2470,7 @@ msgstr "কোম্পানির ডিফল্ট"
 msgid "Company details changed"
 msgstr "কোম্পানির তথ্য বদলানো হয়েছে"
 
-#: apps/company_admin/forms.py:53 apps/root/forms.py:59 apps/root/forms.py:177
+#: apps/company_admin/forms.py:53 apps/root/forms.py:60 apps/root/forms.py:178
 msgid "Company email"
 msgstr "কোম্পানির ইমেইল"
 
@@ -2425,7 +2478,7 @@ msgstr "কোম্পানির ইমেইল"
 msgid "Company look changed"
 msgstr "কোম্পানির চেহারা বদলানো হয়েছে"
 
-#: apps/company_admin/forms.py:51 apps/root/forms.py:51 apps/root/forms.py:174
+#: apps/company_admin/forms.py:51 apps/root/forms.py:52 apps/root/forms.py:175
 msgid "Company name"
 msgstr "কোম্পানির নাম"
 
@@ -2437,11 +2490,12 @@ msgstr "কোম্পানি এখন"
 msgid "Company or plan"
 msgstr "কোম্পানি বা প্ল্যান"
 
-#: apps/company_admin/forms.py:54 apps/root/forms.py:60 apps/root/forms.py:178
+#: apps/company_admin/forms.py:54 apps/root/forms.py:61 apps/root/forms.py:179
 msgid "Company phone"
 msgstr "কোম্পানির ফোন"
 
-#: apps/company_admin/views.py:35 templates/company_admin/company.html:3 templates/company_admin/company.html:4
+#: apps/company_admin/views.py:35 templates/company_admin/company.html:3
+#: templates/company_admin/company.html:4
 msgid "Company profile"
 msgstr "কোম্পানির প্রোফাইল"
 
@@ -2461,7 +2515,7 @@ msgstr "কোম্পানি স্থগিত হয়েছে"
 msgid "Confirm the change"
 msgstr "পরিবর্তন নিশ্চিত করুন"
 
-#: apps/channels/settings_views.py:139
+#: apps/channels/settings_views.py:169
 #, python-format
 msgid "Connect %(type)s"
 msgstr "%(type)s যুক্ত করুন"
@@ -2475,7 +2529,7 @@ msgstr "চ্যানেল যুক্ত করুন"
 msgid "Connect an SMS, WhatsApp or email channel first (Settings -> Channels)."
 msgstr "আগে একটি SMS, WhatsApp বা ইমেইল চ্যানেল যুক্ত করুন (সেটিংস -> চ্যানেল)।"
 
-#: templates/channels/settings/form.html:22
+#: templates/channels/settings/form.html:47
 msgid "Connect and check"
 msgstr "যুক্ত করে যাচাই করুন"
 
@@ -2527,8 +2581,9 @@ msgstr "যুক্ত: @%(name)s"
 msgid "Connecting channels"
 msgstr "চ্যানেল যুক্ত করা"
 
-#: apps/channels/widget_views.py:115 templates/companies/dashboard.html:20 templates/companies/dashboard.html:21
-#: templates/companies/dashboard.html:89 templates/companies/dashboard.html:90 templates/layouts/panel.html:114
+#: apps/channels/widget_views.py:115 templates/companies/dashboard.html:20
+#: templates/companies/dashboard.html:21 templates/companies/dashboard.html:89
+#: templates/companies/dashboard.html:90 templates/layouts/panel.html:114
 #: templates/layouts/panel.html:116 templates/layouts/panel.html:117 templates/ops/system.html:34
 #: templates/partials/topbar_items.html:4 templates/partials/topbar_items.html:6
 #: templates/partials/topbar_items.html:10 templates/partials/topbar_items.html:11
@@ -2545,9 +2600,10 @@ msgid "Connection lost. Reconnecting…"
 msgstr "সংযোগ বিচ্ছিন্ন। আবার সংযোগ হচ্ছে…"
 
 #: apps/crm/forms.py:271 apps/sales/forms.py:27 templates/campaigns/detail.html:165
-#: templates/campaigns/optouts.html:12 templates/crm/contacts/form.html:11 templates/crm/tasks/list.html:87
-#: templates/emails/task.html:9 templates/emails/task.txt:7 templates/sales/detail.html:60
-#: templates/sales/list.html:59 templates/tickets/detail.html:117 templates/tickets/list.html:92
+#: templates/campaigns/optouts.html:12 templates/crm/contacts/form.html:11
+#: templates/crm/tasks/list.html:87 templates/emails/task.html:9 templates/emails/task.txt:7
+#: templates/sales/detail.html:60 templates/sales/list.html:59 templates/tickets/detail.html:117
+#: templates/tickets/list.html:92
 msgid "Contact"
 msgstr "কন্টাক্ট"
 
@@ -2576,10 +2632,11 @@ msgstr "কন্টাক্টের ট্যাগ"
 #: apps/rbac/permissions.py:51 apps/rbac/permissions.py:52 apps/rbac/permissions.py:53
 #: apps/rbac/permissions.py:54 apps/rbac/permissions.py:55 apps/rbac/permissions.py:56
 #: apps/rbac/permissions.py:57 apps/root/reports.py:122 templates/campaigns/detail.html:143
-#: templates/crm/accounts/detail.html:41 templates/crm/accounts/list.html:26 templates/crm/contacts/detail.html:4
-#: templates/crm/contacts/duplicates.html:4 templates/crm/contacts/form.html:4 templates/crm/contacts/list.html:3
-#: templates/crm/contacts/list.html:5 templates/crm/imports/list.html:4 templates/crm/settings/tags.html:11
-#: templates/root/reports/reports.html:40
+#: templates/crm/accounts/detail.html:41 templates/crm/accounts/list.html:26
+#: templates/crm/contacts/detail.html:4 templates/crm/contacts/duplicates.html:4
+#: templates/crm/contacts/form.html:4 templates/crm/contacts/list.html:3
+#: templates/crm/contacts/list.html:5 templates/crm/imports/list.html:4
+#: templates/crm/settings/tags.html:11 templates/root/reports/reports.html:40
 msgid "Contacts"
 msgstr "কন্টাক্ট"
 
@@ -2594,7 +2651,9 @@ msgid "Contacts tagged “%(name)s”"
 msgstr "“%(name)s” ট্যাগ দেওয়া কন্টাক্ট"
 
 #: templates/crm/contacts/duplicates.html:15
-msgid "Contacts that share a mobile number or an email. Merge them to keep one contact with the history of all."
+msgid ""
+"Contacts that share a mobile number or an email. Merge them to keep one contact with the history "
+"of all."
 msgstr "যেসব কন্টাক্টের মোবাইল নম্বর বা ইমেইল একই। সবগুলোর ইতিহাসসহ একটি কন্টাক্ট রাখতে এগুলো একত্র করুন।"
 
 #: templates/campaigns/form.html:38
@@ -2612,6 +2671,10 @@ msgstr "নম্বর, ইমেইল ও চ্যাট অ্যাকা�
 #: templates/help/guide.html:16 templates/help/guide.html:17 templates/ops/system.html:109
 msgid "Contents"
 msgstr "ভেতরে যা আছে"
+
+#: templates/channels/settings/form.html:27
+msgid "Continue with Facebook"
+msgstr "Facebook দিয়ে এগিয়ে যান"
 
 #: templates/inbox/_side.html:22 templates/tickets/detail.html:154
 msgid "Conversation"
@@ -2633,19 +2696,23 @@ msgstr "দিনে কথোপকথন"
 
 #: apps/reports/builders.py:401
 msgid ""
-"Conversations, tickets and ratings count for the agent they are assigned to; replies for the agent who "
-"wrote them; deals for their owner."
+"Conversations, tickets and ratings count for the agent they are assigned to; replies for the "
+"agent who wrote them; deals for their owner."
 msgstr ""
-"কথোপকথন, টিকেট ও রেটিং গোনা হয় যে এজেন্টকে দেওয়া আছে তার নামে; উত্তর গোনা হয় যিনি লিখেছেন তার নামে; ডিল "
-"তার মালিকের নামে।"
+"কথোপকথন, টিকেট ও রেটিং গোনা হয় যে এজেন্টকে দেওয়া আছে তার নামে; উত্তর গোনা হয় যিনি লিখেছেন তার "
+"নামে; ডিল তার মালিকের নামে।"
 
-#: templates/api/keys.html:22 templates/api/partials/secret.html:4 templates/channels/settings/detail.html:52
-#: templates/ops/system.html:127
+#: templates/api/keys.html:22 templates/api/partials/secret.html:4
+#: templates/channels/settings/detail.html:52 templates/ops/system.html:127
+#: templates/partials/meta_app_values.html:6 templates/partials/meta_app_values.html:13
+#: templates/partials/meta_app_values.html:21
 msgid "Copied"
 msgstr "কপি হয়েছে"
 
 #: templates/api/keys.html:22 templates/api/partials/secret.html:4 templates/campaigns/detail.html:33
 #: templates/channels/settings/detail.html:52 templates/company_admin/roles/list.html:38
+#: templates/partials/meta_app_values.html:6 templates/partials/meta_app_values.html:13
+#: templates/partials/meta_app_values.html:21
 msgid "Copy"
 msgstr "কপি"
 
@@ -2655,23 +2722,27 @@ msgstr "WhatsApp থেকে আনুন"
 
 #: templates/api/keys.html:19
 msgid ""
-"Copy it now and keep it somewhere safe. For your safety it is shown only this once; we keep only a "
-"fingerprint of it."
+"Copy it now and keep it somewhere safe. For your safety it is shown only this once; we keep only "
+"a fingerprint of it."
 msgstr ""
-"এখনই কপি করে নিরাপদ জায়গায় রাখুন। আপনার নিরাপত্তার জন্য এটি শুধু এই একবারই দেখানো হয়; আমরা শুধু এর একটি "
-"ছাপ রাখি।"
+"এখনই কপি করে নিরাপদ জায়গায় রাখুন। আপনার নিরাপত্তার জন্য এটি শুধু এই একবারই দেখানো হয়; আমরা "
+"শুধু এর একটি ছাপ রাখি।"
 
 #: apps/campaigns/views.py:247
 #, python-format
 msgid "Copy of %(name)s"
 msgstr "%(name)s-এর কপি"
 
+#: templates/channels/settings/form.html:37
+msgid "Copy these into the Meta app (only you see this, as root)"
+msgstr "এগুলো কপি করে Meta অ্যাপে দিন (রুট হিসেবে শুধু আপনিই এটি দেখছেন)"
+
 #: templates/channels/settings/detail.html:49
 #, python-format
 msgid "Copy this line into every page, just before %(tag)s. The chat bubble appears at once."
 msgstr "এই লাইনটি প্রতিটি পেজে %(tag)s-এর ঠিক আগে বসান। চ্যাট বাবল সঙ্গে সঙ্গে দেখা যাবে।"
 
-#: apps/channels/forms.py:178
+#: apps/channels/forms.py:192
 msgid "Corner"
 msgstr "কোণ"
 
@@ -2714,11 +2785,11 @@ msgstr "বর্তমান শেষ তারিখ থেকে গোন�
 msgid "Counting…"
 msgstr "গোনা হচ্ছে…"
 
-#: apps/company_admin/forms.py:22 apps/root/forms.py:62 apps/root/forms.py:155
+#: apps/company_admin/forms.py:22 apps/root/forms.py:63 apps/root/forms.py:156
 msgid "Country"
 msgstr "দেশ"
 
-#: templates/channels/settings/form.html:22
+#: templates/channels/settings/form.html:47
 msgid "Create"
 msgstr "তৈরি করুন"
 
@@ -2743,7 +2814,8 @@ msgid "Create companies"
 msgstr "কোম্পানি তৈরি"
 
 #: templates/root/companies/create.html:3 templates/root/companies/create.html:5
-#: templates/root/companies/create.html:87 templates/root/companies/list.html:8 templates/root/dashboard.html:28
+#: templates/root/companies/create.html:87 templates/root/companies/list.html:8
+#: templates/root/dashboard.html:28
 msgid "Create company"
 msgstr "কোম্পানি তৈরি করুন"
 
@@ -2791,13 +2863,14 @@ msgstr "পাঠাতে Ctrl+Enter"
 msgid "Currency"
 msgstr "মুদ্রা"
 
-#: apps/company_admin/views.py:77 templates/crm/settings/fields.html:3 templates/crm/settings/fields.html:4
+#: apps/company_admin/views.py:77 templates/crm/settings/fields.html:3
+#: templates/crm/settings/fields.html:4
 msgid "Custom fields"
 msgstr "কাস্টম ফিল্ড"
 
-#: apps/campaigns/services.py:169 apps/campaigns/services.py:194 apps/crm/models.py:133 apps/inbox/models.py:113
-#: apps/inbox/services.py:247 apps/reports/builders.py:579 apps/tickets/forms.py:19 templates/inbox/_main.html:19
-#: templates/tickets/detail.html:161
+#: apps/campaigns/services.py:169 apps/campaigns/services.py:194 apps/crm/models.py:133
+#: apps/inbox/models.py:113 apps/inbox/services.py:247 apps/reports/builders.py:579
+#: apps/tickets/forms.py:19 templates/inbox/_main.html:19 templates/tickets/detail.html:161
 msgid "Customer"
 msgstr "গ্রাহক"
 
@@ -2826,8 +2899,8 @@ msgid "Dark"
 msgstr "ডার্ক"
 
 #: apps/core/menus.py:41 apps/core/menus.py:55 apps/rbac/permissions.py:24 apps/rbac/permissions.py:39
-#: apps/rbac/permissions.py:43 templates/companies/dashboard.html:3 templates/companies/dashboard.html:5
-#: templates/root/dashboard.html:5
+#: apps/rbac/permissions.py:43 templates/companies/dashboard.html:3
+#: templates/companies/dashboard.html:5 templates/root/dashboard.html:5
 msgid "Dashboard"
 msgstr "ড্যাশবোর্ড"
 
@@ -2863,11 +2936,11 @@ msgstr "আমার বেছে নেওয়া তারিখ"
 msgid "Day"
 msgstr "দিন"
 
-#: apps/root/forms.py:508
+#: apps/root/forms.py:517
 msgid "Days a company keeps working after its paid period ends."
 msgstr "পরিশোধিত সময় শেষ হওয়ার পর কোম্পানি যত দিন কাজ চালিয়ে যেতে পারে।"
 
-#: apps/root/forms.py:478
+#: apps/root/forms.py:486
 msgid "Days to keep a closed company's data"
 msgstr "বন্ধ কোম্পানির ডেটা কত দিন রাখা হবে"
 
@@ -2981,8 +3054,9 @@ msgstr "ডিফল্ট পলিসি (যেসব টিকেটের �
 #: templates/api/webhook.html:37 templates/automation/list.html:88 templates/campaigns/detail.html:36
 #: templates/company_admin/roles/list.html:41 templates/company_admin/teams/list.html:37
 #: templates/crm/accounts/detail.html:13 templates/crm/contacts/detail.html:25
-#: templates/crm/contacts/list.html:150 templates/crm/settings/fields.html:27 templates/crm/settings/tags.html:21
-#: templates/crm/tasks/form.html:24 templates/inbox/settings/canned.html:29 templates/root/staff/roles.html:35
+#: templates/crm/contacts/list.html:150 templates/crm/settings/fields.html:27
+#: templates/crm/settings/tags.html:21 templates/crm/tasks/form.html:24
+#: templates/inbox/settings/canned.html:29 templates/root/staff/roles.html:35
 #: templates/sales/detail.html:24 templates/sales/settings/pipeline_form.html:50
 #: templates/sales/settings/products.html:24 templates/tickets/detail.html:27
 #: templates/tickets/settings/helpdesk.html:44
@@ -3125,7 +3199,7 @@ msgstr "খুঁজে পাননি?"
 msgid "Digits only, e.g. 880."
 msgstr "শুধু অঙ্ক, যেমন 880।"
 
-#: apps/channels/settings_views.py:32
+#: apps/channels/settings_views.py:33
 msgid "Direct messages to your Instagram professional account."
 msgstr "আপনার Instagram প্রফেশনাল অ্যাকাউন্টের ডাইরেক্ট মেসেজ।"
 
@@ -3141,7 +3215,7 @@ msgstr "বন্ধ"
 msgid "Disk space"
 msgstr "ডিস্কের জায়গা"
 
-#: apps/channels/forms.py:192
+#: apps/channels/forms.py:206
 msgid "Do not ask"
 msgstr "জিজ্ঞেস করবেন না"
 
@@ -3153,8 +3227,9 @@ msgstr "ইমপোর্ট করবেন না"
 msgid "Do not send yet"
 msgstr "এখনই পাঠাবেন না"
 
-#: apps/automation/models.py:55 apps/channels/models.py:124 apps/crm/models.py:321 apps/ops/models.py:69
-#: templates/crm/tasks/form.html:8 templates/crm/tasks/form.html:53 templates/crm/tasks/list.html:50
+#: apps/automation/models.py:55 apps/channels/models.py:124 apps/crm/models.py:321
+#: apps/ops/models.py:69 templates/crm/tasks/form.html:8 templates/crm/tasks/form.html:53
+#: templates/crm/tasks/list.html:50
 msgid "Done"
 msgstr "সম্পন্ন"
 
@@ -3197,8 +3272,9 @@ msgid "Drop a deal here"
 msgstr "এখানে ডিল ছাড়ুন"
 
 #: apps/crm/forms.py:286 templates/billing/invoice.html:48 templates/billing/invoice_print.html:35
-#: templates/billing/partials/status.html:37 templates/crm/tasks/list.html:89 templates/emails/task.html:8
-#: templates/emails/task.txt:6 templates/root/billing/billing.html:44 templates/root/billing/invoice.html:26
+#: templates/billing/partials/status.html:37 templates/crm/tasks/list.html:89
+#: templates/emails/task.html:8 templates/emails/task.txt:6 templates/root/billing/billing.html:44
+#: templates/root/billing/invoice.html:26
 msgid "Due"
 msgstr "শেষ সময়"
 
@@ -3225,9 +3301,11 @@ msgstr "প্রতিটি কোম্পানির তথ্য আলা
 
 #: templates/api/keys.html:102
 msgid ""
-"Each key may make a limited number of requests a minute. Anything a key does is recorded in the audit log "
-"with the key's name."
-msgstr "প্রতিটি কী মিনিটে সীমিত সংখ্যক অনুরোধ করতে পারে। কী যা কিছু করে, তা কী-এর নামসহ অডিট লগে লেখা থাকে।"
+"Each key may make a limited number of requests a minute. Anything a key does is recorded in the "
+"audit log with the key's name."
+msgstr ""
+"প্রতিটি কী মিনিটে সীমিত সংখ্যক অনুরোধ করতে পারে। কী যা কিছু করে, তা কী-এর নামসহ অডিট লগে লেখা "
+"থাকে।"
 
 #: templates/ops/system.html:101
 msgid "Each one is copied off this server."
@@ -3246,10 +3324,11 @@ msgstr "আগের মেসেজ"
 #: templates/company_admin/users/_row.html:15 templates/crm/accounts/detail.html:10
 #: templates/crm/contacts/detail.html:21 templates/crm/settings/fields.html:25
 #: templates/crm/settings/tags.html:19 templates/inbox/settings/canned.html:27
-#: templates/root/companies/detail.html:14 templates/root/plans/list.html:52 templates/root/staff/_row.html:13
-#: templates/root/staff/roles.html:38 templates/sales/detail.html:21 templates/sales/settings/pipelines.html:17
-#: templates/sales/settings/products.html:22 templates/tickets/detail.html:24
-#: templates/tickets/settings/helpdesk.html:42 templates/tickets/settings/helpdesk.html:71
+#: templates/root/companies/detail.html:14 templates/root/plans/list.html:52
+#: templates/root/staff/_row.html:13 templates/root/staff/roles.html:38 templates/sales/detail.html:21
+#: templates/sales/settings/pipelines.html:17 templates/sales/settings/products.html:22
+#: templates/tickets/detail.html:24 templates/tickets/settings/helpdesk.html:42
+#: templates/tickets/settings/helpdesk.html:71
 msgid "Edit"
 msgstr "এডিট"
 
@@ -3269,7 +3348,7 @@ msgstr "তথ্য এডিট করুন"
 msgid "Edit webhook"
 msgstr "ওয়েবহুক এডিট"
 
-#: apps/accounts/forms.py:11 apps/campaigns/templatetags/campaigns.py:48 apps/channels/forms.py:157
+#: apps/accounts/forms.py:11 apps/campaigns/templatetags/campaigns.py:48 apps/channels/forms.py:171
 #: apps/channels/models.py:36 apps/channels/widget_views.py:102 apps/companies/models.py:16
 #: apps/crm/exports.py:20 apps/crm/forms.py:134 apps/crm/forms.py:248 apps/crm/imports.py:45
 #: apps/crm/models.py:141 apps/crm/models.py:211 apps/crm/models.py:379 apps/crm/views.py:306
@@ -3279,11 +3358,11 @@ msgstr "ওয়েবহুক এডিট"
 msgid "Email"
 msgstr "ইমেইল"
 
-#: templates/root/settings.html:83
+#: templates/root/settings.html:106
 msgid "Email (SMTP)"
 msgstr "ইমেইল (SMTP)"
 
-#: apps/company_admin/forms.py:173 apps/root/forms.py:95 apps/root/forms.py:318
+#: apps/company_admin/forms.py:173 apps/root/forms.py:96 apps/root/forms.py:319
 msgid "Email (login)"
 msgstr "ইমেইল (লগ ইন)"
 
@@ -3319,9 +3398,13 @@ msgstr "ইমেইলের বিষয় দরকার।"
 msgid "Emoji"
 msgstr "ইমোজি"
 
-#: apps/root/forms.py:79
+#: apps/root/forms.py:80
 msgid "Empty = no end date."
 msgstr "খালি = কোনো শেষ তারিখ নেই।"
+
+#: apps/root/forms.py:512
+msgid "Empty = the app in the server settings (.env), if any."
+msgstr "খালি = সার্ভারের সেটিংসের (.env) অ্যাপ, যদি থাকে।"
 
 #: apps/accounts/forms.py:138
 msgid "Empty = the company's language."
@@ -3331,11 +3414,11 @@ msgstr "খালি রাখলে = কোম্পানির ভাষা�
 msgid "Empty = the company's timezone."
 msgstr "খালি রাখলে = কোম্পানির টাইমজোন।"
 
-#: apps/root/forms.py:499
+#: apps/root/forms.py:507
 msgid "Empty = the email setting of the server (.env)."
 msgstr "খালি = সার্ভারের ইমেইল সেটিং (.env)।"
 
-#: apps/root/forms.py:85 apps/root/forms.py:215
+#: apps/root/forms.py:86 apps/root/forms.py:216
 msgid "Empty = the plan's limit."
 msgstr "খালি = প্ল্যানের সীমা।"
 
@@ -3351,7 +3434,7 @@ msgstr "খালি = “আমাদের সেবা কেমন ছিল
 msgid "Enable"
 msgstr "চালু করুন"
 
-#: apps/root/forms.py:473
+#: apps/root/forms.py:480
 msgid "Encryption"
 msgstr "এনক্রিপশন"
 
@@ -3376,11 +3459,11 @@ msgstr "শেষ: অতিরিক্ত দিন চলছে"
 msgid "Ending in the next 7 days"
 msgstr "আগামী ৭ দিনে শেষ হচ্ছে"
 
-#: apps/root/forms.py:233
+#: apps/root/forms.py:234
 msgid "Ends on"
 msgstr "শেষ হবে"
 
-#: config/settings/base.py:341
+#: config/settings/base.py:349
 msgid "English"
 msgstr "ইংরেজি"
 
@@ -3407,6 +3490,10 @@ msgstr "SMS API-র ঠিকানা ও কী দিন।"
 #: apps/channels/adapters/meta.py:297
 msgid "Enter the WhatsApp Business account ID first."
 msgstr "আগে WhatsApp Business অ্যাকাউন্ট আইডি দিন।"
+
+#: templates/channels/settings/form.html:19
+msgid "Enter the page ID and token by hand"
+msgstr "পেজ আইডি আর টোকেন নিজে লিখুন"
 
 #: templates/inbox/_composer.html:14
 msgid "Enter to send · Shift+Enter for a new line"
@@ -3436,13 +3523,13 @@ msgstr "সব চ্যানেল এক জায়গায়। নত�
 msgid "Every company"
 msgstr "সব কোম্পানি"
 
-#: templates/channels/settings/form.html:15
+#: templates/channels/settings/form.html:34
 msgid ""
-"Every company connects through the platform's Meta app; the platform team sets its webhook once. Steps: "
-"Help → Connecting channels."
+"Every company connects through the platform's Meta app; the platform team sets its webhook once. "
+"Steps: Help → Connecting channels."
 msgstr ""
-"প্রতিটি কোম্পানি প্ল্যাটফর্মের Meta অ্যাপ দিয়ে যুক্ত হয়; প্ল্যাটফর্ম টিম এর ওয়েবহুক একবার সেট করে। ধাপ: "
-"সাহায্য → চ্যানেল যুক্ত করা।"
+"প্রতিটি কোম্পানি প্ল্যাটফর্মের Meta অ্যাপ দিয়ে যুক্ত হয়; প্ল্যাটফর্ম টিম এর ওয়েবহুক একবার সেট "
+"করে। ধাপ: সাহায্য → চ্যানেল যুক্ত করা।"
 
 #: templates/root/dashboard.html:16
 #, python-format
@@ -3458,7 +3545,9 @@ msgid "Every conversation and message, with their files"
 msgstr "প্রতিটি কথোপকথন ও মেসেজ, ফাইলসহ"
 
 #: templates/companies/dashboard.html:16
-msgid "Every conversation of your team will come together here. Your workspace is ready and connected live."
+msgid ""
+"Every conversation of your team will come together here. Your workspace is ready and connected "
+"live."
 msgstr "আপনার টিমের সব কথোপকথন এখানে একসাথে আসবে। আপনার ওয়ার্কস্পেস প্রস্তুত এবং লাইভ সংযুক্ত।"
 
 #: templates/layouts/auth.html:14
@@ -3520,9 +3609,11 @@ msgstr "কোম্পানির সবাই এটি ব্যবহার
 #: templates/root/companies/detail.html:374
 #, python-format
 msgid ""
-"Everyone is logged out. The data is kept for %(days)s days so you can restore it; after that it is deleted "
-"for good."
-msgstr "সবাই লগ আউট হবেন। ডেটা %(days)s দিন রাখা হবে যাতে আপনি ফিরিয়ে আনতে পারেন; তারপর চিরতরে মুছে ফেলা হবে।"
+"Everyone is logged out. The data is kept for %(days)s days so you can restore it; after that it "
+"is deleted for good."
+msgstr ""
+"সবাই লগ আউট হবেন। ডেটা %(days)s দিন রাখা হবে যাতে আপনি ফিরিয়ে আনতে পারেন; তারপর চিরতরে মুছে ফেলা"
+" হবে।"
 
 #: apps/company_admin/forms.py:25
 msgid "Everyone must use two-factor login"
@@ -3536,7 +3627,7 @@ msgstr "সবার"
 msgid "Everyone's deals"
 msgstr "সবার ডিল"
 
-#: apps/root/forms.py:601
+#: apps/root/forms.py:635
 msgid "Everything"
 msgstr "সবকিছু"
 
@@ -3590,21 +3681,63 @@ msgstr "রিপোর্ট এক্সপোর্ট"
 msgid "Extra details on contacts"
 msgstr "কন্টাক্টের বাড়তি তথ্য"
 
+#: apps/channels/meta_login.py:87 apps/channels/meta_login.py:141
+#, python-format
+msgid "Facebook answered: %(error)s"
+msgstr "Facebook জানিয়েছে: %(error)s"
+
+#: apps/channels/meta_login.py:134
+msgid "Facebook could not be reached. Please try again."
+msgstr "Facebook-এ পৌঁছানো যায়নি। আবার চেষ্টা করুন।"
+
+#: apps/root/forms.py:561
+msgid "Facebook does not accept this App ID and App secret together. Copy both again."
+msgstr "Facebook এই অ্যাপ আইডি আর অ্যাপ সিক্রেট একসঙ্গে মানছে না। দুটোই আবার কপি করুন।"
+
+#: apps/channels/meta_login.py:91
+msgid ""
+"Facebook gave no page. Try again, choose your page and leave all permissions on. You need full "
+"control of the page."
+msgstr ""
+"Facebook কোনো পেজ দেয়নি। আবার চেষ্টা করুন, আপনার পেজ বাছুন এবং সব অনুমতি চালু রাখুন। পেজটির "
+"পূর্ণ নিয়ন্ত্রণ আপনার থাকতে হবে।"
+
+#: apps/channels/meta_login.py:162
+msgid "Facebook gave no token. Please try again."
+msgstr "Facebook কোনো টোকেন দেয়নি। আবার চেষ্টা করুন।"
+
+#: apps/channels/forms.py:129
+msgid "Facebook gave the access token of this page. It is saved when you connect."
+msgstr "Facebook এই পেজের অ্যাক্সেস টোকেন দিয়েছে। যুক্ত করলে এটি সেভ হবে।"
+
+#: templates/channels/settings/form.html:16
+msgid "Facebook gave the token"
+msgstr "Facebook টোকেন দিয়েছে"
+
+#: apps/channels/settings_views.py:198
+msgid "Facebook gave the token. Choose your page, then click “Connect and check”."
+msgstr "Facebook টোকেন দিয়েছে। আপনার পেজ বাছুন, তারপর “যুক্ত করে যাচাই করুন” চাপুন।"
+
+#: apps/channels/forms.py:127
+msgid "Facebook page"
+msgstr "Facebook পেজ"
+
 #: apps/channels/forms.py:63
 msgid "Facebook page ID"
 msgstr "Facebook পেজ আইডি"
 
-#: apps/api/models.py:96 apps/automation/models.py:57 apps/billing/models.py:114 apps/channels/models.py:126
-#: apps/crm/models.py:258 apps/ops/models.py:30 apps/ops/models.py:70 apps/ops/models.py:103
-#: templates/api/webhooks.html:26 templates/ops/_export_status.html:2
+#: apps/api/models.py:96 apps/automation/models.py:57 apps/billing/models.py:114
+#: apps/channels/models.py:126 apps/crm/models.py:258 apps/ops/models.py:30 apps/ops/models.py:70
+#: apps/ops/models.py:103 templates/api/webhooks.html:26 templates/ops/_export_status.html:2
 msgid "Failed"
 msgstr "ব্যর্থ"
 
-#: apps/root/forms.py:264 templates/root/plans/form.html:31
+#: apps/root/forms.py:265 templates/root/plans/form.html:31
 msgid "Features"
 msgstr "ফিচার"
 
-#: apps/crm/forms.py:441 apps/inbox/models.py:124 apps/inbox/models.py:190 templates/crm/imports/list.html:31
+#: apps/crm/forms.py:441 apps/inbox/models.py:124 apps/inbox/models.py:190
+#: templates/crm/imports/list.html:31
 msgid "File"
 msgstr "ফাইল"
 
@@ -3612,7 +3745,7 @@ msgstr "ফাইল"
 msgid "File storage"
 msgstr "ফাইল স্টোরেজ"
 
-#: apps/root/forms.py:546
+#: apps/root/forms.py:578
 msgid "Fill in all four bKash details to turn it on."
 msgstr "চালু করতে bKash-এর চারটি তথ্যই দিন।"
 
@@ -3625,7 +3758,7 @@ msgstr "প্রতিটি কাজ পূরণ করুন (%(what)s)।"
 msgid "Fill in every value of the template."
 msgstr "টেমপ্লেটের প্রতিটি মান পূরণ করুন।"
 
-#: apps/root/forms.py:550
+#: apps/root/forms.py:582
 msgid "Fill in the store ID and password to turn it on."
 msgstr "চালু করতে স্টোর আইডি ও পাসওয়ার্ড দিন।"
 
@@ -3707,7 +3840,7 @@ msgstr "যেমন পেমেন্টের পরে। মেয়াদ
 msgid "For example: Dhaka customers"
 msgstr "যেমন: ঢাকার গ্রাহক"
 
-#: apps/root/forms.py:500
+#: apps/root/forms.py:508
 msgid "For example: Omnichannel CRM <no-reply@example.com>. Empty = the server setting."
 msgstr "যেমন: Omnichannel CRM <no-reply@example.com>। খালি = সার্ভারের সেটিং।"
 
@@ -3715,7 +3848,7 @@ msgstr "যেমন: Omnichannel CRM <no-reply@example.com>। খালি = �
 msgid "For example: Victory Day"
 msgstr "যেমন: বিজয় দিবস"
 
-#: apps/root/forms.py:240
+#: apps/root/forms.py:241
 msgid "For example: paid by bank transfer, receipt 1234."
 msgstr "যেমন: ব্যাংক ট্রান্সফারে পরিশোধ, রসিদ ১২৩৪।"
 
@@ -3741,7 +3874,9 @@ msgstr "আপনার ডেভেলপারদের জন্য: প্�
 
 #: templates/accounts/locked_out.html:9
 msgid "For your safety this login is locked for 15 minutes. Try again later, or reset your password."
-msgstr "আপনার নিরাপত্তার জন্য এই লগইন ১৫ মিনিটের জন্য বন্ধ। পরে আবার চেষ্টা করুন, অথবা পাসওয়ার্ড রিসেট করুন।"
+msgstr ""
+"আপনার নিরাপত্তার জন্য এই লগইন ১৫ মিনিটের জন্য বন্ধ। পরে আবার চেষ্টা করুন, অথবা পাসওয়ার্ড রিসেট "
+"করুন।"
 
 #: apps/reports/builders.py:688
 msgid "Forecast by expected close month (open deals now)"
@@ -3755,7 +3890,7 @@ msgstr "পাসওয়ার্ড ভুলে গেছি"
 msgid "Forgot password?"
 msgstr "পাসওয়ার্ড ভুলে গেছেন?"
 
-#: apps/root/forms.py:70
+#: apps/root/forms.py:71
 msgid "Free trial"
 msgstr "ফ্রি ট্রায়াল"
 
@@ -3763,8 +3898,9 @@ msgstr "ফ্রি ট্রায়াল"
 msgid "Friday"
 msgstr "শুক্রবার"
 
-#: apps/reports/forms.py:43 apps/root/forms.py:616 templates/emails/ops_report.html:6
-#: templates/emails/ops_report.txt:4 templates/root/companies/detail.html:193 templates/sales/detail.html:69
+#: apps/reports/forms.py:43 apps/root/forms.py:650 templates/emails/ops_report.html:6
+#: templates/emails/ops_report.txt:4 templates/root/companies/detail.html:193
+#: templates/sales/detail.html:69
 msgid "From"
 msgstr "থেকে"
 
@@ -3785,10 +3921,14 @@ msgstr "আপনার SMS অ্যাকাউন্ট থেকে: Develop
 msgid "Full"
 msgstr "পূর্ণ"
 
-#: apps/accounts/forms.py:131 apps/company_admin/forms.py:172 apps/crm/exports.py:18 apps/crm/forms.py:132
-#: apps/crm/imports.py:41 apps/root/forms.py:94 apps/root/forms.py:317
+#: apps/accounts/forms.py:131 apps/company_admin/forms.py:172 apps/crm/exports.py:18
+#: apps/crm/forms.py:132 apps/crm/imports.py:41 apps/root/forms.py:95 apps/root/forms.py:318
 msgid "Full name"
 msgstr "পুরো নাম"
+
+#: templates/channels/settings/form.html:24
+msgid "Get the token automatically"
+msgstr "টোকেন নিজে থেকেই নিন"
 
 #: apps/campaigns/models.py:20
 msgid "Getting ready"
@@ -3805,8 +3945,8 @@ msgstr "একটি কথোপকথন দিন, অথবা একটি 
 #: templates/api/keys.html:58
 msgid "Give a key only what its program needs. Deals and tickets show only when your plan has them."
 msgstr ""
-"কী-কে শুধু ততটুকুই দিন যতটুকু তার প্রোগ্রামের দরকার। ডিল ও টিকিট শুধু তখনই দেখায় যখন আপনার প্ল্যানে সেগুলো"
-" থাকে।"
+"কী-কে শুধু ততটুকুই দিন যতটুকু তার প্রোগ্রামের দরকার। ডিল ও টিকিট শুধু তখনই দেখায় যখন আপনার "
+"প্ল্যানে সেগুলো থাকে।"
 
 #: apps/crm/forms.py:415
 msgid "Give a name or a key."
@@ -3876,7 +4016,7 @@ msgstr "যেখানে যাবে"
 msgid "Good (4–5)"
 msgstr "ভালো (4–5)"
 
-#: apps/root/forms.py:487
+#: apps/root/forms.py:495
 msgid "Grace days"
 msgstr "অতিরিক্ত দিন"
 
@@ -3888,7 +4028,7 @@ msgstr "চমৎকার"
 msgid "Green"
 msgstr "সবুজ"
 
-#: apps/channels/forms.py:175
+#: apps/channels/forms.py:189
 msgid "Greeting"
 msgstr "স্বাগত বার্তা"
 
@@ -3918,10 +4058,10 @@ msgstr "কোম্পানিটি এই ব্যক্তিকে দে
 
 #: templates/emails/billing.html:4 templates/emails/billing.txt:1 templates/emails/invite.html:4
 #: templates/emails/invite.txt:1 templates/emails/ops_alert.html:4 templates/emails/ops_alert.txt:1
-#: templates/emails/ops_report.html:4 templates/emails/ops_report.txt:1 templates/emails/password_reset.html:4
-#: templates/emails/password_reset.txt:1 templates/emails/task.html:4 templates/emails/task.txt:1
-#: templates/emails/test.html:4 templates/emails/test.txt:1 templates/emails/welcome.html:4
-#: templates/emails/welcome.txt:1
+#: templates/emails/ops_report.html:4 templates/emails/ops_report.txt:1
+#: templates/emails/password_reset.html:4 templates/emails/password_reset.txt:1
+#: templates/emails/task.html:4 templates/emails/task.txt:1 templates/emails/test.html:4
+#: templates/emails/test.txt:1 templates/emails/welcome.html:4 templates/emails/welcome.txt:1
 #, python-format
 msgid "Hello %(name)s,"
 msgstr "প্রিয় %(name)s,"
@@ -3970,9 +4110,11 @@ msgstr "সমস্যাটা কতটা গুরুতর?"
 msgid "How can we help?"
 msgstr "আমরা কীভাবে সাহায্য করতে পারি?"
 
-#: templates/root/settings.html:113
+#: templates/root/settings.html:136
 msgid "How companies pay their invoices. Sandbox = the gateway's test system: no real money moves."
-msgstr "কোম্পানিগুলো যেভাবে ইনভয়েস পরিশোধ করে। স্যান্ডবক্স = গেটওয়ের পরীক্ষার ব্যবস্থা: আসল টাকা লেনদেন হয় না।"
+msgstr ""
+"কোম্পানিগুলো যেভাবে ইনভয়েস পরিশোধ করে। স্যান্ডবক্স = গেটওয়ের পরীক্ষার ব্যবস্থা: আসল টাকা লেনদেন"
+" হয় না।"
 
 #: templates/tickets/csat.html:3 templates/tickets/csat.html:12
 msgid "How did we do?"
@@ -3985,14 +4127,15 @@ msgstr "আমাদের সেবা কেমন ছিল? দয়া ক
 #: templates/tickets/settings/helpdesk.html:63
 #, python-format
 msgid ""
-"How fast tickets must get a first answer and be solved, per priority. With “business hours only”, the clock"
-" stops outside the <a href=\"%(hours_url)s\">business hours</a> and on holidays. While a ticket waits for "
-"the customer the solve clock is paused. People get a warning 15 minutes before and an alert when a time is "
-"missed."
+"How fast tickets must get a first answer and be solved, per priority. With “business hours only”,"
+" the clock stops outside the <a href=\"%(hours_url)s\">business hours</a> and on holidays. While "
+"a ticket waits for the customer the solve clock is paused. People get a warning 15 minutes before"
+" and an alert when a time is missed."
 msgstr ""
-"প্রতিটি অগ্রাধিকারে টিকেটের প্রথম উত্তর ও সমাধান কত দ্রুত হতে হবে। “শুধু কাজের সময়ে” চালু থাকলে <a "
-"href=\"%(hours_url)s\">কাজের সময়ের</a> বাইরে ও ছুটির দিনে ঘড়ি থেমে থাকে। টিকেট গ্রাহকের অপেক্ষায় থাকলে "
-"সমাধানের ঘড়ি থেমে থাকে। সময় শেষ হওয়ার ১৫ মিনিট আগে সতর্কতা এবং সময় পেরোলে অ্যালার্ট যায়।"
+"প্রতিটি অগ্রাধিকারে টিকেটের প্রথম উত্তর ও সমাধান কত দ্রুত হতে হবে। “শুধু কাজের সময়ে” চালু থাকলে "
+"<a href=\"%(hours_url)s\">কাজের সময়ের</a> বাইরে ও ছুটির দিনে ঘড়ি থেমে থাকে। টিকেট গ্রাহকের "
+"অপেক্ষায় থাকলে সমাধানের ঘড়ি থেমে থাকে। সময় শেষ হওয়ার ১৫ মিনিট আগে সতর্কতা এবং সময় পেরোলে "
+"অ্যালার্ট যায়।"
 
 #: apps/billing/forms.py:51
 msgid "How it was paid"
@@ -4002,11 +4145,11 @@ msgstr "কীভাবে পরিশোধ হয়েছে"
 msgid "How many"
 msgstr "কতজন"
 
-#: apps/root/forms.py:147
+#: apps/root/forms.py:148
 msgid "How many days should the trial last?"
 msgstr "ট্রায়াল কত দিন চলবে?"
 
-#: apps/root/forms.py:98
+#: apps/root/forms.py:99
 msgid "How the owner gets in"
 msgstr "মালিক কীভাবে ঢুকবেন"
 
@@ -4059,8 +4202,12 @@ msgid "If"
 msgstr "যদি"
 
 #: templates/accounts/password_reset_done.html:9
-msgid "If an account uses that email, a link to choose a new password is on its way. The link works for 2 hours."
-msgstr "ওই ইমেইলে কোনো অ্যাকাউন্ট থাকলে নতুন পাসওয়ার্ড দেওয়ার লিংক পাঠানো হচ্ছে। লিংকটি ২ ঘণ্টা কাজ করবে।"
+msgid ""
+"If an account uses that email, a link to choose a new password is on its way. The link works for "
+"2 hours."
+msgstr ""
+"ওই ইমেইলে কোনো অ্যাকাউন্ট থাকলে নতুন পাসওয়ার্ড দেওয়ার লিংক পাঠানো হচ্ছে। লিংকটি ২ ঘণ্টা কাজ "
+"করবে।"
 
 #: templates/ops/my_reports.html:33
 msgid "If something does not work, or you miss something, tell us with “Report a problem” in your menu."
@@ -4131,8 +4278,8 @@ msgid ""
 "In the reply box type <kbd>/</kbd> and the shortcut. In the text, {name} is the customer's name, "
 "{first_name} the first name, {agent} yours."
 msgstr ""
-"উত্তরের বক্সে <kbd>/</kbd> ও শর্টকাট লিখুন। লেখায় {name} হলো গ্রাহকের নাম, {first_name} প্রথম নাম, {agent}"
-" আপনার নাম।"
+"উত্তরের বক্সে <kbd>/</kbd> ও শর্টকাট লিখুন। লেখায় {name} হলো গ্রাহকের নাম, {first_name} প্রথম "
+"নাম, {agent} আপনার নাম।"
 
 #: templates/sales/settings/products.html:19
 msgid "In use"
@@ -4142,10 +4289,11 @@ msgstr "ব্যবহৃত হচ্ছে"
 msgid "Inactive"
 msgstr "নিষ্ক্রিয়"
 
-#: apps/company_admin/views.py:91 apps/core/menus.py:56 apps/rbac/permissions.py:45 apps/rbac/permissions.py:47
-#: apps/rbac/permissions.py:48 apps/rbac/permissions.py:49 apps/rbac/permissions.py:50
-#: templates/companies/dashboard.html:109 templates/inbox/inbox.html:3 templates/inbox/inbox.html:16
-#: templates/inbox/settings/inbox.html:3 templates/inbox/settings/inbox.html:4
+#: apps/company_admin/views.py:91 apps/core/menus.py:56 apps/rbac/permissions.py:45
+#: apps/rbac/permissions.py:47 apps/rbac/permissions.py:48 apps/rbac/permissions.py:49
+#: apps/rbac/permissions.py:50 templates/companies/dashboard.html:109 templates/inbox/inbox.html:3
+#: templates/inbox/inbox.html:16 templates/inbox/settings/inbox.html:3
+#: templates/inbox/settings/inbox.html:4
 msgid "Inbox"
 msgstr "ইনবক্স"
 
@@ -4182,8 +4330,12 @@ msgid "Instagram professional account ID"
 msgstr "Instagram প্রফেশনাল অ্যাকাউন্ট আইডি"
 
 #: templates/accounts/two_factor_setup.html:12
-msgid "Install an authenticator app on your phone (Google Authenticator, Microsoft Authenticator, Authy, …)."
-msgstr "আপনার ফোনে একটি অথেনটিকেটর অ্যাপ ইনস্টল করুন (Google Authenticator, Microsoft Authenticator, Authy, …)।"
+msgid ""
+"Install an authenticator app on your phone (Google Authenticator, Microsoft Authenticator, Authy,"
+" …)."
+msgstr ""
+"আপনার ফোনে একটি অথেনটিকেটর অ্যাপ ইনস্টল করুন (Google Authenticator, Microsoft Authenticator, "
+"Authy, …)।"
 
 #: apps/inbox/models.py:127 templates/inbox/_composer.html:13 templates/inbox/_items.html:6
 msgid "Internal note"
@@ -4209,8 +4361,8 @@ msgstr "আমন্ত্রিত"
 msgid "Invited? Open the link in your invitation email to set your password."
 msgstr "আমন্ত্রণ পেয়েছেন? পাসওয়ার্ড ঠিক করতে আমন্ত্রণ ইমেইলের লিংকটি খুলুন।"
 
-#: templates/billing/home.html:117 templates/billing/invoice.html:42 templates/billing/invoice_print.html:19
-#: templates/root/billing/billing.html:66
+#: templates/billing/home.html:117 templates/billing/invoice.html:42
+#: templates/billing/invoice_print.html:19 templates/root/billing/billing.html:66
 msgid "Invoice"
 msgstr "ইনভয়েস"
 
@@ -4260,11 +4412,12 @@ msgstr "ইনভয়েস পরিশোধ হয়েছে"
 msgid "Invoice paid twice"
 msgstr "ইনভয়েস দুবার পরিশোধ হয়েছে"
 
-#: templates/billing/home.html:88 templates/root/billing/billing.html:33 templates/root/companies/detail.html:160
+#: templates/billing/home.html:88 templates/root/billing/billing.html:33
+#: templates/root/companies/detail.html:160
 msgid "Invoices"
 msgstr "ইনভয়েস"
 
-#: apps/root/forms.py:486
+#: apps/root/forms.py:494
 msgid "Invoices come from"
 msgstr "ইনভয়েসে প্রেরকের তথ্য"
 
@@ -4279,11 +4432,11 @@ msgstr "লিংকটি আগেই ব্যবহার হয়েছে
 
 #: templates/accounts/invite_invalid.html:9
 msgid ""
-"It was used already, it has expired, or a newer link was sent. Ask your administrator to send a new "
-"invitation."
+"It was used already, it has expired, or a newer link was sent. Ask your administrator to send a "
+"new invitation."
 msgstr ""
-"লিংকটি আগেই ব্যবহার হয়েছে, মেয়াদ শেষ, অথবা নতুন লিংক পাঠানো হয়েছে। আপনার অ্যাডমিনিস্ট্রেটরকে নতুন "
-"আমন্ত্রণ পাঠাতে বলুন।"
+"লিংকটি আগেই ব্যবহার হয়েছে, মেয়াদ শেষ, অথবা নতুন লিংক পাঠানো হয়েছে। আপনার অ্যাডমিনিস্ট্রেটরকে "
+"নতুন আমন্ত্রণ পাঠাতে বলুন।"
 
 #: apps/ops/monitor.py:334
 msgid "It works again."
@@ -4301,7 +4454,7 @@ msgstr "অন্তত একটি খোলা ধাপ রাখুন।"
 msgid "Keep at least one pipeline."
 msgstr "অন্তত একটি পাইপলাইন রাখুন।"
 
-#: apps/root/forms.py:562
+#: apps/root/forms.py:594
 msgid "Keep the data at least 7 days."
 msgstr "ডেটা অন্তত ৭ দিন রাখুন।"
 
@@ -4333,9 +4486,10 @@ msgstr "কুয়েত"
 msgid "Labels for contacts"
 msgstr "কন্টাক্টের লেবেল"
 
-#: apps/accounts/forms.py:134 apps/channels/forms.py:182 apps/channels/forms.py:200
-#: apps/company_admin/forms.py:56 apps/crm/exports.py:27 apps/crm/forms.py:137 apps/root/forms.py:64
-#: apps/root/forms.py:180 templates/channels/settings/detail.html:142 templates/crm/contacts/detail.html:64
+#: apps/accounts/forms.py:134 apps/channels/forms.py:196 apps/channels/forms.py:214
+#: apps/company_admin/forms.py:56 apps/crm/exports.py:27 apps/crm/forms.py:137 apps/root/forms.py:65
+#: apps/root/forms.py:181 templates/channels/settings/detail.html:142
+#: templates/crm/contacts/detail.html:64
 msgid "Language"
 msgstr "ভাষা"
 
@@ -4411,7 +4565,7 @@ msgstr "শেষ রিস্টোর মহড়া"
 msgid "Last runs"
 msgstr "সাম্প্রতিক চলা"
 
-#: templates/root/settings.html:148
+#: templates/root/settings.html:171
 #, python-format
 msgid "Last saved by %(name)s, %(when)s ago."
 msgstr "সর্বশেষ সেভ করেছেন %(name)s, %(when)s আগে।"
@@ -4493,13 +4647,17 @@ msgstr "সীমা"
 msgid "Limits and features come from the plan."
 msgstr "সীমা ও ফিচার প্ল্যান থেকে আসে।"
 
+#: templates/root/settings.html:84
+msgid "Linked"
+msgstr "যুক্ত আছে"
+
 #: templates/sales/board.html:10 templates/sales/list.html:10
 msgid "List"
 msgstr "তালিকা"
 
-#: templates/companies/dashboard.html:19 templates/companies/dashboard.html:88 templates/inbox/inbox.html:17
-#: templates/layouts/panel.html:114 templates/ops/system.html:34 templates/partials/topbar_items.html:9
-#: templates/root/dashboard.html:19
+#: templates/companies/dashboard.html:19 templates/companies/dashboard.html:88
+#: templates/inbox/inbox.html:17 templates/layouts/panel.html:114 templates/ops/system.html:34
+#: templates/partials/topbar_items.html:9 templates/root/dashboard.html:19
 msgid "Live"
 msgstr "লাইভ"
 
@@ -4511,7 +4669,8 @@ msgstr "লাইভ ওয়েবসাইট চ্যাট, এসএম�
 msgid "Live: updates arrive instantly"
 msgstr "লাইভ: আপডেট সাথে সাথে আসে"
 
-#: apps/core/templatetags/ui.py:106 apps/core/templatetags/ui.py:107 templates/partials/topbar_items.html:37
+#: apps/core/templatetags/ui.py:106 apps/core/templatetags/ui.py:107
+#: templates/partials/topbar_items.html:37
 msgid "Loading…"
 msgstr "লোড হচ্ছে…"
 
@@ -4528,7 +4687,7 @@ msgstr "লগইন বন্ধ"
 msgid "Log in"
 msgstr "লগইন"
 
-#: apps/root/forms.py:605 templates/root/companies/detail.html:133
+#: apps/root/forms.py:639 templates/root/companies/detail.html:133
 msgid "Log in as"
 msgstr "হিসেবে লগ ইন"
 
@@ -4539,6 +4698,10 @@ msgstr "কোম্পানির ইউজার হিসেবে লগই
 #: templates/root/companies/detail.html:133
 msgid "Log in as this user"
 msgstr "এই ইউজার হিসেবে লগ ইন করুন"
+
+#: templates/channels/settings/form.html:25
+msgid "Log in to Facebook and choose your page. The page ID and token are filled in for you."
+msgstr "Facebook-এ লগ ইন করে আপনার পেজ বাছুন। পেজ আইডি আর টোকেন নিজে থেকেই বসে যাবে।"
 
 #: templates/accounts/login.html:8
 msgid "Log in to your account"
@@ -4568,7 +4731,7 @@ msgstr "ইউজার হিসেবে লগ ইন করেছেন"
 msgid "Logged out"
 msgstr "লগআউট হয়েছে"
 
-#: apps/company_admin/forms.py:57 apps/root/forms.py:65 apps/root/forms.py:181 apps/root/forms.py:465
+#: apps/company_admin/forms.py:57 apps/root/forms.py:66 apps/root/forms.py:182 apps/root/forms.py:472
 msgid "Logo"
 msgstr "লোগো"
 
@@ -4739,11 +4902,11 @@ msgstr "ম্যানুয়াল"
 
 #: apps/inbox/forms.py:35
 msgid ""
-"Manual: people take conversations themselves. Round-robin: in turn. Least busy: the person with the fewest "
-"open conversations. A team decides with its own “auto-assign” switch."
+"Manual: people take conversations themselves. Round-robin: in turn. Least busy: the person with "
+"the fewest open conversations. A team decides with its own “auto-assign” switch."
 msgstr ""
-"ম্যানুয়াল: সবাই নিজে কথোপকথন নেন। পালাক্রমে: একে একে। সবচেয়ে কম ব্যস্ত: যাঁর খোলা কথোপকথন সবচেয়ে কম। "
-"প্রতিটি টিম নিজের “স্বয়ংক্রিয় দায়িত্ব” সুইচ দিয়ে ঠিক করে।"
+"ম্যানুয়াল: সবাই নিজে কথোপকথন নেন। পালাক্রমে: একে একে। সবচেয়ে কম ব্যস্ত: যাঁর খোলা কথোপকথন "
+"সবচেয়ে কম। প্রতিটি টিম নিজের “স্বয়ংক্রিয় দায়িত্ব” সুইচ দিয়ে ঠিক করে।"
 
 #: templates/notifications/_dropdown.html:7
 msgid "Mark all read"
@@ -4773,8 +4936,8 @@ msgstr "মার্কেটিং"
 msgid "Masking name or non-masking number allowed on your SMS account."
 msgstr "আপনার SMS অ্যাকাউন্টে অনুমোদিত মাস্কিং নাম বা নন-মাস্কিং নম্বর।"
 
-#: templates/crm/imports/list.html:14 templates/crm/imports/mapping.html:3 templates/crm/imports/mapping.html:13
-#: templates/crm/imports/progress.html:13
+#: templates/crm/imports/list.html:14 templates/crm/imports/mapping.html:3
+#: templates/crm/imports/mapping.html:13 templates/crm/imports/progress.html:13
 msgid "Match columns"
 msgstr "কলাম মেলান"
 
@@ -4798,7 +4961,8 @@ msgstr "মেমরি"
 msgid "Menu"
 msgstr "মেনু"
 
-#: templates/automation/list.html:16 templates/automation/menu_bot.html:3 templates/automation/menu_bot.html:5
+#: templates/automation/list.html:16 templates/automation/menu_bot.html:3
+#: templates/automation/menu_bot.html:5
 msgid "Menu bot"
 msgstr "মেনু বট"
 
@@ -4880,16 +5044,19 @@ msgstr "পাঠানো মেসেজ"
 msgid "Messages sent this month"
 msgstr "এই মাসে পাঠানো মেসেজ"
 
-#: apps/root/reports.py:48 templates/root/reports/_usage_row.html:10 templates/root/reports/reports.html:41
+#: apps/root/reports.py:48 templates/root/reports/_usage_row.html:10
+#: templates/root/reports/reports.html:41
 msgid "Messages this month"
 msgstr "এই মাসের মেসেজ"
 
-#: apps/channels/settings_views.py:31
+#: apps/channels/settings_views.py:32
 msgid "Messages to your Facebook page."
 msgstr "আপনার Facebook পেজে আসা মেসেজ।"
 
 #: templates/root/reports/reports.html:48
-msgid "Messages: sent and received in conversations, plus campaign messages sent. Internal notes do not count."
+msgid ""
+"Messages: sent and received in conversations, plus campaign messages sent. Internal notes do not "
+"count."
 msgstr "মেসেজ: কথোপকথনে পাঠানো ও পাওয়া, সাথে পাঠানো ক্যাম্পেইন মেসেজ। ভেতরের নোট গোনা হয় না।"
 
 #: apps/channels/models.py:38 apps/companies/models.py:18 apps/crm/models.py:143 apps/crm/models.py:214
@@ -4903,6 +5070,10 @@ msgstr "সময়মতো"
 #: apps/channels/forms.py:56
 msgid "Meta Business: WhatsApp Manager, API setup."
 msgstr "Meta Business: WhatsApp Manager, API setup।"
+
+#: templates/root/settings.html:80
+msgid "Meta app"
+msgstr "Meta অ্যাপ"
 
 #: apps/channels/adapters/meta.py:93
 msgid "Meta refused the access token."
@@ -4925,9 +5096,9 @@ msgstr "মিনিট"
 msgid "Missed"
 msgstr "সময় পেরিয়েছে"
 
-#: apps/accounts/forms.py:132 apps/channels/forms.py:158 apps/channels/widget_views.py:103
+#: apps/accounts/forms.py:132 apps/channels/forms.py:172 apps/channels/widget_views.py:103
 #: apps/company_admin/forms.py:174 apps/crm/exports.py:19 apps/crm/forms.py:133 apps/crm/imports.py:44
-#: apps/root/forms.py:96 apps/root/forms.py:319 templates/crm/accounts/detail.html:43
+#: apps/root/forms.py:97 apps/root/forms.py:320 templates/crm/accounts/detail.html:43
 #: templates/crm/contacts/detail.html:54 templates/crm/contacts/list.html:163
 #: templates/crm/contacts/merge.html:22
 msgid "Mobile"
@@ -4969,7 +5140,8 @@ msgstr "মাস"
 msgid "More"
 msgstr "আরও"
 
-#: templates/crm/accounts/form.html:27 templates/crm/contacts/detail.html:139 templates/crm/contacts/form.html:29
+#: templates/crm/accounts/form.html:27 templates/crm/contacts/detail.html:139
+#: templates/crm/contacts/form.html:29
 msgid "More details"
 msgstr "আরও তথ্য"
 
@@ -5002,7 +5174,8 @@ msgstr "আমার ডিল"
 msgid "My open tasks"
 msgstr "আমার খোলা টাস্ক"
 
-#: templates/accounts/profile.html:3 templates/accounts/profile.html:5 templates/partials/topbar_items.html:79
+#: templates/accounts/profile.html:3 templates/accounts/profile.html:5
+#: templates/partials/topbar_items.html:79
 msgid "My profile"
 msgstr "আমার প্রোফাইল"
 
@@ -5027,15 +5200,16 @@ msgstr "আমার টিম"
 msgid "Myanmar"
 msgstr "মিয়ানমার"
 
-#: apps/api/forms.py:36 apps/channels/forms.py:86 apps/channels/forms.py:156 apps/company_admin/forms.py:299
-#: apps/company_admin/forms.py:349 apps/crm/forms.py:244 apps/crm/forms.py:364 apps/crm/forms.py:391
-#: apps/root/forms.py:286 apps/root/forms.py:349 apps/sales/forms.py:142 apps/sales/forms.py:178
-#: apps/sales/forms.py:209 apps/tickets/forms.py:113 apps/tickets/forms.py:140 templates/api/keys.html:70
-#: templates/automation/menu_bot.html:31 templates/channels/settings/detail.html:142
-#: templates/company_admin/hours.html:60 templates/company_admin/users/list.html:66
-#: templates/crm/accounts/detail.html:43 templates/crm/contacts/list.html:162
-#: templates/crm/settings/fields.html:15 templates/root/companies/detail.html:108
-#: templates/root/staff/list.html:16 templates/sales/detail.html:100 templates/sales/settings/products.html:12
+#: apps/api/forms.py:36 apps/channels/forms.py:86 apps/channels/forms.py:170
+#: apps/company_admin/forms.py:299 apps/company_admin/forms.py:349 apps/crm/forms.py:244
+#: apps/crm/forms.py:364 apps/crm/forms.py:391 apps/root/forms.py:287 apps/root/forms.py:350
+#: apps/sales/forms.py:142 apps/sales/forms.py:178 apps/sales/forms.py:209 apps/tickets/forms.py:113
+#: apps/tickets/forms.py:140 templates/api/keys.html:70 templates/automation/menu_bot.html:31
+#: templates/channels/settings/detail.html:142 templates/company_admin/hours.html:60
+#: templates/company_admin/users/list.html:66 templates/crm/accounts/detail.html:43
+#: templates/crm/contacts/list.html:162 templates/crm/settings/fields.html:15
+#: templates/root/companies/detail.html:108 templates/root/staff/list.html:16
+#: templates/sales/detail.html:100 templates/sales/settings/products.html:12
 #: templates/tickets/settings/helpdesk.html:32
 msgid "Name"
 msgstr "নাম"
@@ -5056,7 +5230,7 @@ msgstr "নাম বা নম্বর"
 msgid "Name there"
 msgstr "সেখানকার নাম"
 
-#: apps/root/forms.py:505
+#: apps/root/forms.py:514
 msgid "Name, address, VAT / BIN number: one per line, printed at the top of invoices."
 msgstr "নাম, ঠিকানা, VAT / BIN নম্বর: প্রতি লাইনে একটি, ইনভয়েসের উপরে ছাপা হয়।"
 
@@ -5084,7 +5258,8 @@ msgstr "নাম, ছোট নাম, ইমেইল, ফোন বা মা
 msgid "Needed by law in many places. Each SMS gets a short personal link."
 msgstr "অনেক জায়গায় আইনত দরকার। প্রতিটি SMS-এ একটি ছোট ব্যক্তিগত লিংক যায়।"
 
-#: apps/channels/models.py:44 templates/channels/settings/detail.html:15 templates/channels/settings/list.html:39
+#: apps/channels/models.py:44 templates/channels/settings/detail.html:15
+#: templates/channels/settings/list.html:39
 msgid "Needs attention"
 msgstr "মনোযোগ দরকার"
 
@@ -5096,9 +5271,9 @@ msgstr "নেপাল"
 msgid "Never"
 msgstr "কখনো না"
 
-#: apps/ops/models.py:170 apps/reports/builders.py:149 apps/reports/builders.py:275 apps/reports/builders.py:344
-#: apps/reports/builders.py:460 apps/reports/builders.py:638 templates/inbox/inbox.html:21
-#: templates/ops/feedback_list.html:17
+#: apps/ops/models.py:170 apps/reports/builders.py:149 apps/reports/builders.py:275
+#: apps/reports/builders.py:344 apps/reports/builders.py:460 apps/reports/builders.py:638
+#: templates/inbox/inbox.html:21 templates/ops/feedback_list.html:17
 msgid "New"
 msgstr "নতুন"
 
@@ -5375,9 +5550,11 @@ msgstr "এখনো কোনো তৈরি উত্তর নেই।"
 
 #: templates/tickets/settings/helpdesk.html:54
 msgid ""
-"No categories yet. Add some (for example Billing, Delivery, Technical) to sort tickets and send them to the"
-" right team."
-msgstr "এখনো কোনো ধরন নেই। টিকেট সাজাতে ও সঠিক টিমে পাঠাতে কয়েকটি যোগ করুন (যেমন বিলিং, ডেলিভারি, টেকনিক্যাল)।"
+"No categories yet. Add some (for example Billing, Delivery, Technical) to sort tickets and send "
+"them to the right team."
+msgstr ""
+"এখনো কোনো ধরন নেই। টিকেট সাজাতে ও সঠিক টিমে পাঠাতে কয়েকটি যোগ করুন (যেমন বিলিং, ডেলিভারি, "
+"টেকনিক্যাল)।"
 
 #: apps/automation/forms.py:55 apps/reports/builders.py:481 apps/tickets/forms.py:53
 #: templates/tickets/detail.html:82
@@ -5428,7 +5605,8 @@ msgstr "এখানে কোনো কথোপকথন নেই।"
 msgid "No critical alert is open"
 msgstr "কোনো গুরুতর সতর্কবার্তা খোলা নেই"
 
-#: templates/crm/accounts/form.html:29 templates/crm/contacts/form.html:34 templates/crm/settings/fields.html:14
+#: templates/crm/accounts/form.html:29 templates/crm/contacts/form.html:34
+#: templates/crm/settings/fields.html:14
 msgid "No custom fields yet."
 msgstr "এখনো কোনো কাস্টম ফিল্ড নেই।"
 
@@ -5666,9 +5844,11 @@ msgstr "এখানে কেউ নেই।"
 
 #: templates/root/companies/detail.html:353
 msgid ""
-"Nobody in this company can log in until you activate it. Incoming messages are still stored; nothing is "
-"sent."
-msgstr "আপনি চালু না করা পর্যন্ত এই কোম্পানির কেউ লগ ইন করতে পারবেন না। আসা মেসেজ জমা থাকবে; কিছু পাঠানো হবে না।"
+"Nobody in this company can log in until you activate it. Incoming messages are still stored; "
+"nothing is sent."
+msgstr ""
+"আপনি চালু না করা পর্যন্ত এই কোম্পানির কেউ লগ ইন করতে পারবেন না। আসা মেসেজ জমা থাকবে; কিছু পাঠানো "
+"হবে না।"
 
 #: apps/inbox/views.py:183 templates/company_admin/users/list.html:63
 msgid "Nobody matches."
@@ -5711,6 +5891,14 @@ msgstr "কিছু নেই।"
 #: apps/inbox/templatetags/inbox.py:145 apps/tickets/models.py:75
 msgid "Normal"
 msgstr "স্বাভাবিক"
+
+#: templates/channels/settings/form.html:25
+msgid ""
+"Not available yet: the platform team has to link its Meta app first (Root panel → Settings → Meta"
+" app)."
+msgstr ""
+"এখনো চালু হয়নি: আগে প্ল্যাটফর্ম টিমকে তাদের Meta অ্যাপ যুক্ত করতে হবে (রুট প্যানেল → সেটিংস → "
+"Meta অ্যাপ)।"
 
 #: templates/ops/system.html:55
 msgid "Not checked"
@@ -5757,6 +5945,10 @@ msgstr "ইমপোর্ট হয়নি"
 msgid "Not in your plan"
 msgstr "আপনার প্ল্যানে নেই"
 
+#: templates/root/settings.html:84
+msgid "Not linked"
+msgstr "যুক্ত নেই"
+
 #: apps/accounts/middleware.py:78
 msgid "Not possible while you are logged in as another user."
 msgstr "অন্য ইউজার হিসেবে লগ ইন থাকা অবস্থায় এটি সম্ভব নয়।"
@@ -5783,7 +5975,7 @@ msgid "Not sure it was sent: the sender stopped."
 msgstr "পাঠানো হয়েছে কিনা নিশ্চিত নয়: প্রেরক থেমে গেছে।"
 
 #: apps/billing/forms.py:58 apps/crm/forms.py:328 apps/crm/imports.py:51 apps/crm/models.py:376
-#: apps/root/forms.py:237 templates/root/companies/detail.html:193
+#: apps/root/forms.py:238 templates/root/companies/detail.html:193
 msgid "Note"
 msgstr "নোট"
 
@@ -5845,7 +6037,8 @@ msgid "Nothing was blocked."
 msgstr "কিছুই আটকানো হয়নি।"
 
 #: templates/crm/accounts/detail.html:61 templates/crm/contacts/detail.html:194
-#: templates/root/companies/detail.html:232 templates/sales/detail.html:116 templates/tickets/detail.html:173
+#: templates/root/companies/detail.html:232 templates/sales/detail.html:116
+#: templates/tickets/detail.html:173
 msgid "Nothing yet."
 msgstr "এখনো কিছু নেই।"
 
@@ -5864,7 +6057,8 @@ msgid "Now"
 msgstr "এখন"
 
 #: apps/crm/models.py:67 apps/reports/exports.py:87 templates/automation/menu_bot.html:30
-#: templates/billing/home.html:92 templates/root/billing/billing.html:44 templates/root/companies/detail.html:166
+#: templates/billing/home.html:92 templates/root/billing/billing.html:44
+#: templates/root/companies/detail.html:166
 msgid "Number"
 msgstr "সংখ্যা"
 
@@ -5889,8 +6083,9 @@ msgid "Of the questions sent"
 msgstr "পাঠানো প্রশ্নের মধ্যে"
 
 #: templates/accounts/profile.html:89 templates/api/webhook.html:22 templates/api/webhooks.html:32
-#: templates/automation/list.html:17 templates/automation/list.html:26 templates/automation/list.html:35
-#: templates/automation/list.html:44 templates/automation/list.html:63 templates/channels/settings/list.html:40
+#: templates/automation/list.html:17 templates/automation/list.html:26
+#: templates/automation/list.html:35 templates/automation/list.html:44
+#: templates/automation/list.html:63 templates/channels/settings/list.html:40
 #: templates/company_admin/teams/list.html:32
 msgid "Off"
 msgstr "বন্ধ"
@@ -5927,9 +6122,10 @@ msgstr "পুরোনোগুলো"
 msgid "Oman"
 msgstr "ওমান"
 
-#: apps/automation/forms.py:124 apps/root/forms.py:479 apps/root/forms.py:483 templates/accounts/profile.html:89
-#: templates/api/webhook.html:22 templates/api/webhooks.html:30 templates/automation/list.html:17
-#: templates/automation/list.html:26 templates/automation/list.html:35 templates/automation/list.html:63
+#: apps/automation/forms.py:124 apps/root/forms.py:487 apps/root/forms.py:491
+#: templates/accounts/profile.html:89 templates/api/webhook.html:22 templates/api/webhooks.html:30
+#: templates/automation/list.html:17 templates/automation/list.html:26
+#: templates/automation/list.html:35 templates/automation/list.html:63
 #: templates/company_admin/teams/list.html:32
 msgid "On"
 msgstr "চালু"
@@ -5952,11 +6148,15 @@ msgstr "ট্রায়ালে"
 
 #: templates/ops/system.html:146
 msgid ""
-"Once a month the newest backup is restored into a scratch database and every table is counted against it, "
-"so we know backups really work."
+"Once a month the newest backup is restored into a scratch database and every table is counted "
+"against it, so we know backups really work."
 msgstr ""
-"মাসে একবার নতুনতম ব্যাকআপ একটি অস্থায়ী ডেটাবেসে রিস্টোর করে প্রতিটি টেবিল মিলিয়ে দেখা হয়, যাতে জানা যায়"
-" ব্যাকআপ সত্যিই কাজ করে।"
+"মাসে একবার নতুনতম ব্যাকআপ একটি অস্থায়ী ডেটাবেসে রিস্টোর করে প্রতিটি টেবিল মিলিয়ে দেখা হয়, যাতে"
+" জানা যায় ব্যাকআপ সত্যিই কাজ করে।"
+
+#: templates/root/settings.html:81
+msgid "One app for the Messenger, WhatsApp and Instagram channels of every company."
+msgstr "সব কোম্পানির Messenger, WhatsApp আর Instagram চ্যানেলের জন্য একটিই অ্যাপ।"
 
 #: templates/campaigns/detail.html:75
 msgid "One message to you, filled in as for the first contact. It does not count in the report."
@@ -5971,7 +6171,7 @@ msgstr "তালিকার একটি"
 msgid "One per line, for {{1}}, {{2}}, ... of the template. {name} and {first_name} work here too."
 msgstr "টেমপ্লেটের {{1}}, {{2}}, ...-এর জন্য প্রতি লাইনে একটি। {name} ও {first_name} এখানেও কাজ করে।"
 
-#: apps/channels/forms.py:154
+#: apps/channels/forms.py:168
 msgid "One per line, without https://. Subdomains are included. Empty = any website."
 msgstr "প্রতি লাইনে একটি, https:// ছাড়া। সাবডোমেইনও অন্তর্ভুক্ত। খালি = যেকোনো ওয়েবসাইট।"
 
@@ -5983,21 +6183,22 @@ msgstr "প্রতি লাইনে একটি। শুধু “তা�
 msgid "One zip file with everything your company has here: yours to keep, or to move to another system."
 msgstr "এখানে আপনার কোম্পানির সবকিছু একটি zip ফাইলে: রেখে দিতে, বা অন্য সিস্টেমে নিয়ে যেতে।"
 
-#: apps/accounts/models.py:89 templates/partials/presence_row.html:15 templates/partials/topbar_items.html:67
+#: apps/accounts/models.py:89 templates/partials/presence_row.html:15
+#: templates/partials/topbar_items.html:67
 msgid "Online"
 msgstr "অনলাইন"
 
-#: templates/root/settings.html:112
+#: templates/root/settings.html:135
 msgid "Online payment"
 msgstr "অনলাইন পেমেন্ট"
 
 #: templates/billing/invoice.html:98
 msgid ""
-"Online payment is not set up yet. Pay by bank transfer or bKash and tell us; we record it and your plan "
-"starts at once."
+"Online payment is not set up yet. Pay by bank transfer or bKash and tell us; we record it and "
+"your plan starts at once."
 msgstr ""
-"অনলাইন পেমেন্ট এখনো চালু হয়নি। ব্যাংক ট্রান্সফার বা bKash-এ পাঠিয়ে আমাদের জানান; আমরা রেকর্ড করলেই আপনার "
-"প্ল্যান চালু হবে।"
+"অনলাইন পেমেন্ট এখনো চালু হয়নি। ব্যাংক ট্রান্সফার বা bKash-এ পাঠিয়ে আমাদের জানান; আমরা রেকর্ড "
+"করলেই আপনার প্ল্যান চালু হবে।"
 
 #: apps/core/audit.py:52
 msgid "Online payment started"
@@ -6018,7 +6219,9 @@ msgid "Only %(pct)s%% of the memory is available."
 msgstr "মেমরির মাত্র %(pct)s%% পাওয়া যাচ্ছে।"
 
 #: templates/channels/settings/detail.html:161
-msgid "Only a channel without conversations can be removed. Otherwise turn it off: its conversations stay readable."
+msgid ""
+"Only a channel without conversations can be removed. Otherwise turn it off: its conversations "
+"stay readable."
 msgstr "কথোপকথন নেই এমন চ্যানেলই শুধু সরানো যায়। নাহলে বন্ধ করুন: এর কথোপকথনগুলো পড়া যাবে।"
 
 #: apps/root/companies.py:382
@@ -6055,18 +6258,18 @@ msgstr "শুধু আমি"
 
 #: templates/automation/menu_bot.html:64
 msgid ""
-"Only new conversations that nobody has taken get the menu. The answer (“1”, or the name) sends the "
-"conversation to that team, and auto-assign picks a person. After two wrong answers the bot steps aside. "
-"Email never gets the menu."
+"Only new conversations that nobody has taken get the menu. The answer (“1”, or the name) sends "
+"the conversation to that team, and auto-assign picks a person. After two wrong answers the bot "
+"steps aside. Email never gets the menu."
 msgstr ""
-"শুধু নতুন কথোপকথন, যা কেউ নেয়নি, মেনু পায়। উত্তর (“1”, বা নাম) কথোপকথনটি সেই টিমে পাঠায়, আর অটো-অ্যাসাইন"
-" একজনকে বেছে নেয়। দুবার ভুল উত্তরের পর বট সরে দাঁড়ায়। ইমেইলে মেনু যায় না।"
+"শুধু নতুন কথোপকথন, যা কেউ নেয়নি, মেনু পায়। উত্তর (“1”, বা নাম) কথোপকথনটি সেই টিমে পাঠায়, আর "
+"অটো-অ্যাসাইন একজনকে বেছে নেয়। দুবার ভুল উত্তরের পর বট সরে দাঁড়ায়। ইমেইলে মেনু যায় না।"
 
 #: apps/inbox/forms.py:26
 msgid "Only people who are online and available"
 msgstr "শুধু যাঁরা অনলাইনে ও প্রস্তুত"
 
-#: apps/root/forms.py:91
+#: apps/root/forms.py:92
 msgid "Only root users see these."
 msgstr "এগুলো শুধু রুট ইউজাররা দেখেন।"
 
@@ -6105,8 +6308,9 @@ msgstr "শুধু আপনার টিম দেখবে।"
 
 #: apps/inbox/models.py:30 apps/sales/models.py:37 apps/sales/models.py:60 apps/tickets/models.py:68
 #: apps/tickets/views.py:157 templates/api/webhooks.html:34 templates/billing/partials/status.html:35
-#: templates/campaigns/list.html:44 templates/companies/dashboard.html:114 templates/crm/tasks/_row.html:12
-#: templates/ops/feedback_list.html:9 templates/ops/feedback_list.html:17 templates/root/companies/_row.html:14
+#: templates/campaigns/list.html:44 templates/companies/dashboard.html:114
+#: templates/crm/tasks/_row.html:12 templates/ops/feedback_list.html:9
+#: templates/ops/feedback_list.html:17 templates/root/companies/_row.html:14
 #: templates/sales/_row.html:9 templates/tickets/_row.html:15
 msgid "Open"
 msgstr "খুলুন"
@@ -6208,7 +6412,8 @@ msgstr "খোলার সময় ও ছুটির দিন"
 msgid "Opt-out"
 msgstr "অপ্ট-আউট"
 
-#: templates/campaigns/list.html:8 templates/campaigns/optouts.html:3 templates/campaigns/optouts.html:5
+#: templates/campaigns/list.html:8 templates/campaigns/optouts.html:3
+#: templates/campaigns/optouts.html:5
 msgid "Opt-outs"
 msgstr "অপ্ট-আউট"
 
@@ -6224,7 +6429,7 @@ msgstr "কমলা"
 msgid "Order"
 msgstr "ক্রম"
 
-#: apps/root/forms.py:290
+#: apps/root/forms.py:291
 msgid "Order in lists"
 msgstr "তালিকায় ক্রম"
 
@@ -6261,7 +6466,7 @@ msgstr "সময় পেরিয়েছে"
 msgid "Overview"
 msgstr "সারসংক্ষেপ"
 
-#: templates/root/settings.html:87
+#: templates/root/settings.html:110
 msgid "Own SMTP"
 msgstr "নিজস্ব SMTP"
 
@@ -6273,11 +6478,13 @@ msgstr "এই কোম্পানির নিজস্ব সীমা"
 #: apps/sales/forms.py:62 templates/accounts/profile.html:18 templates/companies/dashboard.html:25
 #: templates/company_admin/users/_row.html:9 templates/crm/accounts/detail.html:29
 #: templates/crm/accounts/detail.html:43 templates/crm/accounts/list.html:27
-#: templates/crm/contacts/detail.html:60 templates/crm/contacts/list.html:73 templates/crm/contacts/list.html:134
-#: templates/crm/contacts/list.html:165 templates/crm/contacts/merge.html:25 templates/layouts/panel.html:70
+#: templates/crm/contacts/detail.html:60 templates/crm/contacts/list.html:73
+#: templates/crm/contacts/list.html:134 templates/crm/contacts/list.html:165
+#: templates/crm/contacts/merge.html:25 templates/layouts/panel.html:70
 #: templates/partials/presence_row.html:11 templates/partials/topbar_items.html:50
-#: templates/root/companies/create.html:47 templates/root/companies/detail.html:121 templates/sales/board.html:34
-#: templates/sales/detail.html:64 templates/sales/list.html:43 templates/sales/list.html:63
+#: templates/root/companies/create.html:47 templates/root/companies/detail.html:121
+#: templates/sales/board.html:34 templates/sales/detail.html:64 templates/sales/list.html:43
+#: templates/sales/list.html:63
 msgid "Owner"
 msgstr "মালিক"
 
@@ -6304,13 +6511,13 @@ msgstr "মালিক: %(old)s → %(new)s"
 msgid "PDF"
 msgstr "PDF"
 
-#: apps/root/forms.py:493
+#: apps/root/forms.py:501
 msgid ""
-"PNG, JPG, WebP or GIF, at most 2 MB. Shown in the menu, on the login page and in emails. A square logo sits"
-" next to the name; a wide one can replace it (tick the box below)."
+"PNG, JPG, WebP or GIF, at most 2 MB. Shown in the menu, on the login page and in emails. A square"
+" logo sits next to the name; a wide one can replace it (tick the box below)."
 msgstr ""
-"PNG, JPG, WebP বা GIF, সর্বোচ্চ 2 MB। মেনুতে, লগইন পেজে ও ইমেইলে দেখানো হয়। বর্গাকার লোগো নামের পাশে বসে; "
-"চওড়া লোগো নামের জায়গা নিতে পারে (নিচের বক্সে টিক দিন)।"
+"PNG, JPG, WebP বা GIF, সর্বোচ্চ 2 MB। মেনুতে, লগইন পেজে ও ইমেইলে দেখানো হয়। বর্গাকার লোগো নামের "
+"পাশে বসে; চওড়া লোগো নামের জায়গা নিতে পারে (নিচের বক্সে টিক দিন)।"
 
 #: templates/emails/ops_report.html:6 templates/emails/ops_report.txt:5
 msgid "Page"
@@ -6329,13 +6536,13 @@ msgstr "পেজ অ্যাক্সেস টোকেন"
 msgid "Page expired"
 msgstr "পেজের মেয়াদ শেষ"
 
-#: apps/billing/models.py:59 apps/billing/models.py:113 apps/root/billing.py:23 apps/root/forms.py:229
+#: apps/billing/models.py:59 apps/billing/models.py:113 apps/root/billing.py:23 apps/root/forms.py:230
 #: templates/billing/invoice.html:49 templates/billing/invoice_print.html:36
 #: templates/billing/partials/invoice_badge.html:1 templates/root/billing/invoice.html:27
 msgid "Paid"
 msgstr "পেইড"
 
-#: apps/root/forms.py:70
+#: apps/root/forms.py:71
 msgid "Paid (active)"
 msgstr "পেইড (চালু)"
 
@@ -6352,7 +6559,7 @@ msgstr "পেইড সাবস্ক্রিপশন"
 msgid "Paid subscriptions running today"
 msgstr "আজ চালু থাকা পেইড সাবস্ক্রিপশন"
 
-#: apps/root/forms.py:76 templates/billing/partials/status.html:21
+#: apps/root/forms.py:77 templates/billing/partials/status.html:21
 msgid "Paid until"
 msgstr "পেইড যত দিন"
 
@@ -6361,7 +6568,7 @@ msgstr "পেইড যত দিন"
 msgid "Paid with"
 msgstr "যা দিয়ে পরিশোধ"
 
-#: apps/root/forms.py:233
+#: apps/root/forms.py:234
 msgid "Paid: empty = no end date."
 msgstr "পেইড: খালি = কোনো শেষ তারিখ নেই।"
 
@@ -6377,7 +6584,7 @@ msgstr "আংশিক সম্পন্ন"
 msgid "Passed"
 msgstr "পাস করেছে"
 
-#: apps/accounts/forms.py:15 apps/company_admin/forms.py:199 apps/root/forms.py:107
+#: apps/accounts/forms.py:15 apps/company_admin/forms.py:199 apps/root/forms.py:108
 #: templates/accounts/profile.html:80
 msgid "Password"
 msgstr "পাসওয়ার্ড"
@@ -6405,6 +6612,18 @@ msgstr "পাসওয়ার্ড, চ্যানেল টোকেন �
 #: apps/companies/models.py:192
 msgid "Past due"
 msgstr "বকেয়া"
+
+#: templates/partials/meta_app_values.html:15
+msgid ""
+"Paste both in the Meta app: Messenger API Settings → Configure webhooks, then click “Verify and "
+"save”."
+msgstr ""
+"দুটোই Meta অ্যাপে পেস্ট করুন: Messenger API Settings → Configure webhooks, তারপর “Verify and "
+"save” চাপুন।"
+
+#: templates/partials/meta_app_values.html:23
+msgid "Paste it in the Meta app: Facebook Login for Business → Settings → Valid OAuth Redirect URIs."
+msgstr "এটি Meta অ্যাপে পেস্ট করুন: Facebook Login for Business → Settings → Valid OAuth Redirect URIs।"
 
 #: templates/campaigns/detail.html:19
 msgid "Pause"
@@ -6458,7 +6677,8 @@ msgstr "পেমেন্ট পাওয়া গেছে। ধন্যব
 msgid "Payment recorded. %(company)s is paid until %(date)s."
 msgstr "পেমেন্ট রেকর্ড হয়েছে। %(company)s %(date)s পর্যন্ত পরিশোধিত।"
 
-#: templates/billing/home.html:114 templates/billing/invoice.html:113 templates/root/billing/invoice.html:47
+#: templates/billing/home.html:114 templates/billing/invoice.html:113
+#: templates/root/billing/invoice.html:47
 msgid "Payments"
 msgstr "পেমেন্ট"
 
@@ -6479,12 +6699,12 @@ msgid "People, invites, seats"
 msgstr "লোকজন, আমন্ত্রণ, সিট"
 
 #: apps/reports/forms.py:42 apps/reports/forms.py:108 templates/billing/invoice.html:50
-#: templates/billing/invoice_print.html:37 templates/emails/billing.html:25 templates/emails/billing.txt:12
-#: templates/root/billing/invoice.html:28
+#: templates/billing/invoice_print.html:37 templates/emails/billing.html:25
+#: templates/emails/billing.txt:12 templates/root/billing/invoice.html:28
 msgid "Period"
 msgstr "সময়কাল"
 
-#: apps/company_admin/forms.py:301 apps/root/forms.py:340 templates/company_admin/roles/list.html:14
+#: apps/company_admin/forms.py:301 apps/root/forms.py:341 templates/company_admin/roles/list.html:14
 msgid "Permissions"
 msgstr "পারমিশন"
 
@@ -6526,7 +6746,8 @@ msgstr "একটি পণ্য বেছে নিন বা নাম লি
 msgid "Pick a time"
 msgstr "সময় বেছে নিন"
 
-#: apps/core/menus.py:51 templates/ops/feedback_list.html:4 templates/ops/pilot.html:3 templates/ops/pilot.html:5
+#: apps/core/menus.py:51 templates/ops/feedback_list.html:4 templates/ops/pilot.html:3
+#: templates/ops/pilot.html:5
 msgid "Pilot"
 msgstr "পাইলট"
 
@@ -6555,12 +6776,13 @@ msgstr "পাইপলাইন"
 msgid "Pipelines"
 msgstr "পাইপলাইন"
 
-#: apps/billing/forms.py:28 apps/billing/forms.py:64 apps/root/forms.py:67 apps/root/forms.py:199
+#: apps/billing/forms.py:28 apps/billing/forms.py:64 apps/root/forms.py:68 apps/root/forms.py:200
 #: apps/root/reports.py:78 apps/root/reports.py:117 templates/billing/home.html:32
-#: templates/companies/dashboard.html:51 templates/emails/billing.html:24 templates/emails/billing.txt:11
-#: templates/root/companies/create.html:71 templates/root/companies/detail.html:57
-#: templates/root/companies/detail.html:193 templates/root/companies/list.html:35
-#: templates/root/companies/list.html:49 templates/root/plans/form.html:18
+#: templates/companies/dashboard.html:51 templates/emails/billing.html:24
+#: templates/emails/billing.txt:11 templates/root/companies/create.html:71
+#: templates/root/companies/detail.html:57 templates/root/companies/detail.html:193
+#: templates/root/companies/list.html:35 templates/root/companies/list.html:49
+#: templates/root/plans/form.html:18
 msgid "Plan"
 msgstr "প্ল্যান"
 
@@ -6609,8 +6831,8 @@ msgstr "প্ল্যানের সীমা"
 msgid "Plan, usage, invoices and payments"
 msgstr "প্ল্যান, ব্যবহার, ইনভয়েস ও পেমেন্ট"
 
-#: apps/core/menus.py:43 apps/root/forms.py:603 templates/root/plans/form.html:4 templates/root/plans/list.html:3
-#: templates/root/plans/list.html:5
+#: apps/core/menus.py:43 apps/root/forms.py:637 templates/root/plans/form.html:4
+#: templates/root/plans/list.html:3 templates/root/plans/list.html:5
 msgid "Plans"
 msgstr "প্ল্যান"
 
@@ -6618,7 +6840,8 @@ msgstr "প্ল্যান"
 msgid "Plans and billing"
 msgstr "প্ল্যান ও বিলিং"
 
-#: templates/layouts/root.html:10 templates/root/billing/billing.html:4 templates/root/reports/reports.html:4
+#: templates/layouts/root.html:10 templates/root/billing/billing.html:4
+#: templates/root/reports/reports.html:4
 msgid "Platform"
 msgstr "প্ল্যাটফর্ম"
 
@@ -6666,7 +6889,8 @@ msgstr "অনুগ্রহ করে আবার লগইন করুন�
 msgid "Please say in a few words what happened."
 msgstr "কী হয়েছে কয়েকটি কথায় বলুন।"
 
-#: templates/campaigns/detail.html:47 templates/channels/settings/detail.html:88 templates/root/settings.html:19
+#: templates/campaigns/detail.html:47 templates/channels/settings/detail.html:88
+#: templates/root/settings.html:19
 msgid "Preview"
 msgstr "প্রিভিউ"
 
@@ -6674,7 +6898,7 @@ msgstr "প্রিভিউ"
 msgid "Previous page"
 msgstr "আগের পাতা"
 
-#: apps/root/forms.py:235 apps/sales/forms.py:211 templates/root/companies/detail.html:193
+#: apps/root/forms.py:236 apps/sales/forms.py:211 templates/root/companies/detail.html:193
 #: templates/sales/settings/products.html:12
 msgid "Price"
 msgstr "দাম"
@@ -6683,11 +6907,11 @@ msgstr "দাম"
 msgid "Price (৳)"
 msgstr "দাম (৳)"
 
-#: apps/root/forms.py:288
+#: apps/root/forms.py:289
 msgid "Price a month"
 msgstr "মাসিক দাম"
 
-#: apps/root/forms.py:289
+#: apps/root/forms.py:290
 msgid "Price a year"
 msgstr "বার্ষিক দাম"
 
@@ -6699,15 +6923,16 @@ msgstr "একক দাম"
 msgid "Price per SMS part (for the cost shown before sending)"
 msgstr "প্রতি SMS অংশের দাম (পাঠানোর আগে খরচ দেখানোর জন্য)"
 
-#: templates/billing/invoice.html:8 templates/billing/invoice_print.html:9 templates/reports/print.html:21
-#: templates/root/billing/invoice.html:9
+#: templates/billing/invoice.html:8 templates/billing/invoice_print.html:9
+#: templates/reports/print.html:21 templates/root/billing/invoice.html:9
 msgid "Print"
 msgstr "প্রিন্ট"
 
-#: apps/automation/engine.py:117 apps/automation/forms.py:69 apps/crm/forms.py:288 apps/reports/builders.py:470
-#: apps/reports/builders.py:502 apps/tickets/forms.py:38 templates/crm/tasks/list.html:64
-#: templates/crm/tasks/list.html:90 templates/inbox/_header.html:62 templates/tickets/detail.html:72
-#: templates/tickets/list.html:53 templates/tickets/list.html:93 templates/tickets/settings/sla_form.html:16
+#: apps/automation/engine.py:117 apps/automation/forms.py:69 apps/crm/forms.py:288
+#: apps/reports/builders.py:470 apps/reports/builders.py:502 apps/tickets/forms.py:38
+#: templates/crm/tasks/list.html:64 templates/crm/tasks/list.html:90 templates/inbox/_header.html:62
+#: templates/tickets/detail.html:72 templates/tickets/list.html:53 templates/tickets/list.html:93
+#: templates/tickets/settings/sla_form.html:16
 msgid "Priority"
 msgstr "অগ্রাধিকার"
 
@@ -6748,8 +6973,8 @@ msgstr "পণ্য"
 msgid "Product or service"
 msgstr "পণ্য বা সেবা"
 
-#: apps/company_admin/views.py:113 templates/sales/detail.html:76 templates/sales/settings/products.html:3
-#: templates/sales/settings/products.html:4
+#: apps/company_admin/views.py:113 templates/sales/detail.html:76
+#: templates/sales/settings/products.html:3 templates/sales/settings/products.html:4
 msgid "Products"
 msgstr "পণ্য"
 
@@ -6871,12 +7096,13 @@ msgstr "রিয়েল-টাইম সংযোগ"
 msgid "Real-time test"
 msgstr "রিয়েল-টাইম পরীক্ষা"
 
-#: apps/reports/builders.py:710 apps/root/forms.py:258 templates/root/companies/detail.html:28
+#: apps/reports/builders.py:710 apps/root/forms.py:259 templates/root/companies/detail.html:28
 #: templates/root/companies/detail.html:354 templates/root/companies/detail.html:375
 msgid "Reason"
 msgstr "কারণ"
 
-#: apps/channels/models.py:123 apps/inbox/models.py:109 apps/inbox/models.py:131 apps/reports/builders.py:351
+#: apps/channels/models.py:123 apps/inbox/models.py:109 apps/inbox/models.py:131
+#: apps/reports/builders.py:351
 msgid "Received"
 msgstr "এসেছে"
 
@@ -6900,8 +7126,9 @@ msgstr "সাম্প্রতিক এক্সপোর্ট"
 msgid "Recent logins"
 msgstr "সাম্প্রতিক লগইন"
 
-#: templates/companies/dashboard.html:21 templates/companies/dashboard.html:90 templates/layouts/panel.html:114
-#: templates/ops/system.html:34 templates/partials/topbar_items.html:11 templates/root/dashboard.html:21
+#: templates/companies/dashboard.html:21 templates/companies/dashboard.html:90
+#: templates/layouts/panel.html:114 templates/ops/system.html:34
+#: templates/partials/topbar_items.html:11 templates/root/dashboard.html:21
 msgid "Reconnecting…"
 msgstr "আবার সংযোগ হচ্ছে…"
 
@@ -6911,8 +7138,12 @@ msgstr "পেমেন্ট রেকর্ড করুন"
 
 #: apps/billing/services.py:405
 #, python-format
-msgid "Record the full amount of the invoice (%(amount)s). For another price, cancel it and make a new invoice."
-msgstr "ইনভয়েসের পুরো টাকা (%(amount)s) রেকর্ড করুন। অন্য দামের জন্য এটি বাতিল করে নতুন ইনভয়েস তৈরি করুন।"
+msgid ""
+"Record the full amount of the invoice (%(amount)s). For another price, cancel it and make a new "
+"invoice."
+msgstr ""
+"ইনভয়েসের পুরো টাকা (%(amount)s) রেকর্ড করুন। অন্য দামের জন্য এটি বাতিল করে নতুন ইনভয়েস তৈরি "
+"করুন।"
 
 #: templates/root/billing/invoice.html:89
 msgid "Record the payment"
@@ -6958,8 +7189,8 @@ msgstr "রিমাইন্ডার: %(title)s"
 
 #: apps/inbox/views.py:184 templates/automation/form.html:72 templates/automation/form.html:116
 #: templates/automation/menu_bot.html:38 templates/channels/settings/detail.html:164
-#: templates/company_admin/hours.html:61 templates/crm/_activity.html:17 templates/crm/contacts/detail.html:160
-#: templates/sales/detail.html:87
+#: templates/company_admin/hours.html:61 templates/crm/_activity.html:17
+#: templates/crm/contacts/detail.html:160 templates/sales/detail.html:87
 msgid "Remove"
 msgstr "সরান"
 
@@ -6971,19 +7202,19 @@ msgstr "পাইলট থেকে সরান"
 msgid "Remove tags"
 msgstr "ট্যাগ সরান"
 
-#: apps/root/forms.py:421
+#: apps/root/forms.py:426
 msgid "Remove the logo"
 msgstr "লোগো সরান"
 
-#: apps/root/forms.py:420
+#: apps/root/forms.py:425
 msgid "Remove the saved SMS API key"
 msgstr "সেভ করা SMS API কী মুছুন"
 
-#: apps/root/forms.py:419
+#: apps/root/forms.py:424
 msgid "Remove the saved SMTP password"
 msgstr "সেভ করা SMTP পাসওয়ার্ড মুছুন"
 
-#: apps/root/forms.py:422
+#: apps/root/forms.py:427
 msgid "Remove the tab icon"
 msgstr "ট্যাবের আইকন সরান"
 
@@ -7028,7 +7259,8 @@ msgstr "সরানো হয়েছে।"
 msgid "Renew"
 msgstr "নবায়ন"
 
-#: apps/billing/context_processors.py:40 templates/emails/billing.html:16 templates/emails/billing.html:20
+#: apps/billing/context_processors.py:40 templates/emails/billing.html:16
+#: templates/emails/billing.html:20
 msgid "Renew now"
 msgstr "এখন নবায়ন করুন"
 
@@ -7126,9 +7358,9 @@ msgid "Reported"
 msgstr "জানানো হয়েছে"
 
 #: apps/core/menus.py:45 apps/core/menus.py:64 apps/rbac/permissions.py:67 apps/rbac/permissions.py:68
-#: apps/rbac/permissions.py:69 templates/reports/partials/dashboard_card.html:6 templates/reports/report.html:3
-#: templates/reports/report.html:4 templates/reports/report.html:15 templates/root/reports/reports.html:3
-#: templates/root/reports/reports.html:5
+#: apps/rbac/permissions.py:69 templates/reports/partials/dashboard_card.html:6
+#: templates/reports/report.html:3 templates/reports/report.html:4 templates/reports/report.html:15
+#: templates/root/reports/reports.html:3 templates/root/reports/reports.html:5
 msgid "Reports"
 msgstr "রিপোর্ট"
 
@@ -7137,7 +7369,7 @@ msgstr "রিপোর্ট"
 msgid "Request from %(name)s"
 msgstr "%(name)s-এর অনুরোধ"
 
-#: apps/channels/forms.py:192
+#: apps/channels/forms.py:206
 msgid "Required"
 msgstr "বাধ্যতামূলক"
 
@@ -7161,9 +7393,10 @@ msgstr "যত ঘণ্টা কেউ না লিখলে কথোপক�
 msgid "Resolve the conversation"
 msgstr "কথোপকথন সমাধান করুন"
 
-#: apps/inbox/models.py:33 apps/reports/builders.py:150 apps/reports/builders.py:251 apps/reports/builders.py:275
-#: apps/reports/builders.py:305 apps/reports/builders.py:318 apps/reports/builders.py:344
-#: apps/reports/builders.py:409 apps/reports/builders.py:460 apps/reports/views.py:166 apps/tickets/models.py:70
+#: apps/inbox/models.py:33 apps/reports/builders.py:150 apps/reports/builders.py:251
+#: apps/reports/builders.py:275 apps/reports/builders.py:305 apps/reports/builders.py:318
+#: apps/reports/builders.py:344 apps/reports/builders.py:409 apps/reports/builders.py:460
+#: apps/reports/views.py:166 apps/tickets/models.py:70
 msgid "Resolved"
 msgstr "সমাধান হয়েছে"
 
@@ -7200,7 +7433,8 @@ msgstr "হাতে রিস্টোর মহড়া শুরু কর�
 msgid "Restore drills"
 msgstr "রিস্টোর মহড়া"
 
-#: templates/api/partials/delivery.html:7 templates/api/webhook.html:75 templates/automation/log.html:11
+#: templates/api/partials/delivery.html:7 templates/api/webhook.html:75
+#: templates/automation/log.html:11
 msgid "Result"
 msgstr "ফলাফল"
 
@@ -7251,7 +7485,8 @@ msgstr "রোল"
 msgid "Roles"
 msgstr "রোল"
 
-#: apps/accounts/models.py:80 templates/root/_audit_row.html:11 templates/root/companies/detail.html:285
+#: apps/accounts/models.py:80 templates/root/_audit_row.html:11
+#: templates/root/companies/detail.html:285
 msgid "Root"
 msgstr "রুট"
 
@@ -7259,7 +7494,7 @@ msgstr "রুট"
 msgid "Root dashboard"
 msgstr "রুট ড্যাশবোর্ড"
 
-#: apps/root/forms.py:88 apps/root/forms.py:182 templates/root/companies/detail.html:269
+#: apps/root/forms.py:89 apps/root/forms.py:183 templates/root/companies/detail.html:269
 msgid "Root notes"
 msgstr "রুট নোট"
 
@@ -7270,7 +7505,7 @@ msgstr "রুট নোট"
 msgid "Root panel"
 msgstr "রুট প্যানেল"
 
-#: apps/root/forms.py:320 templates/root/staff/list.html:17
+#: apps/root/forms.py:321 templates/root/staff/list.html:17
 msgid "Root role"
 msgstr "রুট রোল"
 
@@ -7286,12 +7521,12 @@ msgstr "রুট রোল তৈরি হয়েছে"
 msgid "Root role deleted"
 msgstr "রুট রোল মুছে ফেলা হয়েছে"
 
-#: apps/root/forms.py:608 templates/root/staff/_tabs.html:4 templates/root/staff/role_form.html:4
+#: apps/root/forms.py:642 templates/root/staff/_tabs.html:4 templates/root/staff/role_form.html:4
 #: templates/root/staff/roles.html:3 templates/root/staff/roles.html:5
 msgid "Root roles"
 msgstr "রুট রোল"
 
-#: apps/core/menus.py:46 apps/root/forms.py:607 templates/root/staff/_tabs.html:3
+#: apps/core/menus.py:46 apps/root/forms.py:641 templates/root/staff/_tabs.html:3
 #: templates/root/staff/form.html:4 templates/root/staff/list.html:3 templates/root/staff/list.html:5
 msgid "Root staff"
 msgstr "রুট স্টাফ"
@@ -7346,7 +7581,9 @@ msgid "Rules for everyone"
 msgstr "সবার জন্য নিয়ম"
 
 #: templates/automation/list.html:104
-msgid "Rules run from top to bottom within each “when”. A rule changed by another rule does not start a new round."
+msgid ""
+"Rules run from top to bottom within each “when”. A rule changed by another rule does not start a "
+"new round."
 msgstr "প্রতিটি “কখন”-এর ভেতরে নিয়মগুলো ওপর থেকে নিচে চলে। এক নিয়মের করা পরিবর্তনে আরেক দফা শুরু হয় না।"
 
 #: templates/ops/system.html:10
@@ -7399,7 +7636,7 @@ msgstr "SLA পলিসি"
 msgid "SMS"
 msgstr "SMS"
 
-#: apps/root/forms.py:475
+#: apps/root/forms.py:482
 msgid "SMS API URL"
 msgstr "SMS API URL"
 
@@ -7407,24 +7644,24 @@ msgstr "SMS API URL"
 msgid "SMS API address"
 msgstr "SMS API-র ঠিকানা"
 
-#: apps/root/forms.py:401
+#: apps/root/forms.py:403
 msgid "SMS API key"
 msgstr "SMS API কী"
 
-#: apps/channels/settings_views.py:293
+#: apps/channels/settings_views.py:353
 #, python-format
 msgid "SMS balance: %(balance)s"
 msgstr "SMS ব্যালান্স: %(balance)s"
 
-#: apps/root/forms.py:476
+#: apps/root/forms.py:483
 msgid "SMS sender ID"
 msgstr "SMS প্রেরক আইডি"
 
-#: apps/channels/forms.py:49 apps/root/forms.py:395
+#: apps/channels/forms.py:49 apps/root/forms.py:397
 msgid "SMTP password"
 msgstr "SMTP পাসওয়ার্ড"
 
-#: apps/channels/forms.py:46 apps/root/forms.py:471
+#: apps/channels/forms.py:46 apps/root/forms.py:478
 msgid "SMTP port"
 msgstr "SMTP পোর্ট"
 
@@ -7432,7 +7669,7 @@ msgstr "SMTP পোর্ট"
 msgid "SMTP security"
 msgstr "SMTP নিরাপত্তা"
 
-#: apps/channels/forms.py:45 apps/root/forms.py:470
+#: apps/channels/forms.py:45 apps/root/forms.py:477
 msgid "SMTP server"
 msgstr "SMTP সার্ভার"
 
@@ -7440,7 +7677,7 @@ msgstr "SMTP সার্ভার"
 msgid "SMTP user name"
 msgstr "SMTP ইউজার নেম"
 
-#: apps/root/forms.py:472
+#: apps/root/forms.py:479
 msgid "SMTP username"
 msgstr "SMTP ইউজারনেম"
 
@@ -7460,11 +7697,11 @@ msgstr "SSLCommerz-এ পৌঁছানো যায়নি। আবার 
 msgid "SSLCommerz did not start the payment."
 msgstr "SSLCommerz পেমেন্ট শুরু করেনি।"
 
-#: apps/root/forms.py:485
+#: apps/root/forms.py:493
 msgid "SSLCommerz store ID"
 msgstr "SSLCommerz স্টোর আইডি"
 
-#: apps/root/forms.py:415
+#: apps/root/forms.py:420
 msgid "SSLCommerz store password"
 msgstr "SSLCommerz স্টোর পাসওয়ার্ড"
 
@@ -7519,14 +7756,15 @@ msgstr "অন্য কন্টাক্টের সাথে একই ন�
 
 #: templates/root/billing/invoice_form.html:36
 msgid ""
-"Same plan while paid: the new period starts when the current one ends. Another plan: it starts when paid, "
-"and the unused part of what was paid is taken off. The company sees and pays the invoice under Settings → "
-"Billing."
+"Same plan while paid: the new period starts when the current one ends. Another plan: it starts "
+"when paid, and the unused part of what was paid is taken off. The company sees and pays the "
+"invoice under Settings → Billing."
 msgstr ""
-"একই প্ল্যান (পরিশোধিত থাকা অবস্থায়): চলতি সময় শেষ হলে নতুন সময় শুরু হয়। অন্য প্ল্যান: পরিশোধ হলেই শুরু "
-"হয়, আর আগের পরিশোধের অব্যবহৃত অংশ বাদ যায়। কোম্পানি সেটিংস → বিলিং-এ ইনভয়েস দেখে পরিশোধ করে।"
+"একই প্ল্যান (পরিশোধিত থাকা অবস্থায়): চলতি সময় শেষ হলে নতুন সময় শুরু হয়। অন্য প্ল্যান: পরিশোধ "
+"হলেই শুরু হয়, আর আগের পরিশোধের অব্যবহৃত অংশ বাদ যায়। কোম্পানি সেটিংস → বিলিং-এ ইনভয়েস দেখে "
+"পরিশোধ করে।"
 
-#: apps/root/forms.py:480 apps/root/forms.py:484
+#: apps/root/forms.py:488 apps/root/forms.py:492
 msgid "Sandbox"
 msgstr "স্যান্ডবক্স"
 
@@ -7543,18 +7781,19 @@ msgstr "শনিবার"
 msgid "Saudi Arabia"
 msgstr "সৌদি আরব"
 
-#: templates/accounts/profile.html:69 templates/accounts/profile.html:141 templates/api/webhook_form.html:42
-#: templates/automation/form.html:134 templates/automation/menu_bot.html:52
-#: templates/channels/settings/detail.html:105 templates/channels/settings/detail.html:128
-#: templates/company_admin/company.html:39 templates/company_admin/hours.html:67
-#: templates/company_admin/roles/form.html:42 templates/company_admin/teams/form.html:19
-#: templates/company_admin/users/form.html:44 templates/crm/accounts/form.html:34
-#: templates/crm/contacts/detail.html:223 templates/crm/contacts/form.html:40
-#: templates/crm/settings/field_form.html:22 templates/crm/settings/tag_form.html:31
-#: templates/crm/tasks/form.html:42 templates/inbox/settings/canned_form.html:20
-#: templates/inbox/settings/inbox.html:25 templates/root/companies/form.html:18
-#: templates/root/companies/plan.html:44 templates/root/companies/subscription.html:53
-#: templates/root/plans/form.html:56 templates/root/staff/form.html:22 templates/root/staff/role_form.html:28
+#: templates/accounts/profile.html:69 templates/accounts/profile.html:141
+#: templates/api/webhook_form.html:42 templates/automation/form.html:134
+#: templates/automation/menu_bot.html:52 templates/channels/settings/detail.html:105
+#: templates/channels/settings/detail.html:128 templates/company_admin/company.html:39
+#: templates/company_admin/hours.html:67 templates/company_admin/roles/form.html:42
+#: templates/company_admin/teams/form.html:19 templates/company_admin/users/form.html:44
+#: templates/crm/accounts/form.html:34 templates/crm/contacts/detail.html:223
+#: templates/crm/contacts/form.html:40 templates/crm/settings/field_form.html:22
+#: templates/crm/settings/tag_form.html:31 templates/crm/tasks/form.html:42
+#: templates/inbox/settings/canned_form.html:20 templates/inbox/settings/inbox.html:25
+#: templates/root/companies/form.html:18 templates/root/companies/plan.html:44
+#: templates/root/companies/subscription.html:53 templates/root/plans/form.html:56
+#: templates/root/staff/form.html:22 templates/root/staff/role_form.html:28
 #: templates/sales/form.html:25 templates/sales/settings/pipeline_form.html:17
 #: templates/sales/settings/pipeline_form.html:38 templates/sales/settings/product_form.html:20
 #: templates/tickets/form.html:23 templates/tickets/settings/category_form.html:19
@@ -7574,7 +7813,7 @@ msgstr "সংরক্ষণ করে প্রিভিউ দেখুন"
 msgid "Save and tell the reporter"
 msgstr "সেভ করে যিনি জানিয়েছেন তাকে বলুন"
 
-#: templates/root/settings.html:104
+#: templates/root/settings.html:127
 #, python-format
 msgid "Save first, then send a test to %(email)s."
 msgstr "আগে সেভ করুন, তারপর %(email)s-এ একটি টেস্ট পাঠান।"
@@ -7583,7 +7822,7 @@ msgstr "আগে সেভ করুন, তারপর %(email)s-এ এক�
 msgid "Save new password"
 msgstr "নতুন পাসওয়ার্ড সংরক্ষণ"
 
-#: templates/root/settings.html:149
+#: templates/root/settings.html:172
 msgid "Save settings"
 msgstr "সেটিংস সেভ করুন"
 
@@ -7623,7 +7862,7 @@ msgstr "সংরক্ষিত ভিউ"
 msgid "Saved views"
 msgstr "সংরক্ষিত ভিউ"
 
-#: apps/channels/settings_views.py:180 apps/company_admin/users.py:185 apps/crm/views.py:495
+#: apps/channels/settings_views.py:239 apps/company_admin/users.py:185 apps/crm/views.py:495
 #: apps/root/staff.py:107
 msgid "Saved."
 msgstr "সেভ হয়েছে।"
@@ -7633,7 +7872,7 @@ msgstr "সেভ হয়েছে।"
 msgid "Saved. %(n)s other contacts have the same mobile number or email; see Duplicates to merge them."
 msgstr "সংরক্ষণ হয়েছে। আরও %(n)sটি কন্টাক্টের মোবাইল নম্বর বা ইমেইল একই; একত্র করতে ডুপ্লিকেট দেখুন।"
 
-#: apps/channels/forms.py:112 apps/root/forms.py:519
+#: apps/channels/forms.py:116 apps/root/forms.py:528
 msgid "Saved. Leave empty to keep it."
 msgstr "সেভ করা আছে। রাখতে চাইলে খালি রাখুন।"
 
@@ -7641,7 +7880,7 @@ msgstr "সেভ করা আছে। রাখতে চাইলে খা�
 msgid "Saved. The reporter is told."
 msgstr "সেভ হয়েছে। যিনি জানিয়েছেন তাকে বলা হয়েছে।"
 
-#: templates/channels/settings/form.html:17
+#: templates/channels/settings/form.html:42
 msgid "Saving connects the bot: messages to it arrive in the inbox at once."
 msgstr "সেভ করলেই বট যুক্ত হয়: এতে আসা মেসেজ সঙ্গে সঙ্গে ইনবক্সে আসে।"
 
@@ -7673,12 +7912,13 @@ msgstr "সময় ঠিক করা"
 msgid "Scripts or frames a browser refused on our pages (last 7 days)."
 msgstr "আমাদের পেজে ব্রাউজার যেসব স্ক্রিপ্ট বা ফ্রেম ফিরিয়ে দিয়েছে (গত ৭ দিন)।"
 
-#: apps/core/templatetags/ui.py:109 apps/root/forms.py:614 templates/automation/log.html:8
+#: apps/core/templatetags/ui.py:109 apps/root/forms.py:648 templates/automation/log.html:8
 #: templates/campaigns/detail.html:160 templates/campaigns/optouts.html:9
 #: templates/company_admin/users/list.html:43 templates/crm/accounts/list.html:16
 #: templates/crm/contacts/list.html:69 templates/crm/tasks/list.html:60 templates/inbox/inbox.html:30
-#: templates/root/audit_log.html:12 templates/root/companies/list.html:31 templates/root/reports/reports.html:27
-#: templates/sales/board.html:29 templates/sales/list.html:24 templates/tickets/list.html:49
+#: templates/root/audit_log.html:12 templates/root/companies/list.html:31
+#: templates/root/reports/reports.html:27 templates/sales/board.html:29 templates/sales/list.html:24
+#: templates/tickets/list.html:49
 msgid "Search"
 msgstr "খুঁজুন"
 
@@ -7771,12 +8011,13 @@ msgstr "সব বেছে নিন"
 msgid "Select every contact on this page"
 msgstr "এই পাতার সব কন্টাক্ট বেছে নিন"
 
-#: apps/channels/widget_views.py:98 templates/campaigns/detail.html:103 templates/inbox/_composer.html:59
-#: templates/inbox/_new_modal.html:62 templates/ops/report_modal.html:35 templates/tickets/csat.html:35
+#: apps/channels/widget_views.py:98 templates/campaigns/detail.html:103
+#: templates/inbox/_composer.html:59 templates/inbox/_new_modal.html:62
+#: templates/ops/report_modal.html:35 templates/tickets/csat.html:35
 msgid "Send"
 msgstr "পাঠান"
 
-#: apps/channels/settings_views.py:28
+#: apps/channels/settings_views.py:29
 msgid "Send SMS from the inbox with your SMS account (sms_server API key)."
 msgstr "আপনার SMS অ্যাকাউন্ট দিয়ে ইনবক্স থেকে SMS পাঠান (sms_server API কী)।"
 
@@ -7805,7 +8046,7 @@ msgstr "আবার পাঠান"
 msgid "Send an API key: Authorization: Bearer <key>"
 msgstr "একটি API কী পাঠান: Authorization: Bearer <key>"
 
-#: apps/company_admin/forms.py:192 apps/root/forms.py:100
+#: apps/company_admin/forms.py:192 apps/root/forms.py:101
 msgid "Send an invite link to choose a password (recommended)"
 msgstr "পাসওয়ার্ড বেছে নেওয়ার আমন্ত্রণ লিংক পাঠান (প্রস্তাবিত)"
 
@@ -7817,7 +8058,7 @@ msgstr "পাঠানোর সময়"
 msgid "Send campaigns"
 msgstr "ক্যাম্পেইন পাঠানো"
 
-#: apps/root/forms.py:474
+#: apps/root/forms.py:481
 msgid "Send emails from"
 msgstr "যে ঠিকানা থেকে ইমেইল যাবে"
 
@@ -7849,7 +8090,7 @@ msgstr "এখনই পাঠান"
 msgid "Send test"
 msgstr "টেস্ট পাঠান"
 
-#: templates/root/settings.html:105
+#: templates/root/settings.html:128
 msgid "Send test email"
 msgstr "টেস্ট ইমেইল পাঠান"
 
@@ -7857,7 +8098,7 @@ msgstr "টেস্ট ইমেইল পাঠান"
 msgid "Send the key as: Authorization: Bearer <key>"
 msgstr "কী এভাবে পাঠান: Authorization: Bearer <key>"
 
-#: apps/root/forms.py:112
+#: apps/root/forms.py:113
 msgid "Send the welcome email now"
 msgstr "এখনই স্বাগত ইমেইল পাঠান"
 
@@ -7880,8 +8121,8 @@ msgstr "একটি টিমে পাঠান"
 msgid "Sender ID"
 msgstr "সেন্ডার আইডি"
 
-#: apps/api/models.py:93 apps/campaigns/models.py:21 apps/campaigns/models.py:115 apps/inbox/models.py:132
-#: apps/inbox/templatetags/inbox.py:12
+#: apps/api/models.py:93 apps/campaigns/models.py:21 apps/campaigns/models.py:115
+#: apps/inbox/models.py:132 apps/inbox/templatetags/inbox.py:12
 msgid "Sending"
 msgstr "পাঠানো হচ্ছে"
 
@@ -7893,10 +8134,10 @@ msgstr "পাঠানো (SMTP)"
 msgid "Sending…"
 msgstr "পাঠানো হচ্ছে…"
 
-#: apps/campaigns/models.py:23 apps/campaigns/models.py:116 apps/inbox/models.py:110 apps/inbox/models.py:133
-#: apps/inbox/templatetags/inbox.py:13 apps/reports/builders.py:726 apps/reports/builders.py:745
-#: apps/reports/builders.py:794 templates/campaigns/detail.html:144 templates/campaigns/detail.html:165
-#: templates/campaigns/list.html:22
+#: apps/campaigns/models.py:23 apps/campaigns/models.py:116 apps/inbox/models.py:110
+#: apps/inbox/models.py:133 apps/inbox/templatetags/inbox.py:13 apps/reports/builders.py:726
+#: apps/reports/builders.py:745 apps/reports/builders.py:794 templates/campaigns/detail.html:144
+#: templates/campaigns/detail.html:165 templates/campaigns/list.html:22
 msgid "Sent"
 msgstr "পাঠানো হয়েছে"
 
@@ -7910,11 +8151,11 @@ msgstr "অন্য জায়গা থেকে পাঠানো"
 
 #: apps/inbox/forms.py:48
 msgid ""
-"Sent once (every 12 hours at most) when a customer writes outside business hours. Not for email. Empty = "
-"none."
+"Sent once (every 12 hours at most) when a customer writes outside business hours. Not for email. "
+"Empty = none."
 msgstr ""
-"অফিস সময়ের বাইরে গ্রাহক লিখলে একবার পাঠানো হয় (১২ ঘণ্টায় সর্বোচ্চ একবার)। ইমেইলের জন্য নয়। খালি = কিছু "
-"না।"
+"অফিস সময়ের বাইরে গ্রাহক লিখলে একবার পাঠানো হয় (১২ ঘণ্টায় সর্বোচ্চ একবার)। ইমেইলের জন্য নয়। "
+"খালি = কিছু না।"
 
 #: templates/campaigns/detail.html:165
 msgid "Sent to"
@@ -7926,17 +8167,17 @@ msgstr "কাজের সময়ে নতুন কথোপকথনে �
 
 #: apps/inbox/forms.py:44
 msgid ""
-"Sent to the first message of a new conversation inside business hours (the away message covers the rest). "
-"Not for email. Empty = none."
+"Sent to the first message of a new conversation inside business hours (the away message covers "
+"the rest). Not for email. Empty = none."
 msgstr ""
-"কাজের সময়ের ভেতরে নতুন কথোপকথনের প্রথম মেসেজে পাঠানো হয় (বাকি সময় অনুপস্থিতির মেসেজ যায়)। ইমেইলে নয়। "
-"খালি = কিছুই না।"
+"কাজের সময়ের ভেতরে নতুন কথোপকথনের প্রথম মেসেজে পাঠানো হয় (বাকি সময় অনুপস্থিতির মেসেজ যায়)। "
+"ইমেইলে নয়। খালি = কিছুই না।"
 
 #: templates/automation/list.html:36
 msgid "Sent when customers write after hours."
 msgstr "কাজের সময়ের পরে গ্রাহক লিখলে পাঠানো হয়।"
 
-#: templates/root/settings.html:87
+#: templates/root/settings.html:110
 msgid "Server setting"
 msgstr "সার্ভারের সেটিং"
 
@@ -7944,7 +8185,7 @@ msgstr "সার্ভারের সেটিং"
 msgid "Set BACKUP_ENCRYPTION_KEY first: backups are never stored unencrypted."
 msgstr "আগে BACKUP_ENCRYPTION_KEY সেট করুন: ব্যাকআপ কখনো এনক্রিপ্ট ছাড়া রাখা হয় না।"
 
-#: apps/company_admin/forms.py:193 apps/root/forms.py:101
+#: apps/company_admin/forms.py:193 apps/root/forms.py:102
 msgid "Set a password now (they must change it at first login)"
 msgstr "এখনই পাসওয়ার্ড দিন (প্রথম লগ ইনে বদলাতে হবে)"
 
@@ -7976,9 +8217,10 @@ msgstr "টু-ফ্যাক্টর লগইন চালু করুন"
 #: apps/rbac/permissions.py:72 apps/rbac/permissions.py:73 apps/rbac/permissions.py:74
 #: apps/rbac/permissions.py:75 apps/rbac/permissions.py:76 apps/rbac/permissions.py:77
 #: apps/rbac/permissions.py:78 apps/rbac/permissions.py:79 apps/rbac/permissions.py:83
-#: apps/rbac/permissions.py:86 apps/rbac/permissions.py:87 apps/rbac/permissions.py:88 apps/root/forms.py:609
-#: templates/billing/_layout.html:3 templates/billing/_layout.html:8 templates/channels/settings/list.html:43
-#: templates/company_admin/_layout.html:3 templates/company_admin/_layout.html:7 templates/root/settings.html:3
+#: apps/rbac/permissions.py:86 apps/rbac/permissions.py:87 apps/rbac/permissions.py:88
+#: apps/root/forms.py:643 templates/billing/_layout.html:3 templates/billing/_layout.html:8
+#: templates/channels/settings/list.html:43 templates/company_admin/_layout.html:3
+#: templates/company_admin/_layout.html:7 templates/root/settings.html:3
 msgid "Settings"
 msgstr "সেটিংস"
 
@@ -7990,11 +8232,11 @@ msgstr "তীক্ষ্ণ"
 msgid "Short description"
 msgstr "সংক্ষিপ্ত বিবরণ"
 
-#: apps/root/forms.py:53 apps/root/forms.py:175
+#: apps/root/forms.py:54 apps/root/forms.py:176
 msgid "Short name"
 msgstr "ছোট নাম"
 
-#: apps/root/forms.py:294
+#: apps/root/forms.py:295
 msgid "Short unique name, e.g. growth. It cannot be changed later."
 msgstr "ছোট ও অনন্য নাম, যেমন growth। পরে বদলানো যাবে না।"
 
@@ -8027,11 +8269,11 @@ msgstr "পাসওয়ার্ড দেখান বা লুকান"
 msgid "Show the full email"
 msgstr "পুরো ইমেইল দেখুন"
 
-#: apps/channels/forms.py:181
+#: apps/channels/forms.py:195
 msgid "Show who is answering"
 msgstr "কে উত্তর দিচ্ছেন দেখান"
 
-#: apps/root/forms.py:490
+#: apps/root/forms.py:498
 msgid "Shown in the menu, page titles and emails. Empty = the name in the server settings."
 msgstr "মেনু, পাতার শিরোনাম ও ইমেইলে দেখানো হয়। খালি = সার্ভার সেটিংসের নাম।"
 
@@ -8100,8 +8342,8 @@ msgstr "সোশ্যাল মেসেজিং"
 msgid "Solve by"
 msgstr "সমাধানের সময়সীমা"
 
-#: apps/tickets/forms.py:150 apps/tickets/views.py:160 apps/tickets/views.py:246 templates/tickets/detail.html:16
-#: templates/tickets/detail.html:123
+#: apps/tickets/forms.py:150 apps/tickets/views.py:160 apps/tickets/views.py:246
+#: templates/tickets/detail.html:16 templates/tickets/detail.html:123
 msgid "Solved"
 msgstr "সমাধান হয়েছে"
 
@@ -8178,7 +8420,7 @@ msgstr "ধাপ: %(old)s → %(new)s"
 msgid "Stages"
 msgstr "ধাপ"
 
-#: apps/root/forms.py:69
+#: apps/root/forms.py:70
 msgid "Start as"
 msgstr "যেভাবে শুরু"
 
@@ -8225,17 +8467,19 @@ msgstr "পরিশোধ হলেই শুরু হবে। আগে য�
 msgid "Starts on %(date)s, when the period you have paid for ends. Nothing changes until then."
 msgstr "%(date)s তারিখে শুরু হবে, যখন আপনার পরিশোধিত সময় শেষ হবে। ততদিন কিছুই বদলাবে না।"
 
-#: apps/ops/feedback_views.py:40 apps/reports/builders.py:793 apps/root/reports.py:88 apps/root/reports.py:118
-#: templates/api/keys.html:70 templates/api/webhooks.html:15 templates/billing/home.html:92
-#: templates/billing/home.html:117 templates/campaigns/detail.html:165 templates/campaigns/list.html:21
-#: templates/channels/settings/detail.html:142 templates/channels/settings/list.html:24
-#: templates/company_admin/users/list.html:69 templates/crm/imports/list.html:31 templates/inbox/inbox.html:33
-#: templates/ops/company_data.html:53 templates/ops/feedback_list.html:22 templates/ops/system.html:109
+#: apps/ops/feedback_views.py:40 apps/reports/builders.py:793 apps/root/reports.py:88
+#: apps/root/reports.py:118 templates/api/keys.html:70 templates/api/webhooks.html:15
+#: templates/billing/home.html:92 templates/billing/home.html:117 templates/campaigns/detail.html:165
+#: templates/campaigns/list.html:21 templates/channels/settings/detail.html:142
+#: templates/channels/settings/list.html:24 templates/company_admin/users/list.html:69
+#: templates/crm/imports/list.html:31 templates/inbox/inbox.html:33 templates/ops/company_data.html:53
+#: templates/ops/feedback_list.html:22 templates/ops/system.html:109
 #: templates/root/billing/billing.html:35 templates/root/billing/billing.html:44
 #: templates/root/billing/billing.html:66 templates/root/billing/invoice.html:50
 #: templates/root/companies/detail.html:108 templates/root/companies/detail.html:166
-#: templates/root/companies/list.html:50 templates/root/reports/reports.html:37 templates/root/staff/list.html:18
-#: templates/sales/list.html:28 templates/sales/settings/products.html:12 templates/tickets/detail.html:64
+#: templates/root/companies/list.html:50 templates/root/reports/reports.html:37
+#: templates/root/staff/list.html:18 templates/sales/list.html:28
+#: templates/sales/settings/products.html:12 templates/tickets/detail.html:64
 #: templates/tickets/list.html:38 templates/tickets/list.html:94
 msgid "Status"
 msgstr "অবস্থা"
@@ -8275,7 +8519,9 @@ msgstr "বিষয়"
 
 #: templates/channels/settings/detail.html:124
 msgid "Subscribe to: messages, message_echoes, message_deliveries, message_reads, messaging_postbacks."
-msgstr "সাবস্ক্রাইব করুন: messages, message_echoes, message_deliveries, message_reads, messaging_postbacks।"
+msgstr ""
+"সাবস্ক্রাইব করুন: messages, message_echoes, message_deliveries, message_reads, "
+"messaging_postbacks।"
 
 #: templates/channels/settings/detail.html:124
 msgid "Subscribe to: messages."
@@ -8324,11 +8570,11 @@ msgstr "সুপার অ্যাডমিনের সব সময় স�
 msgid "Support"
 msgstr "সাপোর্ট"
 
-#: apps/root/forms.py:468
+#: apps/root/forms.py:475
 msgid "Support email"
 msgstr "সাপোর্ট ইমেইল"
 
-#: apps/root/forms.py:469
+#: apps/root/forms.py:476
 msgid "Support phone"
 msgstr "সাপোর্ট ফোন"
 
@@ -8368,8 +8614,8 @@ msgstr "স্থগিত বা বন্ধ করলে কোম্পা�
 #: apps/core/menus.py:49 apps/core/theme.py:16 apps/inbox/models.py:116 apps/rbac/permissions.py:33
 #: apps/rbac/permissions.py:34 apps/rbac/permissions.py:35 apps/rbac/permissions.py:36
 #: apps/rbac/permissions.py:37 apps/rbac/permissions.py:38 templates/ops/system.html:3
-#: templates/ops/system.html:5 templates/root/_audit_row.html:10 templates/root/companies/detail.html:225
-#: templates/root/staff/roles.html:18
+#: templates/ops/system.html:5 templates/root/_audit_row.html:10
+#: templates/root/companies/detail.html:225 templates/root/staff/roles.html:18
 msgid "System"
 msgstr "সিস্টেম"
 
@@ -8395,8 +8641,8 @@ msgid "Tag the conversation"
 msgstr "কথোপকথনে ট্যাগ দিন"
 
 #: apps/company_admin/views.py:70 apps/crm/exports.py:25 apps/crm/forms.py:138
-#: templates/crm/contacts/list.html:128 templates/crm/contacts/merge.html:26 templates/crm/settings/tags.html:3
-#: templates/crm/settings/tags.html:4 templates/inbox/_side.html:28
+#: templates/crm/contacts/list.html:128 templates/crm/contacts/merge.html:26
+#: templates/crm/settings/tags.html:3 templates/crm/settings/tags.html:4 templates/inbox/_side.html:28
 msgid "Tags"
 msgstr "ট্যাগ"
 
@@ -8441,8 +8687,8 @@ msgid "Task, details or contact"
 msgstr "টাস্ক, বিবরণ বা কন্টাক্ট"
 
 #: apps/core/menus.py:61 apps/rbac/permissions.py:62 apps/rbac/permissions.py:63
-#: templates/crm/accounts/detail.html:35 templates/crm/contacts/detail.html:187 templates/crm/tasks/form.html:4
-#: templates/crm/tasks/list.html:3 templates/crm/tasks/list.html:5
+#: templates/crm/accounts/detail.html:35 templates/crm/contacts/detail.html:187
+#: templates/crm/tasks/form.html:4 templates/crm/tasks/list.html:3 templates/crm/tasks/list.html:5
 msgid "Tasks"
 msgstr "টাস্ক"
 
@@ -8453,8 +8699,9 @@ msgstr "টিল"
 #: apps/automation/engine.py:111 apps/automation/forms.py:67 apps/reports/builders.py:220
 #: apps/reports/forms.py:53 apps/tickets/forms.py:40 templates/automation/menu_bot.html:33
 #: templates/companies/dashboard.html:128 templates/company_admin/teams/list.html:13
-#: templates/company_admin/users/list.html:53 templates/inbox/_header.html:27 templates/tickets/detail.html:105
-#: templates/tickets/list.html:68 templates/tickets/settings/helpdesk.html:32
+#: templates/company_admin/users/list.html:53 templates/inbox/_header.html:27
+#: templates/tickets/detail.html:105 templates/tickets/list.html:68
+#: templates/tickets/settings/helpdesk.html:32
 msgid "Team"
 msgstr "টিম"
 
@@ -8470,8 +8717,9 @@ msgstr "নতুন কথোপকথনের টিম"
 msgid "Team lead"
 msgstr "টিম লিড"
 
-#: apps/company_admin/forms.py:177 apps/company_admin/views.py:63 templates/company_admin/teams/list.html:3
-#: templates/company_admin/teams/list.html:4 templates/company_admin/users/list.html:68
+#: apps/company_admin/forms.py:177 apps/company_admin/views.py:63
+#: templates/company_admin/teams/list.html:3 templates/company_admin/teams/list.html:4
+#: templates/company_admin/users/list.html:68
 msgid "Teams"
 msgstr "টিম"
 
@@ -8523,11 +8771,11 @@ msgstr "টেমপ্লেট শুধু WhatsApp চ্যানেলে�
 
 #: templates/channels/settings/detail.html:140
 msgid ""
-"Templates are made and approved in WhatsApp Manager. Outside the 24-hour window, only an approved template "
-"can be sent."
+"Templates are made and approved in WhatsApp Manager. Outside the 24-hour window, only an approved"
+" template can be sent."
 msgstr ""
-"টেমপ্লেট WhatsApp Manager-এ বানানো ও অনুমোদন করা হয়। ২৪ ঘণ্টার সময়সীমার বাইরে শুধু অনুমোদিত টেমপ্লেট "
-"পাঠানো যায়।"
+"টেমপ্লেট WhatsApp Manager-এ বানানো ও অনুমোদন করা হয়। ২৪ ঘণ্টার সময়সীমার বাইরে শুধু অনুমোদিত "
+"টেমপ্লেট পাঠানো যায়।"
 
 #: apps/campaigns/services.py:741
 msgid "Test"
@@ -8563,7 +8811,7 @@ msgstr "টেস্ট পাঠানো"
 msgid "Text"
 msgstr "লেখা"
 
-#: apps/channels/forms.py:176
+#: apps/channels/forms.py:190
 msgid "Text next to the bubble"
 msgstr "বাবলের পাশের লেখা"
 
@@ -8609,11 +8857,23 @@ msgstr "%(company)s-এর %(plan)s প্ল্যান %(date)s তারি�
 #: templates/emails/billing.html:9
 #, python-format
 msgid ""
-"The %(plan)s plan of %(company)s ends on <strong>%(date)s</strong>. Renew it to keep working without a "
-"break."
+"The %(plan)s plan of %(company)s ends on <strong>%(date)s</strong>. Renew it to keep working "
+"without a break."
 msgstr ""
-"%(company)s-এর %(plan)s প্ল্যান <strong>%(date)s</strong> তারিখে শেষ হবে। বিরতি ছাড়া কাজ চালাতে নবায়ন "
-"করুন।"
+"%(company)s-এর %(plan)s প্ল্যান <strong>%(date)s</strong> তারিখে শেষ হবে। বিরতি ছাড়া কাজ চালাতে "
+"নবায়ন করুন।"
+
+#: apps/root/forms.py:545
+msgid "The App ID has only digits."
+msgstr "অ্যাপ আইডিতে শুধু সংখ্যা থাকে।"
+
+#: apps/channels/meta_login.py:81
+msgid "The Facebook login took too long or was started elsewhere. Please try again."
+msgstr "Facebook লগইনে বেশি সময় লেগেছে বা এটি অন্য জায়গা থেকে শুরু হয়েছিল। আবার চেষ্টা করুন।"
+
+#: apps/channels/meta_login.py:83
+msgid "The Facebook login was cancelled. Nothing was changed."
+msgstr "Facebook লগইন বাতিল হয়েছে। কিছুই বদলায়নি।"
 
 #: apps/company_admin/roles.py:105
 msgid "The Owner always has every permission and cannot be changed."
@@ -8621,9 +8881,11 @@ msgstr "মালিকের সবসময় সব পারমিশন �
 
 #: templates/company_admin/roles/list.html:51
 msgid ""
-"The Owner always has every permission. Copy a role to make your own version of it. A role with people in it"
-" cannot be deleted."
-msgstr "মালিকের সবসময় সব পারমিশন থাকে। নিজের সংস্করণ বানাতে একটি রোল কপি করুন। যে রোলে লোক আছে তা মোছা যায় না।"
+"The Owner always has every permission. Copy a role to make your own version of it. A role with "
+"people in it cannot be deleted."
+msgstr ""
+"মালিকের সবসময় সব পারমিশন থাকে। নিজের সংস্করণ বানাতে একটি রোল কপি করুন। যে রোলে লোক আছে তা মোছা "
+"যায় না।"
 
 #: apps/tickets/views.py:543
 msgid "The SLA policy is deleted."
@@ -8649,7 +8911,8 @@ msgstr "SMS অ্যাকাউন্টের মেয়াদ শেষ।
 msgid "The SMS account is suspended."
 msgstr "SMS অ্যাকাউন্ট স্থগিত।"
 
-#: apps/channels/adapters/sms.py:107 apps/channels/adapters/sms.py:133 apps/channels/settings_views.py:291
+#: apps/channels/adapters/sms.py:107 apps/channels/adapters/sms.py:133
+#: apps/channels/settings_views.py:351
 msgid "The SMS server could not be reached."
 msgstr "SMS সার্ভারে পৌঁছানো যায়নি।"
 
@@ -8749,15 +9012,15 @@ msgstr "ধরনটি মুছে ফেলা হয়েছে।"
 msgid "The category is saved."
 msgstr "ধরনটি সংরক্ষিত হয়েছে।"
 
-#: apps/channels/settings_views.py:244
+#: apps/channels/settings_views.py:304
 msgid "The channel is off. Its conversations are kept."
 msgstr "চ্যানেল বন্ধ। এর কথোপকথনগুলো রাখা আছে।"
 
-#: apps/channels/settings_views.py:244
+#: apps/channels/settings_views.py:304
 msgid "The channel is on again."
 msgstr "চ্যানেল আবার চালু।"
 
-#: apps/channels/settings_views.py:259
+#: apps/channels/settings_views.py:319
 msgid "The channel is removed."
 msgstr "চ্যানেল সরানো হয়েছে।"
 
@@ -8767,10 +9030,12 @@ msgstr "এই ক্যাম্পেইনের চ্যানেল বন
 
 #: apps/billing/limits.py:307
 #, python-format
-msgid "The channel “%(name)s” is not part of %(plan)s: it stops sending (messages from customers still arrive)."
+msgid ""
+"The channel “%(name)s” is not part of %(plan)s: it stops sending (messages from customers still "
+"arrive)."
 msgstr "“%(name)s” চ্যানেল %(plan)s-এ নেই: এটি থেকে পাঠানো বন্ধ হবে (গ্রাহকের মেসেজ তবুও আসবে)।"
 
-#: apps/channels/settings_views.py:195
+#: apps/channels/settings_views.py:254
 msgid "The chat widget is saved. Websites show the change on their next page load."
 msgstr "চ্যাট উইজেট সেভ হয়েছে। ওয়েবসাইটে পরের বার পেজ লোড হলে পরিবর্তন দেখা যাবে।"
 
@@ -8912,7 +9177,7 @@ msgstr "ডিলের মূল্য হলো এর পণ্যগুল�
 msgid "The default policy"
 msgstr "ডিফল্ট পলিসি"
 
-#: apps/root/system.py:54
+#: apps/root/system.py:64
 #, python-format
 msgid "The email could not be sent: %(error)s"
 msgstr "ইমেইল পাঠানো যায়নি: %(error)s"
@@ -8925,7 +9190,7 @@ msgstr "ইমেইলটি সঠিক নয়।"
 msgid "The email or password is not correct."
 msgstr "ইমেইল বা পাসওয়ার্ড সঠিক নয়।"
 
-#: apps/companies/services.py:302 apps/root/forms.py:150 apps/root/forms.py:253
+#: apps/companies/services.py:302 apps/root/forms.py:151 apps/root/forms.py:254
 msgid "The end date must be in the future."
 msgstr "শেষ তারিখ ভবিষ্যতের হতে হবে।"
 
@@ -8973,20 +9238,20 @@ msgstr "ফাইলটি 20 MB-এর চেয়ে ছোট হতে হ�
 #: templates/emails/billing.txt:3
 #, python-format
 msgid ""
-"The free trial of %(company)s ends on %(date)s. Choose a plan to keep your conversations, contacts and team"
-" working without a break."
+"The free trial of %(company)s ends on %(date)s. Choose a plan to keep your conversations, "
+"contacts and team working without a break."
 msgstr ""
-"%(company)s-এর ফ্রি ট্রায়াল %(date)s তারিখে শেষ হবে। কথোপকথন, কন্টাক্ট ও টিম বিরতি ছাড়া চালু রাখতে একটি "
-"প্ল্যান বেছে নিন।"
+"%(company)s-এর ফ্রি ট্রায়াল %(date)s তারিখে শেষ হবে। কথোপকথন, কন্টাক্ট ও টিম বিরতি ছাড়া চালু "
+"রাখতে একটি প্ল্যান বেছে নিন।"
 
 #: templates/emails/billing.html:7
 #, python-format
 msgid ""
-"The free trial of %(company)s ends on <strong>%(date)s</strong>. Choose a plan to keep your conversations, "
-"contacts and team working without a break."
+"The free trial of %(company)s ends on <strong>%(date)s</strong>. Choose a plan to keep your "
+"conversations, contacts and team working without a break."
 msgstr ""
-"%(company)s-এর ফ্রি ট্রায়াল <strong>%(date)s</strong> তারিখে শেষ হবে। কথোপকথন, কন্টাক্ট ও টিম বিরতি ছাড়া "
-"চালু রাখতে একটি প্ল্যান বেছে নিন।"
+"%(company)s-এর ফ্রি ট্রায়াল <strong>%(date)s</strong> তারিখে শেষ হবে। কথোপকথন, কন্টাক্ট ও টিম "
+"বিরতি ছাড়া চালু রাখতে একটি প্ল্যান বেছে নিন।"
 
 #: apps/crm/other_views.py:402
 msgid "The import has started. You can leave this page; it goes on by itself."
@@ -9030,10 +9295,14 @@ msgstr "লিংকটি %(hours)s ঘণ্টা এবং একবার�
 
 #: templates/emails/password_reset.html:7 templates/emails/password_reset.txt:7
 #, python-format
-msgid "The link works for %(hours)s hours. If you did not ask, ignore this email; your password stays the same."
-msgstr "লিংকটি %(hours)s ঘণ্টা কাজ করবে। আপনি না চেয়ে থাকলে এই ইমেইলটি উপেক্ষা করুন; আপনার পাসওয়ার্ড একই থাকবে।"
+msgid ""
+"The link works for %(hours)s hours. If you did not ask, ignore this email; your password stays "
+"the same."
+msgstr ""
+"লিংকটি %(hours)s ঘণ্টা কাজ করবে। আপনি না চেয়ে থাকলে এই ইমেইলটি উপেক্ষা করুন; আপনার পাসওয়ার্ড "
+"একই থাকবে।"
 
-#: apps/root/forms.py:329
+#: apps/root/forms.py:330
 msgid "The login email cannot be changed here."
 msgstr "লগ ইন ইমেইল এখানে বদলানো যায় না।"
 
@@ -9041,11 +9310,11 @@ msgstr "লগ ইন ইমেইল এখানে বদলানো যা�
 msgid "The login email cannot be changed."
 msgstr "লগইন ইমেইল বদলানো যায় না।"
 
-#: apps/root/forms.py:466
+#: apps/root/forms.py:473
 msgid "The logo already shows the name"
 msgstr "লোগোতেই নাম আছে"
 
-#: apps/company_admin/forms.py:75 apps/root/forms.py:34 apps/root/forms.py:528
+#: apps/company_admin/forms.py:75 apps/root/forms.py:35 apps/root/forms.py:537
 msgid "The logo must be smaller than 2 MB."
 msgstr "লোগো ২ MB-এর চেয়ে ছোট হতে হবে।"
 
@@ -9075,7 +9344,8 @@ msgstr "মেনু বট সংরক্ষিত হয়েছে।"
 msgid "The message appears here."
 msgstr "মেসেজটি এখানে দেখা যাবে।"
 
-#: apps/channels/adapters/meta.py:494 apps/channels/adapters/sms.py:37 apps/channels/adapters/telegram.py:168
+#: apps/channels/adapters/meta.py:494 apps/channels/adapters/sms.py:37
+#: apps/channels/adapters/telegram.py:168
 msgid "The message is empty."
 msgstr "মেসেজটি খালি।"
 
@@ -9096,7 +9366,9 @@ msgid "The new API key"
 msgstr "নতুন API কী"
 
 #: templates/company_admin/company.html:50
-msgid "The new owner gets every permission, including billing. You become an Admin. This cannot be undone by you."
+msgid ""
+"The new owner gets every permission, including billing. You become an Admin. This cannot be "
+"undone by you."
 msgstr "নতুন মালিক বিলিংসহ সব পারমিশন পাবেন। আপনি অ্যাডমিন হয়ে যাবেন। আপনি নিজে এটি ফেরাতে পারবেন না।"
 
 #: templates/ops/system.html:99
@@ -9173,9 +9445,11 @@ msgstr "প্রোভাইডার এটি পৌঁছাতে পার
 
 #: templates/tickets/settings/helpdesk.html:17
 msgid ""
-"The rating link goes on the channel of the conversation (or by email when the ticket has none). One per "
-"conversation in 12 hours."
-msgstr "রেটিংয়ের লিংক কথোপকথনের চ্যানেলেই যায় (টিকেটে কথোপকথন না থাকলে ইমেইলে)। প্রতি কথোপকথনে ১২ ঘণ্টায় একবার।"
+"The rating link goes on the channel of the conversation (or by email when the ticket has none). "
+"One per conversation in 12 hours."
+msgstr ""
+"রেটিংয়ের লিংক কথোপকথনের চ্যানেলেই যায় (টিকেটে কথোপকথন না থাকলে ইমেইলে)। প্রতি কথোপকথনে ১২ "
+"ঘণ্টায় একবার।"
 
 #: apps/crm/forms.py:314
 msgid "The reminder must be before the due time."
@@ -9234,7 +9508,9 @@ msgid "The rules and steps for website chat, email, SMS, WhatsApp, Messenger, In
 msgstr "ওয়েবসাইট চ্যাট, ইমেইল, SMS, WhatsApp, Messenger, Instagram আর Telegram-এর নিয়ম ও ধাপ।"
 
 #: templates/root/companies/detail.html:96
-msgid "The same numbers the plan limits are checked against. Storage is in MB, messages are those sent this month."
+msgid ""
+"The same numbers the plan limits are checked against. Storage is in MB, messages are those sent "
+"this month."
 msgstr "প্ল্যানের সীমা যে সংখ্যা দিয়ে যাচাই হয়, সেগুলোই। স্টোরেজ MB-তে, মেসেজ মানে এই মাসে পাঠানো মেসেজ।"
 
 #: apps/inbox/forms.py:27
@@ -9249,7 +9525,7 @@ msgstr "সেন্ডার আইডি দেওয়া হয়নি।
 msgid "The sender ID is not valid."
 msgstr "সেন্ডার আইডি সঠিক নয়।"
 
-#: apps/root/system.py:36
+#: apps/root/system.py:37
 msgid "The settings are saved."
 msgstr "সেটিংস সেভ হয়েছে।"
 
@@ -9289,14 +9565,18 @@ msgstr "%(company)s-এর সাবস্ক্রিপশনের মেয�
 
 #: templates/emails/billing.html:18 templates/emails/billing.txt:8
 #, python-format
-msgid "The subscription of %(company)s has expired, so your team cannot use the CRM now. Your data is safe."
-msgstr "%(company)s-এর সাবস্ক্রিপশনের মেয়াদ শেষ, তাই আপনার টিম এখন CRM ব্যবহার করতে পারবে না। আপনার ডেটা নিরাপদ।"
+msgid ""
+"The subscription of %(company)s has expired, so your team cannot use the CRM now. Your data is "
+"safe."
+msgstr ""
+"%(company)s-এর সাবস্ক্রিপশনের মেয়াদ শেষ, তাই আপনার টিম এখন CRM ব্যবহার করতে পারবে না। আপনার ডেটা"
+" নিরাপদ।"
 
 #: apps/inbox/templatetags/inbox.py:113
 msgid "The system"
 msgstr "সিস্টেম"
 
-#: apps/root/forms.py:531
+#: apps/root/forms.py:540
 msgid "The tab icon must be smaller than 512 KB."
 msgstr "ট্যাবের আইকন 512 KB-এর চেয়ে ছোট হতে হবে।"
 
@@ -9371,7 +9651,7 @@ msgstr "ভিউটি মুছে ফেলা হয়েছে।"
 msgid "The view “%(name)s” is saved."
 msgstr "“%(name)s” ভিউটি সংরক্ষণ করা হয়েছে।"
 
-#: apps/channels/forms.py:202
+#: apps/channels/forms.py:216
 msgid "The visitor's browser language"
 msgstr "ভিজিটরের ব্রাউজারের ভাষা"
 
@@ -9381,10 +9661,12 @@ msgstr "নজরদারির কাজটি এখনো চলেনি (�
 
 #: templates/ops/system.html:29
 #, python-format
-msgid "The watch job last ran %(when)s; it checks every 5 minutes and tells you when something breaks or is fixed."
+msgid ""
+"The watch job last ran %(when)s; it checks every 5 minutes and tells you when something breaks or"
+" is fixed."
 msgstr ""
-"নজরদারির কাজটি শেষ চলেছে %(when)s; এটি প্রতি ৫ মিনিটে পরীক্ষা করে এবং কিছু নষ্ট হলে বা ঠিক হলে আপনাকে "
-"জানায়।"
+"নজরদারির কাজটি শেষ চলেছে %(when)s; এটি প্রতি ৫ মিনিটে পরীক্ষা করে এবং কিছু নষ্ট হলে বা ঠিক হলে "
+"আপনাকে জানায়।"
 
 #: apps/automation/engine.py:699
 msgid "The webhook address cannot be found"
@@ -9398,7 +9680,7 @@ msgstr "ওয়েবহুকের ঠিকানা পাবলিক ই
 msgid "The webhook address must start with https://"
 msgstr "ওয়েবহুকের ঠিকানা https:// দিয়ে শুরু হতে হবে"
 
-#: apps/channels/settings_views.py:123
+#: apps/channels/settings_views.py:153
 msgid "The website chat is ready. Copy the code below into your website."
 msgstr "ওয়েবসাইট চ্যাট তৈরি। নিচের কোডটি আপনার ওয়েবসাইটে বসান।"
 
@@ -9414,7 +9696,7 @@ msgstr "তাদের খোলা টাস্ক এবং তাদের �
 msgid "Then"
 msgstr "তাহলে"
 
-#: apps/root/forms.py:497
+#: apps/root/forms.py:505
 msgid "Then the name is not written next to it."
 msgstr "তখন পাশে নাম লেখা হয় না।"
 
@@ -9436,11 +9718,15 @@ msgstr "সব সময় অন্তত একজন সক্রিয় �
 
 #: templates/campaigns/optouts.html:7
 msgid ""
-"These contacts said no (by writing STOP, with the unsubscribe link, or by hand). Campaigns skip them on "
-"that channel. Chat replies still work."
+"These contacts said no (by writing STOP, with the unsubscribe link, or by hand). Campaigns skip "
+"them on that channel. Chat replies still work."
 msgstr ""
-"এই কন্টাক্টরা না বলেছেন (STOP লিখে, আনসাবস্ক্রাইব লিংক দিয়ে, বা হাতে)। সেই চ্যানেলে ক্যাম্পেইন তাদের বাদ "
-"দেয়। চ্যাটের উত্তর আগের মতোই চলে।"
+"এই কন্টাক্টরা না বলেছেন (STOP লিখে, আনসাবস্ক্রাইব লিংক দিয়ে, বা হাতে)। সেই চ্যানেলে ক্যাম্পেইন "
+"তাদের বাদ দেয়। চ্যাটের উত্তর আগের মতোই চলে।"
+
+#: templates/root/settings.html:92
+msgid "They are in App settings → Basic. Without them, messages from Facebook are refused."
+msgstr "এগুলো App settings → Basic-এ আছে। এগুলো ছাড়া Facebook-এর মেসেজ নেওয়া হয় না।"
 
 #: templates/company_admin/users/form.html:82
 msgid "They are logged out everywhere at once and cannot log in. Their history stays."
@@ -9487,11 +9773,11 @@ msgstr "এই SMS অ্যাকাউন্ট এই সেন্ডার �
 msgid "This account and its contacts"
 msgstr "এই অ্যাকাউন্ট ও এর কন্টাক্ট"
 
-#: apps/channels/services.py:89 apps/channels/services.py:126 apps/channels/settings_views.py:170
+#: apps/channels/services.py:89 apps/channels/services.py:126 apps/channels/settings_views.py:229
 msgid "This account is already connected (here or in another company)."
 msgstr "এই অ্যাকাউন্ট আগে থেকেই যুক্ত (এখানে বা অন্য কোম্পানিতে)।"
 
-#: apps/channels/services.py:159
+#: apps/channels/services.py:174
 msgid "This account is now connected somewhere else."
 msgstr "এই অ্যাকাউন্ট এখন অন্য কোথাও যুক্ত।"
 
@@ -9509,7 +9795,9 @@ msgstr "এই ক্যাম্পেইন আগেই শুরু হয�
 
 #: apps/campaigns/services.py:256
 #, python-format
-msgid "This campaign would send %(wanted)s messages, but only %(left)s of this month's %(limit)s are left."
+msgid ""
+"This campaign would send %(wanted)s messages, but only %(left)s of this month's %(limit)s are "
+"left."
 msgstr "এই ক্যাম্পেইন %(wanted)sটি মেসেজ পাঠাবে, কিন্তু এই মাসের %(limit)sটির মধ্যে মাত্র %(left)sটি বাকি।"
 
 #: apps/crm/forms.py:353
@@ -9520,7 +9808,7 @@ msgstr "এটি ভবিষ্যতের হতে পারে না।"
 msgid "This channel cannot send files."
 msgstr "এই চ্যানেল ফাইল পাঠাতে পারে না।"
 
-#: apps/channels/services.py:183
+#: apps/channels/services.py:198
 msgid "This channel has conversations. Turn it off instead, so they are kept."
 msgstr "এই চ্যানেলে কথোপকথন আছে। বরং বন্ধ করুন, তাহলে সেগুলো থেকে যাবে।"
 
@@ -9679,6 +9967,11 @@ msgstr "এই পেজের মেয়াদ শেষ"
 msgid "This page updates by itself as soon as the gateway confirms it, usually within a few minutes."
 msgstr "গেটওয়ে নিশ্চিত করলেই এই পেজ নিজে থেকে বদলে যাবে, সাধারণত কয়েক মিনিটের মধ্যে।"
 
+#: apps/channels/settings_views.py:127
+#, python-format
+msgid "This page was connected already. It has a new token now. %(result)s"
+msgstr "এই পেজ আগে থেকেই যুক্ত ছিল। এখন এটি নতুন টোকেন পেয়েছে। %(result)s"
+
 #: apps/sales/views.py:302
 msgid "This pipeline has no stage for that. Check Settings -> Pipelines."
 msgstr "এই পাইপলাইনে এর জন্য কোনো ধাপ নেই। সেটিংস -> পাইপলাইন দেখুন।"
@@ -9695,7 +9988,7 @@ msgstr "এই প্ল্যানটি সক্রিয় নয়।"
 msgid "This runs in the background. You can leave this page; the numbers update by themselves."
 msgstr "এটি পেছনে চলছে। আপনি এই পাতা ছেড়ে যেতে পারেন; সংখ্যাগুলো নিজে থেকেই আপডেট হবে।"
 
-#: apps/companies/services.py:96 apps/root/forms.py:122
+#: apps/companies/services.py:96 apps/root/forms.py:123
 msgid "This short name is already used."
 msgstr "এই সংক্ষিপ্ত নামটি আগেই ব্যবহার হয়েছে।"
 
@@ -9840,7 +10133,8 @@ msgid "Time"
 msgstr "সময়"
 
 #: templates/crm/accounts/detail.html:58 templates/crm/contacts/detail.html:186
-#: templates/crm/contacts/merge.html:27 templates/sales/detail.html:112 templates/tickets/detail.html:169
+#: templates/crm/contacts/merge.html:27 templates/sales/detail.html:112
+#: templates/tickets/detail.html:169
 msgid "Timeline"
 msgstr "টাইমলাইন"
 
@@ -9848,15 +10142,16 @@ msgstr "টাইমলাইন"
 msgid "Times in the CRM are shown in this timezone unless a user chose their own."
 msgstr "কোনো ইউজার নিজেরটা বেছে না নিলে CRM-এর সময় এই টাইমজোনে দেখানো হয়।"
 
-#: apps/accounts/forms.py:135 apps/company_admin/forms.py:23 apps/root/forms.py:63 apps/root/forms.py:156
+#: apps/accounts/forms.py:135 apps/company_admin/forms.py:23 apps/root/forms.py:64
+#: apps/root/forms.py:157
 msgid "Timezone"
 msgstr "টাইমজোন"
 
-#: apps/channels/forms.py:174 apps/inbox/forms.py:84
+#: apps/channels/forms.py:188 apps/inbox/forms.py:84
 msgid "Title"
 msgstr "শিরোনাম"
 
-#: apps/reports/forms.py:44 apps/root/forms.py:617 templates/inbox/_new_modal.html:20
+#: apps/reports/forms.py:44 apps/root/forms.py:651 templates/inbox/_new_modal.html:20
 msgid "To"
 msgstr "পর্যন্ত"
 
@@ -9906,7 +10201,8 @@ msgstr "সময় লেগেছে"
 msgid "Total"
 msgstr "মোট"
 
-#: templates/billing/invoice_print.html:50 templates/emails/billing.html:27 templates/emails/billing.txt:14
+#: templates/billing/invoice_print.html:50 templates/emails/billing.html:27
+#: templates/emails/billing.txt:14
 msgid "Transaction"
 msgstr "লেনদেন"
 
@@ -9922,16 +10218,17 @@ msgstr "কোম্পানির মালিকানা হস্তান�
 msgid "Transfer ownership"
 msgstr "মালিকানা হস্তান্তর"
 
-#: apps/companies/models.py:70 apps/companies/models.py:190 apps/root/forms.py:229
-#: templates/billing/partials/status.html:8 templates/layouts/app.html:18 templates/root/companies/_row.html:12
+#: apps/companies/models.py:70 apps/companies/models.py:190 apps/root/forms.py:230
+#: templates/billing/partials/status.html:8 templates/layouts/app.html:18
+#: templates/root/companies/_row.html:12
 msgid "Trial"
 msgstr "ট্রায়াল"
 
-#: apps/root/forms.py:74
+#: apps/root/forms.py:75
 msgid "Trial days"
 msgstr "ট্রায়ালের দিন"
 
-#: apps/root/forms.py:477
+#: apps/root/forms.py:485
 msgid "Trial days for new companies"
 msgstr "নতুন কোম্পানির ট্রায়ালের দিন"
 
@@ -9970,7 +10267,8 @@ msgstr "%(name)s চালু বা বন্ধ করুন"
 msgid "Turn off"
 msgstr "বন্ধ করুন"
 
-#: templates/accounts/profile.html:94 templates/api/webhook.html:34 templates/channels/settings/detail.html:36
+#: templates/accounts/profile.html:94 templates/api/webhook.html:34
+#: templates/channels/settings/detail.html:36
 msgid "Turn on"
 msgstr "চালু করুন"
 
@@ -10028,8 +10326,8 @@ msgstr "টু-ফ্যাক্টর লগ ইন বন্ধ করা হ
 msgid "Two-factor login turned on"
 msgstr "টু-ফ্যাক্টর লগ ইন চালু করা হয়েছে"
 
-#: apps/crm/forms.py:393 apps/root/forms.py:228 apps/root/forms.py:615 templates/crm/settings/fields.html:15
-#: templates/root/companies/detail.html:193
+#: apps/crm/forms.py:393 apps/root/forms.py:229 apps/root/forms.py:649
+#: templates/crm/settings/fields.html:15 templates/root/companies/detail.html:193
 msgid "Type"
 msgstr "ধরন"
 
@@ -10041,13 +10339,21 @@ msgstr "উত্তরের বক্সে / ও এই শব্দটি �
 msgid "Type a number in every number condition."
 msgstr "প্রতিটি সংখ্যার শর্তে একটি সংখ্যা লিখুন।"
 
-#: apps/company_admin/forms.py:232 apps/root/forms.py:139
+#: apps/company_admin/forms.py:232 apps/root/forms.py:140
 msgid "Type a password, or choose the invite link."
 msgstr "একটি পাসওয়ার্ড লিখুন, অথবা আমন্ত্রণ লিংক বেছে নিন।"
 
 #: templates/accounts/two_factor_setup.html:14
 msgid "Type the 6-digit code the app shows."
 msgstr "অ্যাপে দেখানো ৬ সংখ্যার কোডটি লিখুন।"
+
+#: apps/root/forms.py:554
+msgid "Type the App ID too."
+msgstr "অ্যাপ আইডিও লিখুন।"
+
+#: apps/root/forms.py:556
+msgid "Type the App secret too."
+msgstr "অ্যাপ সিক্রেটও লিখুন।"
 
 #: apps/automation/forms.py:193
 msgid "Type the text to look for in every condition."
@@ -10102,7 +10408,8 @@ msgstr "অজানা টাইমজোন। উদাহরণ: Asia/Dhaka"
 msgid "Unread only"
 msgstr "শুধু না-পড়া"
 
-#: apps/campaigns/services.py:216 templates/campaigns/unsubscribe.html:3 templates/campaigns/unsubscribe.html:16
+#: apps/campaigns/services.py:216 templates/campaigns/unsubscribe.html:3
+#: templates/campaigns/unsubscribe.html:16
 msgid "Unsubscribe"
 msgstr "আনসাবস্ক্রাইব"
 
@@ -10207,7 +10514,7 @@ msgstr "%(company)s-এর সবার জন্য এই চেহারা �
 msgid "Used by the platform itself. Each company can add its own SMS channel later."
 msgstr "প্ল্যাটফর্ম নিজে ব্যবহার করে। প্রতিটি কোম্পানি পরে নিজের SMS চ্যানেল যোগ করতে পারবে।"
 
-#: apps/root/forms.py:503
+#: apps/root/forms.py:511
 msgid "Used for login codes and alerts by SMS, and as the default SMS channel."
 msgstr "SMS-এ লগ ইন কোড ও সতর্কবার্তার জন্য এবং ডিফল্ট SMS চ্যানেল হিসেবে ব্যবহৃত হয়।"
 
@@ -10219,7 +10526,7 @@ msgstr "কোড ছাড়া লেখা ফোন নম্বরের �
 msgid "Used in imports and the API. Empty = made from the name. Cannot be changed later."
 msgstr "ইমপোর্ট ও API-তে ব্যবহৃত হয়। খালি = নাম থেকে তৈরি। পরে বদলানো যাবে না।"
 
-#: apps/root/forms.py:56
+#: apps/root/forms.py:57
 msgid "Used in links and the chat widget. Empty = made from the name."
 msgstr "লিংক ও চ্যাট উইজেটে ব্যবহৃত হয়। খালি = নাম থেকে তৈরি হবে।"
 
@@ -10235,14 +10542,15 @@ msgstr "ইউজার চালু করা হয়েছে"
 msgid "User deactivated"
 msgstr "ইউজার নিষ্ক্রিয় করা হয়েছে"
 
-#: apps/companies/models.py:29 apps/company_admin/views.py:49 apps/root/forms.py:606 apps/root/reports.py:119
-#: templates/companies/dashboard.html:75 templates/company_admin/users/list.html:3
-#: templates/company_admin/users/list.html:4 templates/root/companies/detail.html:104
-#: templates/root/companies/list.html:51 templates/root/reports/reports.html:38
+#: apps/companies/models.py:29 apps/company_admin/views.py:49 apps/root/forms.py:640
+#: apps/root/reports.py:119 templates/companies/dashboard.html:75
+#: templates/company_admin/users/list.html:3 templates/company_admin/users/list.html:4
+#: templates/root/companies/detail.html:104 templates/root/companies/list.html:51
+#: templates/root/reports/reports.html:38
 msgid "Users"
 msgstr "ইউজার"
 
-#: apps/root/forms.py:82 apps/root/reports.py:120
+#: apps/root/forms.py:83 apps/root/reports.py:120
 msgid "Users allowed"
 msgstr "অনুমোদিত ইউজার"
 
@@ -10269,9 +10577,13 @@ msgstr "মূল্য × ধাপের সম্ভাবনা"
 msgid "Verify"
 msgstr "যাচাই করুন"
 
+#: templates/channels/settings/detail.html:123 templates/partials/meta_app_values.html:10
+msgid "Verify token"
+msgstr "ভেরিফাই টোকেন"
+
 #: templates/channels/settings/detail.html:123
-msgid "Verify token: the META_VERIFY_TOKEN value of this server (ask the platform admin)."
-msgstr "ভেরিফাই টোকেন: এই সার্ভারের META_VERIFY_TOKEN মান (প্ল্যাটফর্ম অ্যাডমিনকে জিজ্ঞেস করুন)।"
+msgid "Verify token: the platform team sees it in Root panel → Settings → Meta app."
+msgstr "ভেরিফাই টোকেন: প্ল্যাটফর্ম টিম এটি রুট প্যানেল → সেটিংস → Meta অ্যাপ-এ দেখতে পায়।"
 
 #: apps/inbox/models.py:123 apps/inbox/models.py:189
 msgid "Video"
@@ -10379,11 +10691,11 @@ msgstr "সময়সীমা ছিল %(at)s"
 
 #: templates/automation/form.html:112
 msgid ""
-"We POST JSON about the event. The X-Signature header (sha256 HMAC of the body with this rule's secret) "
-"proves it came from us."
+"We POST JSON about the event. The X-Signature header (sha256 HMAC of the body with this rule's "
+"secret) proves it came from us."
 msgstr ""
-"আমরা ঘটনাটি নিয়ে JSON POST করি। X-Signature হেডার (এই নিয়মের গোপন কী দিয়ে বডির sha256 HMAC) প্রমাণ করে "
-"এটি আমাদের কাছ থেকে এসেছে।"
+"আমরা ঘটনাটি নিয়ে JSON POST করি। X-Signature হেডার (এই নিয়মের গোপন কী দিয়ে বডির sha256 HMAC) "
+"প্রমাণ করে এটি আমাদের কাছ থেকে এসেছে।"
 
 #: templates/ops/report_modal.html:30
 msgid "We also see which page you were on. Please do not type passwords here."
@@ -10452,13 +10764,15 @@ msgstr "ওয়েবসাইট চ্যাট, SMS, ইমেইল, Whats
 
 #: templates/layouts/auth.html:15
 msgid "Website chat, WhatsApp, Messenger, Instagram, Telegram, SMS and email for your whole team, live."
-msgstr "ওয়েবসাইট চ্যাট, হোয়াটসঅ্যাপ, মেসেঞ্জার, ইনস্টাগ্রাম, টেলিগ্রাম, এসএমএস ও ইমেইল, পুরো টিমের জন্য, লাইভ।"
+msgstr ""
+"ওয়েবসাইট চ্যাট, হোয়াটসঅ্যাপ, মেসেঞ্জার, ইনস্টাগ্রাম, টেলিগ্রাম, এসএমএস ও ইমেইল, পুরো টিমের "
+"জন্য, লাইভ।"
 
 #: templates/inbox/_side.html:34
 msgid "Website visitor"
 msgstr "ওয়েবসাইট ভিজিটর"
 
-#: apps/channels/forms.py:151
+#: apps/channels/forms.py:165
 msgid "Websites that may show the chat"
 msgstr "যেসব ওয়েবসাইট চ্যাট দেখাতে পারবে"
 
@@ -10500,7 +10814,7 @@ msgstr "স্বাগতম! আপনার পাসওয়ার্ড �
 msgid "Welcome, %(name)s"
 msgstr "স্বাগতম, %(name)s"
 
-#: templates/root/settings.html:84
+#: templates/root/settings.html:107
 msgid "Welcome, invite and password emails go out through this server."
 msgstr "স্বাগত, আমন্ত্রণ ও পাসওয়ার্ডের ইমেইল এই সার্ভার দিয়ে যায়।"
 
@@ -10577,7 +10891,7 @@ msgstr "আপনার এন্ডপয়েন্ট যা উত্তর
 msgid "WhatsApp"
 msgstr "WhatsApp"
 
-#: apps/channels/settings_views.py:30
+#: apps/channels/settings_views.py:31
 msgid "WhatsApp Business Cloud API number. Templates outside the 24-hour window."
 msgstr "WhatsApp Business Cloud API নম্বর। ২৪ ঘণ্টার বাইরে টেমপ্লেট।"
 
@@ -10598,8 +10912,8 @@ msgid "WhatsApp template"
 msgstr "WhatsApp টেমপ্লেট"
 
 #: apps/automation/forms.py:121 apps/crm/forms.py:338 templates/api/webhook.html:75
-#: templates/automation/log.html:11 templates/campaigns/list.html:24 templates/campaigns/optouts.html:12
-#: templates/crm/_composer.html:32 templates/root/audit_log.html:37
+#: templates/automation/log.html:11 templates/campaigns/list.html:24
+#: templates/campaigns/optouts.html:12 templates/crm/_composer.html:32 templates/root/audit_log.html:37
 msgid "When"
 msgstr "কখন"
 
@@ -10607,7 +10921,7 @@ msgstr "কখন"
 msgid "When (empty = now)"
 msgstr "কখন (খালি = এখন)"
 
-#: apps/channels/forms.py:180
+#: apps/channels/forms.py:194
 msgid "When nobody is online"
 msgstr "যখন কেউ অনলাইনে নেই"
 
@@ -10692,8 +11006,8 @@ msgstr "কান্ট্রি কোডসহ বা ছাড়া।"
 msgid "With own limits"
 msgstr "নিজস্ব সীমাসহ"
 
-#: apps/reports/builders.py:269 apps/reports/builders.py:638 apps/sales/models.py:38 apps/sales/models.py:61
-#: apps/sales/templatetags/sales.py:36 templates/sales/detail.html:15
+#: apps/reports/builders.py:269 apps/reports/builders.py:638 apps/sales/models.py:38
+#: apps/sales/models.py:61 apps/sales/templatetags/sales.py:36 templates/sales/detail.html:15
 msgid "Won"
 msgstr "জয়"
 
@@ -10854,12 +11168,14 @@ msgstr "আপনি শুধু নিজের আছে এমন পার�
 msgid "You cancelled the payment."
 msgstr "আপনি পেমেন্ট বাতিল করেছেন।"
 
-#: apps/company_admin/roles.py:108 apps/company_admin/services.py:316 apps/company_admin/services.py:343
+#: apps/company_admin/roles.py:108 apps/company_admin/services.py:316
+#: apps/company_admin/services.py:343
 msgid "You cannot change this role."
 msgstr "আপনি এই রোল বদলাতে পারবেন না।"
 
-#: apps/company_admin/services.py:152 apps/company_admin/services.py:199 apps/company_admin/services.py:233
-#: apps/company_admin/services.py:250 apps/company_admin/users.py:153
+#: apps/company_admin/services.py:152 apps/company_admin/services.py:199
+#: apps/company_admin/services.py:233 apps/company_admin/services.py:250
+#: apps/company_admin/users.py:153
 msgid "You cannot change this user."
 msgstr "আপনি এই ইউজারকে বদলাতে পারবেন না।"
 
@@ -10957,11 +11273,11 @@ msgstr "আপনার SMS রিসেলারের যথেষ্ট ব�
 #: templates/emails/welcome.html:5 templates/emails/welcome.txt:3
 #, python-format
 msgid ""
-"Your account for %(company)s on %(brand)s is ready. Log in here with the password you were given; you will "
-"be asked to choose a new one:"
+"Your account for %(company)s on %(brand)s is ready. Log in here with the password you were given;"
+" you will be asked to choose a new one:"
 msgstr ""
-"%(brand)s-এ %(company)s-এর জন্য আপনার অ্যাকাউন্ট তৈরি। আপনাকে দেওয়া পাসওয়ার্ড দিয়ে এখানে লগইন করুন; "
-"তারপর নতুন পাসওয়ার্ড দিতে বলা হবে:"
+"%(brand)s-এ %(company)s-এর জন্য আপনার অ্যাকাউন্ট তৈরি। আপনাকে দেওয়া পাসওয়ার্ড দিয়ে এখানে লগইন "
+"করুন; তারপর নতুন পাসওয়ার্ড দিতে বলা হবে:"
 
 #: apps/accounts/services.py:33
 msgid "Your account is not linked to a company."
@@ -11016,6 +11332,10 @@ msgstr "আপনার নতুন পাসওয়ার্ড সংরক
 msgid "Your notification choices are saved."
 msgstr "আপনার নোটিফিকেশনের পছন্দ সংরক্ষণ করা হয়েছে।"
 
+#: templates/channels/settings/form.html:18
+msgid "Your page is not in the list?"
+msgstr "আপনার পেজ তালিকায় নেই?"
+
 #: apps/accounts/forms.py:47 apps/company_admin/forms.py:265 templates/accounts/profile.html:101
 msgid "Your password"
 msgstr "আপনার পাসওয়ার্ড"
@@ -11050,8 +11370,12 @@ msgstr "আপনার প্ল্যানে %(limit)s জন ইউজা�
 
 #: templates/company_admin/users/form.html:7
 #, python-format
-msgid "Your plan allows %(limit)s users and all of them are taken. Deactivate someone or ask for a bigger plan."
-msgstr "আপনার প্ল্যানে %(limit)s জন ইউজারের সুযোগ আছে এবং সবগুলো ভর্তি। কাউকে নিষ্ক্রিয় করুন বা বড় প্ল্যান চান।"
+msgid ""
+"Your plan allows %(limit)s users and all of them are taken. Deactivate someone or ask for a "
+"bigger plan."
+msgstr ""
+"আপনার প্ল্যানে %(limit)s জন ইউজারের সুযোগ আছে এবং সবগুলো ভর্তি। কাউকে নিষ্ক্রিয় করুন বা বড় "
+"প্ল্যান চান।"
 
 #: apps/api/auth.py:126
 msgid "Your plan does not include the API. Upgrade it in Settings → Billing."
@@ -11068,7 +11392,9 @@ msgstr "আপনার প্ল্যানে CRM-এর এই অংশট�
 #: apps/billing/context_processors.py:36
 #, python-format
 msgid "Your plan ended on %(end)s. Renew by %(grace)s; after that only the billing page opens."
-msgstr "আপনার প্ল্যান %(end)s তারিখে শেষ হয়েছে। %(grace)s-এর মধ্যে নবায়ন করুন; এরপর শুধু বিলিং পেজ খুলবে।"
+msgstr ""
+"আপনার প্ল্যান %(end)s তারিখে শেষ হয়েছে। %(grace)s-এর মধ্যে নবায়ন করুন; এরপর শুধু বিলিং পেজ "
+"খুলবে।"
 
 #: templates/emails/billing_subject.txt:1
 #, python-format
@@ -11078,11 +11404,11 @@ msgstr "আপনার প্ল্যান শেষ: %(date)s-এর মধ�
 #: templates/crm/imports/list.html:19
 #, python-format
 msgid ""
-"Your plan has room for %(room)s more contacts. Mobile numbers without a country code get your company's "
-"code."
+"Your plan has room for %(room)s more contacts. Mobile numbers without a country code get your "
+"company's code."
 msgstr ""
-"আপনার প্ল্যানে আরও %(room)sটি কন্টাক্টের জায়গা আছে। কান্ট্রি কোড ছাড়া মোবাইল নম্বর আপনার কোম্পানির কোড "
-"পাবে।"
+"আপনার প্ল্যানে আরও %(room)sটি কন্টাক্টের জায়গা আছে। কান্ট্রি কোড ছাড়া মোবাইল নম্বর আপনার "
+"কোম্পানির কোড পাবে।"
 
 #: templates/billing/invoice.html:19
 #, python-format
@@ -11120,7 +11446,7 @@ msgstr "আপনার রিপোর্ট: %(status)s"
 msgid "Your subscription has expired"
 msgstr "আপনার সাবস্ক্রিপশনের মেয়াদ শেষ"
 
-#: apps/channels/settings_views.py:29
+#: apps/channels/settings_views.py:30
 msgid "Your support mailbox: emails become conversations, replies go out from it."
 msgstr "আপনার সাপোর্ট মেইলবক্স: ইমেইল কথোপকথন হয়, উত্তর এখান থেকেই যায়।"
 
@@ -11131,36 +11457,36 @@ msgstr "আপনার সিস্টেমের https:// ঠিকানা�
 #: templates/emails/billing.txt:7
 #, python-format
 msgid ""
-"Your team can keep working until %(date)s. After that only the billing page opens until the plan is "
-"renewed. Your data stays safe."
+"Your team can keep working until %(date)s. After that only the billing page opens until the plan "
+"is renewed. Your data stays safe."
 msgstr ""
-"আপনার টিম %(date)s পর্যন্ত কাজ চালাতে পারবে। এরপর প্ল্যান নবায়ন না হওয়া পর্যন্ত শুধু বিলিং পেজ খুলবে। "
-"আপনার ডেটা নিরাপদ থাকবে।"
+"আপনার টিম %(date)s পর্যন্ত কাজ চালাতে পারবে। এরপর প্ল্যান নবায়ন না হওয়া পর্যন্ত শুধু বিলিং পেজ "
+"খুলবে। আপনার ডেটা নিরাপদ থাকবে।"
 
 #: templates/emails/billing.html:15
 #, python-format
 msgid ""
-"Your team can keep working until <strong>%(date)s</strong>. After that only the billing page opens until "
-"the plan is renewed. Your data stays safe."
+"Your team can keep working until <strong>%(date)s</strong>. After that only the billing page "
+"opens until the plan is renewed. Your data stays safe."
 msgstr ""
-"আপনার টিম <strong>%(date)s</strong> পর্যন্ত কাজ চালাতে পারবে। এরপর প্ল্যান নবায়ন না হওয়া পর্যন্ত শুধু "
-"বিলিং পেজ খুলবে। আপনার ডেটা নিরাপদ থাকবে।"
+"আপনার টিম <strong>%(date)s</strong> পর্যন্ত কাজ চালাতে পারবে। এরপর প্ল্যান নবায়ন না হওয়া "
+"পর্যন্ত শুধু বিলিং পেজ খুলবে। আপনার ডেটা নিরাপদ থাকবে।"
 
 #: templates/billing/home.html:11
 msgid ""
-"Your team cannot use the CRM until it is renewed. Your data is safe. As soon as the payment goes through, "
-"everyone can log in again: no waiting for us."
+"Your team cannot use the CRM until it is renewed. Your data is safe. As soon as the payment goes "
+"through, everyone can log in again: no waiting for us."
 msgstr ""
-"নবায়ন না হওয়া পর্যন্ত আপনার টিম CRM ব্যবহার করতে পারবে না। আপনার ডেটা নিরাপদ। পেমেন্ট হওয়ামাত্র সবাই "
-"আবার লগ ইন করতে পারবেন: আমাদের জন্য অপেক্ষা করতে হবে না।"
+"নবায়ন না হওয়া পর্যন্ত আপনার টিম CRM ব্যবহার করতে পারবে না। আপনার ডেটা নিরাপদ। পেমেন্ট "
+"হওয়ামাত্র সবাই আবার লগ ইন করতে পারবেন: আমাদের জন্য অপেক্ষা করতে হবে না।"
 
 #: templates/companies/subscription_expired.html:10
 msgid ""
-"Your team cannot use the CRM until it is renewed. Your data is safe. Please contact support to renew; "
-"online payment arrives in a later update."
+"Your team cannot use the CRM until it is renewed. Your data is safe. Please contact support to "
+"renew; online payment arrives in a later update."
 msgstr ""
-"নবায়ন না হওয়া পর্যন্ত আপনার টিম CRM ব্যবহার করতে পারবে না। আপনার ডেটা নিরাপদ আছে। নবায়নের জন্য সাপোর্টে "
-"যোগাযোগ করুন; অনলাইন পেমেন্ট পরের আপডেটে আসবে।"
+"নবায়ন না হওয়া পর্যন্ত আপনার টিম CRM ব্যবহার করতে পারবে না। আপনার ডেটা নিরাপদ আছে। নবায়নের জন্য"
+" সাপোর্টে যোগাযোগ করুন; অনলাইন পেমেন্ট পরের আপডেটে আসবে।"
 
 #: templates/emails/billing_subject.txt:1
 #, python-format
@@ -11246,11 +11572,11 @@ msgstr "bKash অন্য একটি পেমেন্টের উত্ত
 msgid "bKash answered with something unexpected."
 msgstr "bKash অপ্রত্যাশিত উত্তর দিয়েছে।"
 
-#: apps/root/forms.py:481
+#: apps/root/forms.py:489
 msgid "bKash app key"
 msgstr "bKash অ্যাপ কী"
 
-#: apps/root/forms.py:406
+#: apps/root/forms.py:411
 msgid "bKash app secret"
 msgstr "bKash অ্যাপ সিক্রেট"
 
@@ -11270,11 +11596,11 @@ msgstr "bKash পেমেন্ট সম্পন্ন করেনি।"
 msgid "bKash did not start the payment."
 msgstr "bKash পেমেন্ট শুরু করেনি।"
 
-#: apps/root/forms.py:409
+#: apps/root/forms.py:414
 msgid "bKash password"
 msgstr "bKash পাসওয়ার্ড"
 
-#: apps/root/forms.py:482
+#: apps/root/forms.py:490
 msgid "bKash username"
 msgstr "bKash ইউজারনেম"
 
@@ -11418,7 +11744,8 @@ msgstr "না"
 msgid "nobody"
 msgstr "কেউ নয়"
 
-#: apps/crm/templatetags/crm.py:146 apps/crm/templatetags/crm.py:150 apps/inbox/templatetags/inbox.py:151
+#: apps/crm/templatetags/crm.py:146 apps/crm/templatetags/crm.py:150
+#: apps/inbox/templatetags/inbox.py:151
 msgid "none"
 msgstr "কিছু না"
 
@@ -11451,7 +11778,8 @@ msgstr "এখন"
 msgid "on the site now"
 msgstr "এখন সাইটে আছেন"
 
-#: templates/companies/dashboard.html:23 templates/companies/dashboard.html:130 templates/root/dashboard.html:125
+#: templates/companies/dashboard.html:23 templates/companies/dashboard.html:130
+#: templates/root/dashboard.html:125
 msgid "online now"
 msgstr "এখন অনলাইন"
 

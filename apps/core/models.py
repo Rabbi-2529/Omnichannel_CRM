@@ -109,6 +109,10 @@ class PlatformSettings(TimeStampedModel):
     sms_api_key = EncryptedTextField(blank=True)
     sms_sender_id = models.CharField(max_length=30, blank=True)
 
+    # One Meta app for WhatsApp, Messenger and Instagram of every company (apps/channels/meta_app.py).
+    meta_app_id = models.CharField(max_length=50, blank=True, help_text="Empty = META_APP_ID from .env")
+    meta_app_secret = EncryptedTextField(blank=True)
+
     # Online payment (Phase 10). Sandbox = the gateway's test system: no real money moves.
     bkash_enabled = models.BooleanField(default=False)
     bkash_sandbox = models.BooleanField(default=True)

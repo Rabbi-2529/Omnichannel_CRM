@@ -268,6 +268,14 @@ META_APP_ID = env("META_APP_ID", default="")
 META_APP_SECRET = env("META_APP_SECRET", default="")  # checks X-Hub-Signature-256 on every webhook
 META_VERIFY_TOKEN = env("META_VERIFY_TOKEN", default="")  # the "verify token" typed in the Meta app
 META_GRAPH_URL = env("META_GRAPH_URL", default="https://graph.facebook.com/v23.0")
+# "Continue with Facebook" on the Messenger form (apps/channels/meta_login.py). The configuration ID
+# (Meta app -> Facebook Login for Business -> Configurations) is optional: without it the button asks
+# for the permissions by name.
+META_LOGIN_URL = env(
+    "META_LOGIN_URL",
+    default=f"https://www.facebook.com/{META_GRAPH_URL.rstrip('/').rpartition('/')[2]}/dialog/oauth",
+)
+META_LOGIN_CONFIG_ID = env("META_LOGIN_CONFIG_ID", default="")
 TELEGRAM_API_URL = env("TELEGRAM_API_URL", default="https://api.telegram.org")
 INBOX_MAX_UPLOAD_MB = env.int("INBOX_MAX_UPLOAD_MB", default=16)
 
@@ -424,5 +432,7 @@ LOGGING = {
     "loggers": {
         "django": {"handlers": ["console"], "level": LOG_LEVEL, "propagate": False},
         "apps": {"handlers": ["console"], "level": LOG_LEVEL, "propagate": False},
+        # At INFO httpx logs the full address of every call; some hold a token (Telegram, Meta).
+        "httpx": {"level": "WARNING"},
     },
 }

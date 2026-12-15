@@ -274,14 +274,24 @@ else
     systemctl start crm.target
 fi
 health=
-for _ in $(seq 30); do # "workers" turns ok at the first heartbeat; "status" is what must be ok
+for _ in $(seq 75); do # the first heartbeat of the workers comes within a minute or so
     health=$(curl -s -m 3 -H "Host: $DOMAIN" -H "X-Forwarded-Proto: https" "http://127.0.0.1:$APP_PORT/health/" || true)
     [[ $health == *'"workers": "ok"'* ]] && break
     sleep 2
 done
 printf '   /health/ answers: %s\n' "${health:-nothing}"
 [[ $health == *'"status": "ok"'* ]] || die "the app does not answer; see:  journalctl -u crm-web -u crm-worker -n 80"
-ok "crm-web, crm-worker, crm-worker-bulk, crm-beat"
+# Did they all stay up? systemd restarts a service that stops, and counts it (from 0 at each start).
+sleep 10
+for unit in crm-web crm-worker crm-worker-bulk crm-beat; do
+    state=$(systemctl is-active "$unit.service" || true)
+    restarts=$(systemctl show -p NRestarts --value "$unit.service")
+    [[ $state == active && $restarts == 0 ]] ||
+        die "$unit does not stay up ($state, restarted $restarts times); see:  journalctl -u $unit -n 50"
+done
+[[ $health == *'"workers": "ok"'* ]] ||
+    die "the workers run but do not report in; see:  journalctl -u crm-beat -u crm-worker -n 80"
+ok "crm-web, crm-worker, crm-worker-bulk, crm-beat: running, and the workers report in"
 
 # ------------------------------------------------------------------------------------------------
 step "nginx and HTTPS for $DOMAIN"
